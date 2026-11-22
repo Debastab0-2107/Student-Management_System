@@ -414,4 +414,25 @@
     ADDED: SMS_Backend/src/main/java/com/example/demo/serviceimpl/SubjectTeacherAssignmentService.java--getActiveAssignments()
     ADDED: SMS_Backend/src/main/java/com/example/demo/Controller/SubjectTeacherAssignmentController.java--getAssignments()
     
-    
+
+### Student marks upload through EXCEL sheet [Parambrata , 22/11/2026 at 03:52 pm]
+	change in springboot:
+		Create MarksPolicy.java(util),SemesterResultExcelRow.java(dto.request),StudentSubjectResult.java(model),StudentSemesterResult.java(model)
+	SemesterResultValidationException.java(/exception)
+	SemesterResultDao[This is interface] (/dao)
+	SemesterResultDaoImpl(/daoimpl)
+	SemesterResultExcelParser.java(util)
+	SemesterResultService[interface](/service)
+	SemesterResultServiceImpl(/serviceimpl)
+	SemesterResultAdminController(/controller)
+	
+	Update:-----
+      GlobalExceptionHandler.java
+	
+	
+	
+		Inside "/resource" create below files:----------
+		StudentSubjectResult.hbm.xml
+		StudentSemesterResult.hbm.xml
+		
+		  
