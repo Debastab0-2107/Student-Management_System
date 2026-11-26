@@ -193,4 +193,71 @@
 	UPDATE subject_teacher_assignment SET is_active = 1 WHERE teacher_id = 'TEST_RF_2026_004'  AND subject_id = 'MCAN-105'  AND session_id = '2026-28';
 	
 
+## Create two table for semester marks upload by xl file [ Parambrata , 23/11/2026 , at 01:35 am]
+		CREATE TABLE student_subject_result (
+
+    result_id VARCHAR(36) NOT NULL,
+
+    student_id VARCHAR(50) NOT NULL,
+
+    subject_id VARCHAR(50) NOT NULL,
+
+    semester_id VARCHAR(50) NOT NULL,
+
+    theory_marks DECIMAL(5,2) NOT NULL,
+
+    practical_marks DECIMAL(5,2) NOT NULL,
+
+    ca_marks DECIMAL(5,2) NOT NULL,
+
+    total_marks DECIMAL(5,2) NOT NULL,
+
+    grade VARCHAR(10) NOT NULL,
+
+    status VARCHAR(20) NOT NULL,
+
+    PRIMARY KEY (result_id),
+
+    CONSTRAINT fk_subject_result_student
+        FOREIGN KEY (student_id)
+        REFERENCES student(student_id),
+
+    CONSTRAINT fk_subject_result_subject
+        FOREIGN KEY (subject_id)
+        REFERENCES subject(subject_id),
+
+    CONSTRAINT uq_student_subject_semester
+        UNIQUE (student_id, subject_id, semester_id)
+
+		);
+		
+		
+		CREATE TABLE student_semester_result (
+    semester_result_id VARCHAR(36) NOT NULL,
+    student_id VARCHAR(50) NOT NULL,
+    semester_id VARCHAR(20) NOT NULL,
+    sgpa DECIMAL(4,2) NULL,
+
+    PRIMARY KEY (semester_result_id),
+
+    CONSTRAINT uk_student_semester
+        UNIQUE (student_id, semester_id),
+
+    CONSTRAINT fk_semester_result_student
+        FOREIGN KEY (student_id)
+        REFERENCES student(student_id)
+       ) ENGINE=InnoDB;
+       
+       
+    >>Updation : -----------------
+       UPDATE subject set semester_id = '1' WHERE subject_id = 'MCAN-101';
+       [run same query for MCAN-102,103 and 104]
+    
+    >>Delete some record from student table IF present:-----------
+    
+	    DELETE FROM subject_teacher_assignment WHERE subject_id = 'MCA601';
+	    DELETE FROM subject WHERE subject_id = 'MCA601';[run two queries]
+	    
+	    like this delete MCA602 and 3 and run both queries just change id value
+    
     

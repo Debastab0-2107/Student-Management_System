@@ -58,6 +58,9 @@ public class HibernateConfig {
         configuration.addResource("CAMarks.hbm.xml");
         configuration.addResource("SubjectTeacherAssignment.hbm.xml");
         configuration.addResource("AdminCredentials.hbm.xml");
+        //for student marks upload by excel sheet
+        configuration.addResource("StudentSubjectResult.hbm.xml");
+        configuration.addResource("StudentSemesterResult.hbm.xml");
 
         return configuration.buildSessionFactory();
     }

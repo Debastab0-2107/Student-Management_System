@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE hibernate-mapping PUBLIC
+        "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+        "https://hibernate.org/dtd/hibernate-mapping-3.0.dtd">
+
+<hibernate-mapping>
+
+    <class name="com.example.demo.model.StudentSubjectResult"
+           table="student_subject_result">
+
+        <!-- Primary key -->
+        <id name="resultId" column="result_id">
+            <generator class="assigned"/>
+        </id>
+
+        <!-- Student object association -->
+        <many-to-one name="student"
+                     class="com.example.demo.model.Student"
+                     column="student_id"
+                     not-null="true"
+                     cascade="none"/>
+
+        <!-- Subject object association -->
+        <many-to-one name="subject"
+                     class="com.example.demo.model.Subject"
+                     column="subject_id"
+                     not-null="true"
+                     cascade="none"/>
+
+        <!-- Semester identifier -->
+        <property name="semesterId"
+                  column="semester_id"
+                  not-null="true"/>
+
+        <!-- Marks obtained -->
+        <property name="theoryMarks"
+                  column="theory_marks"
+                  not-null="true"/>
+
+        <property name="practicalMarks"
+                  column="practical_marks"
+                  not-null="true"/>
+
+        <property name="caMarks"
+                  column="ca_marks"
+                  not-null="true"/>
+
+        <property name="totalMarks"
+                  column="total_marks"
+                  not-null="true"/>
+
+        <!-- Authority-provided grade and status -->
+        <property name="grade"
+                  column="grade"
+                  not-null="true"/>
+
+        <property name="status"
+                  column="status"
+                  not-null="true"/>
+
+    </class>
+
+</hibernate-mapping>

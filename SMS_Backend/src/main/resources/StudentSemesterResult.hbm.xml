@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE hibernate-mapping PUBLIC
+        "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+        "https://hibernate.org/dtd/hibernate-mapping-3.0.dtd">
+
+<hibernate-mapping>
+
+    <class name="com.example.demo.model.StudentSemesterResult"
+           table="student_semester_result">
+
+        <!-- Primary key -->
+        <id name="semesterResultId"
+            column="semester_result_id">
+
+            <generator class="assigned"/>
+
+        </id>
+
+        <!-- Student object association -->
+        <many-to-one name="student"
+                     class="com.example.demo.model.Student"
+                     column="student_id"
+                     not-null="true"
+                     cascade="none"/>
+
+        <!-- Semester identifier -->
+        <property name="semesterId"
+                  column="semester_id"
+                  not-null="true"/>
+
+        <!-- SGPA provided by authority -->
+        <property name="sgpa"
+                  column="sgpa"
+                  not-null="false"/>
+
+    </class>
+
+</hibernate-mapping>

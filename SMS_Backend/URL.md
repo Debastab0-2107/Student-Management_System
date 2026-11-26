@@ -103,5 +103,19 @@
 - `POST http://localhost:8080/api/admin/upload/assignments`
 - `GET http://localhost:8080/api/admin/upload/assignments`
 
+
+##Test Semester marks upload through Excel Sheet
+	>>Need admin login for JWT bearer token, 
+	POST http://localhost:8080/admin/results/upload
+	Authorization
+
+		1. Select Body.
+		2. Select form-data.
+		3. Add the following key:
+		Key	           |     Type	 | Value
+		-------------------------------------------------------
+		file(small letter)	 File	   add semester result Excel
+	
+	
 	
 
