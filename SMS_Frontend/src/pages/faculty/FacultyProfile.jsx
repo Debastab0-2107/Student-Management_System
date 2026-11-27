@@ -598,6 +598,91 @@ export default function FacultyProfile() {
   border: 2px solid #b18b4b;
 }
 
+      
+/* ===========================================================
+   UI UPGRADE: clearer, larger, brighter (appended override)
+   =========================================================== */
+.fp-page, .fp-page button, .fp-page input, .fp-page textarea { font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.fp-page { color: #141d38; }
+.fp-back { color: #7a5a22; font-weight: 850; }
+.fp-hero p { color: #e6ebf7; font-weight: 500; }
+.fp-eyebrow { color: #ffd98a; font-weight: 900; }
+.fp-main { border: 1.5px solid #e2d6ba; box-shadow: 0 12px 34px rgba(32,41,69,.11); }
+.fp-main-head { background: #fffdf8; border-bottom: 1.5px solid #eadfc4; }
+.fp-main-head h2 { color: #141d38; font-weight: 850; }
+.fp-main-head p { color: #5d6882; }
+.fp-section-heading { color: #141d38; font-weight: 850; }
+.fp-info { border: 1.5px solid #e6dcc4; background: #fff; }
+.fp-info span { color: #5d6882; font-weight: 700; }
+.fp-info strong { color: #141d38; font-weight: 800; }
+.fp-info:not(.fp-locked):hover { border-color: #c19a52; }
+.fp-locked { background: #eceef3; opacity: .85; }
+.fp-locked .fp-info-content small { color: #5d6882; }
+.fp-protected-note { color: #44506a; font-weight: 500; border: 1.5px solid #e6dcc4; }
+.fp-btn { color: #141d38; font-weight: 850; border: 1.5px solid #d9cfb4; }
+.fp-btn.gold { color: #141d38; }
+.fp-field label { color: #2f3850; font-weight: 800; }
+.fp-field input, .fp-field textarea { color: #141d38; border: 1.5px solid #cfd4e0; font-family: inherit; }
+.fp-field input:focus, .fp-field textarea:focus { border-color: #c19a52; box-shadow: 0 0 0 4px #c19a5230; }
+.fp-modal { border: 1.5px solid #e2d6ba; }
+.fp-modal-head h2 { color: #141d38; font-weight: 850; }
+.fp-rule { color: #5d6882; font-weight: 600; }
+.fp-rule.pass { color: #1f7a4d; }
+.fp-footer { color: #5d6882; }
+.fp-btn:focus-visible, .fp-submit:focus-visible, .fp-back:focus-visible, .fp-close:focus-visible { outline: 3px solid #c19a52; outline-offset: 3px; }
+
+@media (min-width: 901px) {
+  .fp-page { padding: 34px clamp(24px, 4vw, 70px) 60px; }
+  .fp-wrap { max-width: 1480px; }
+  .fp-back { font-size: 16px; margin-bottom: 26px; gap: 10px; }
+  .fp-back svg { width: 20px; height: 20px; }
+  .fp-hero { min-height: 340px; padding: clamp(36px, 4vw, 60px); border-radius: 30px; }
+  .fp-hero-content { max-width: 900px; }
+  .fp-eyebrow { font-size: 14px; letter-spacing: 2.4px; }
+  .fp-hero h1 { font-size: clamp(40px, 3.8vw, 58px); margin: 22px 0 14px; }
+  .fp-hero p { font-size: 19px; line-height: 1.75; max-width: 760px; }
+  .fp-hero-id { font-size: 16px; padding: 14px 20px; border-radius: 13px; margin-top: 26px; }
+  .fp-hero-art { width: 190px; height: 190px; border-radius: 52px; }
+  .fp-hero-art svg { width: 84px; height: 84px; }
+  .fp-main { margin-top: 32px; border-radius: 26px; }
+  .fp-main-head { padding: 28px 36px; }
+  .fp-main-symbol { width: 56px; height: 56px; border-radius: 16px; }
+  .fp-main-symbol svg { width: 28px; height: 28px; }
+  .fp-main-head h2 { font-size: 24px; }
+  .fp-main-head p { font-size: 15px; }
+  .fp-actions { gap: 14px; }
+  .fp-btn { font-size: 16px; padding: 15px 24px; border-radius: 13px; gap: 10px; }
+  .fp-btn svg { width: 20px; height: 20px; }
+  .fp-body { padding: 36px; }
+  .fp-section-heading { font-size: 19px; margin-bottom: 22px; gap: 12px; }
+  .fp-section-heading svg { width: 24px; height: 24px; }
+  .fp-grid { gap: 20px; }
+  .fp-info { gap: 20px; padding: 24px; border-radius: 18px; }
+  .fp-info-icon { width: 60px; height: 60px; border-radius: 17px; }
+  .fp-info-icon svg { width: 28px; height: 28px; }
+  .fp-info span { font-size: 15px; margin-bottom: 8px; }
+  .fp-info strong { font-size: 20px; line-height: 1.45; }
+  .fp-locked .fp-info-content small { font-size: 14px; margin-top: 8px; }
+  .fp-protected-note { font-size: 16px; line-height: 1.7; padding: 20px 22px; margin-top: 26px; border-radius: 15px; gap: 14px; }
+  .fp-protected-note svg { width: 24px; height: 24px; }
+  .fp-message { font-size: 16px; padding: 16px 20px; border-radius: 13px; }
+  .fp-modal { max-width: 780px; padding: 38px; border-radius: 28px; }
+  .fp-modal-head { margin-bottom: 28px; }
+  .fp-modal-head h2 { font-size: 30px; }
+  .fp-close { width: 50px; height: 50px; border-radius: 13px; }
+  .fp-close svg { width: 24px; height: 24px; }
+  .fp-form-grid { gap: 20px; }
+  .fp-field { gap: 10px; }
+  .fp-field label { font-size: 16px; }
+  .fp-field input, .fp-field textarea { font-size: 17px; padding: 16px 18px; border-radius: 13px; }
+  .fp-field textarea { min-height: 140px; }
+  .fp-field small { font-size: 14px; }
+  .fp-locked-label { font-size: 14px; }
+  .fp-submit { font-size: 18px; padding: 18px; border-radius: 14px; margin-top: 26px; font-weight: 850; }
+  .fp-rules { gap: 14px; padding: 20px; border-radius: 14px; margin: 20px 0; }
+  .fp-rule { font-size: 15px; gap: 10px; }
+  .fp-footer { font-size: 14px; margin-top: 30px; }
+}
       `}</style>
 
       <div className="fp-wrap">

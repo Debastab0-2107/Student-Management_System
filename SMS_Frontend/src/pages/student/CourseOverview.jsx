@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -769,6 +768,292 @@ function CourseOverview() {
           .syllabus-link {
             transition: none;
           }
+        }
+
+        /* =====================================================
+           UI UPGRADE  (styling only - appended last so it wins)
+           Tweak: SCALE sizes are the numbers in the
+           "UI UPGRADE - 150% SCALE" block below (screens > 900px).
+           ===================================================== */
+
+        @keyframes uiUpgradePop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+        @keyframes uiUpgradeFade { from { opacity: 0; } to { opacity: 1; } }
+
+        /* ---- UI UPGRADE - 150% SCALE (only above 900px) ---- */
+        @media (min-width: 901px) {
+                  .course-page {
+                    padding: 45px;
+                  }
+                  .course-topline {
+                    gap: 24px;
+                    margin-bottom: 30px;
+                  }
+                  .course-back {
+                    gap: 12px;
+                    font-size: 18px;
+                  }
+                  .course-orb.one {
+                    width: 450px;
+                    height: 450px;
+                    top: -195px;
+                    right: -120px;
+                    border-width: 1.5px;
+                    box-shadow: 0 0 0 37.5px rgba(193,154,82,.035),
+                              0 0 0 82.5px rgba(193,154,82,.025);
+                  }
+                  .course-orb.two {
+                    width: 345px;
+                    height: 345px;
+                    left: -210px;
+                    border-width: 1.5px;
+                  }
+                  .course-content {
+                    max-width: 1875px;
+                  }
+                  .course-heading {
+                    margin-bottom: 37.5px;
+                  }
+                  .course-eyebrow {
+                    gap: 12px;
+                    border-width: 1.5px;
+                    border-radius: 45px;
+                    padding: 10.5px 19.5px;
+                    font-size: 18px;
+                    letter-spacing: 1.8px;
+                  }
+                  .course-heading h1 {
+                    font-size: clamp(40px, 6vw, 57px);
+                    margin: 19.5px 0 10.5px;
+                    letter-spacing: -1.05px;
+                  }
+                  .course-heading p {
+                    font-size: 21px;
+                  }
+                  .course-top-grid {
+                    grid-template-columns: minmax(345px, .8fr) minmax(450px, 1.6fr);
+                    gap: 27px;
+                    margin-bottom: 33px;
+                  }
+                  .semester-selector,
+                .course-info-card {
+                    border-width: 1.5px;
+                    border-radius: 25.5px;
+                    padding: 30px;
+                    box-shadow: 0 12px 37.5px rgba(32,41,69,.055);
+                  }
+                  .field-label {
+                    font-size: 16px;
+                    letter-spacing: 1.5px;
+                    margin-bottom: 15px;
+                  }
+                  .semester-select {
+                    padding: 19.5px 21px;
+                    border-width: 1.5px;
+                    border-radius: 15px;
+                    font-size: 22px;
+                  }
+                  .semester-select:focus {
+                    box-shadow: 0 0 0 4.5px rgba(193,154,82,.15);
+                  }
+                  .course-info-card h2 {
+                    margin: 0 0 10.5px;
+                    font-size: 32px;
+                  }
+                  .course-info-card p {
+                    font-size: 20px;
+                  }
+                  .course-stats {
+                    gap: 15px;
+                    margin-top: 22.5px;
+                  }
+                  .course-stat {
+                    border-width: 1.5px;
+                    border-radius: 13.5px;
+                    padding: 12px 18px;
+                    font-size: 18px;
+                  }
+                  .course-stat strong {
+                    margin-left: 7.5px;
+                  }
+                  .syllabus-notice {
+                    gap: 27px;
+                    padding: 28.5px 31.5px;
+                    margin-bottom: 34.5px;
+                    border-radius: 22.5px;
+                    box-shadow: 0 13.5px 34.5px rgba(32,41,69,.15);
+                  }
+                  .syllabus-notice:after {
+                    width: 225px;
+                    height: 225px;
+                    border-width: 1.5px;
+                    top: -150px;
+                    box-shadow: 0 0 0 33px rgba(255,255,255,.025),
+                              0 0 0 67.5px rgba(255,255,255,.02);
+                  }
+                  .notice-text strong {
+                    font-size: 22px;
+                    margin-bottom: 7.5px;
+                  }
+                  .notice-text span {
+                    font-size: 18px;
+                  }
+                  .syllabus-link {
+                    gap: 12px;
+                    padding: 16.5px 22.5px;
+                    border-radius: 13.5px;
+                    font-size: 18px;
+                  }
+                  .syllabus-link:hover {
+                    transform: translateY(-3px);
+                  }
+                  .section-card {
+                    border-width: 1.5px;
+                    border-radius: 24px;
+                    margin-bottom: 27px;
+                    box-shadow: 0 10.5px 33px rgba(32,41,69,.045);
+                  }
+                  .section-title {
+                    gap: 15px;
+                    padding: 22.5px 28.5px;
+                    border-bottom-width: 1.5px;
+                    font-size: 21px;
+                    letter-spacing: 0.75px;
+                  }
+                  .section-dot {
+                    width: 12px;
+                    height: 12px;
+                    box-shadow: 0 0 0 6px rgba(193,154,82,.13);
+                  }
+                  .course-table {
+                    min-width: 1110px;
+                    font-size: 20px;
+                  }
+                  .course-table th {
+                    padding: 18px 16.5px;
+                    font-size: 16px;
+                    letter-spacing: 0.52px;
+                  }
+                  .course-table td {
+                    padding: 18px 16.5px;
+                    border-bottom-width: 1.5px;
+                  }
+                  .course-table .number-cell {
+                    width: 72px;
+                  }
+                  .course-table .subject-cell {
+                    min-width: 345px;
+                  }
+                  .course-table tfoot td {
+                    border-top-width: 1.5px;
+                  }
+                  .elective-options {
+                    margin-top: 13.5px;
+                    padding: 13.5px 16.5px;
+                    border-left-width: 4.5px;
+                    border-radius: 0 12px 12px 0;
+                  }
+                  .elective-label {
+                    font-size: 15px;
+                    letter-spacing: 0.9px;
+                    margin-bottom: 9px;
+                  }
+                  .elective-option {
+                    gap: 7.5px 13.5px;
+                    padding: 4.5px 0;
+                    font-size: 16px;
+                  }
+                  .semester-total {
+                    gap: 15px;
+                    padding: 22.5px 27px;
+                    border-top-width: 1.5px;
+                    font-size: 18px;
+                  }
+                  .semester-total strong {
+                    margin-left: 6px;
+                  }
+                  .bridge-card {
+                    border-width: 1.5px;
+                    border-radius: 21px;
+                    padding: 25.5px 28.5px;
+                    margin-bottom: 27px;
+                  }
+                  .bridge-card h3 {
+                    font-size: 18px;
+                    letter-spacing: 1.2px;
+                    margin: 0 0 10.5px;
+                  }
+                  .bridge-card p {
+                    font-size: 20px;
+                  }
+                  .course-footer {
+                    font-size: 16px;
+                    padding: 18px 0 6px;
+                  }
+          /* icons (lucide svg size attributes) scale with the page */
+          .course-page svg { zoom: 1.5; }
+        }
+
+        /* ---- UI UPGRADE - COLOUR, FONT, BORDERS, SHADOWS ---- */
+        .course-page { --muted: #44506a; color: #141d38; font-weight: 500;
+          background: radial-gradient(circle at 8% 10%, rgba(216,223,248,.8), transparent 28%), radial-gradient(circle at 95% 75%, rgba(193,154,82,.24), transparent 30%), linear-gradient(135deg, #fdf4e1 0%, #f7f4ee 48%, #e9eefb 100%); }
+        .course-back { color: #6b4a0f; font-weight: 800; }
+        .course-back:hover { color: #202945; }
+        .course-eyebrow { color: #6b4a0f; background: #fdf1d6; border: 1.5px solid #c9a35a; font-weight: 800; }
+        .course-heading h1 { color: #141d38; font-weight: 850; }
+        .course-heading p { color: #44506a; font-weight: 500; }
+        .semester-selector, .course-info-card { background: #fff; border: 2px solid #b4bed4; box-shadow: 0 8px 24px rgba(32,41,69,.15), 0 2px 6px rgba(32,41,69,.08); backdrop-filter: none; }
+        .field-label { color: #2a3553; font-weight: 900; }
+        .semester-select { color: #141d38; background: #fff; border: 2px solid #b3873a; font-weight: 700; }
+        .semester-select:focus { border-color: #8a6218; }
+        .course-info-card h2 { color: #141d38; font-weight: 850; }
+        .course-info-card p { color: #44506a; font-weight: 500; }
+        .course-stat { color: #2a3553; background: #fff9ec; border: 1.5px solid #d9bf86; font-weight: 700; }
+        .course-stat strong { color: #141d38; font-weight: 900; }
+        .syllabus-notice { background: linear-gradient(110deg, #27355f, #3a4c82); border: 2px solid #4a5d92; box-shadow: 0 10px 28px rgba(32,41,69,.25); }
+        .notice-text strong { color: #fff; font-weight: 850; }
+        .notice-text span { color: #eef1fa; font-weight: 500; }
+        .syllabus-link { color: #141d38; background: #d9b25f; border: 2px solid #f0d594; font-weight: 850; }
+        .syllabus-link:hover { background: #ecc878; }
+        .section-card { background: #fff; border: 2px solid #b4bed4; box-shadow: 0 8px 24px rgba(32,41,69,.15), 0 2px 6px rgba(32,41,69,.08); }
+        .section-card > div[style] { color: #44506a !important; font-weight: 600; }
+        .section-title { color: #141d38; background: linear-gradient(90deg, #fdf1d6, #e9eefb); border-bottom: 2px solid #d9bf86; font-weight: 850; }
+        .course-table th { color: #fff; background: #2a3860; font-weight: 800; }
+        .course-table td { color: #44506a; font-weight: 600; border-bottom: 1.5px solid #c5cde0; }
+        .course-table tbody tr:hover { background: #fff4dc; }
+        .course-table .number-cell { color: #44506a; }
+        .course-table .code-cell { color: #202945; font-weight: 800; }
+        .course-table .subject-cell { color: #141d38; font-weight: 700; }
+        .course-table .credit-cell { color: #7a5513; font-weight: 850; }
+        .course-table tfoot td { color: #141d38; background: #fdf1d6; border-top: 2px solid #d9bf86; font-weight: 850; }
+        .elective-options { background: #fff9ec; border-left: 4px solid #b3873a; }
+        .elective-label { color: #7a5513; font-weight: 900; }
+        .elective-option { color: #44506a; font-weight: 600; }
+        .elective-option b { color: #202945; }
+        .semester-total { color: #2a3553; background: #fdf1d6; border-top: 2px solid #d9bf86; font-weight: 700; }
+        .semester-total strong { color: #141d38; font-weight: 900; }
+        .bridge-card { background: #fff; border: 2px solid #d9bf86; box-shadow: 0 6px 18px rgba(32,41,69,.12); }
+        .bridge-card h3 { color: #7a5513; font-weight: 900; }
+        .bridge-card p { color: #44506a; font-weight: 500; }
+        .course-footer { color: #44506a; font-weight: 600; }
+
+        /* ---- UI UPGRADE - FONT + GOLD FOCUS RING ---- */
+        .course-page, .course-page * { font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif; }
+        .course-page button { font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif; }
+        .course-page button:focus-visible,
+          .course-page a:focus-visible,
+          .course-page [role="button"]:focus-visible,
+          .course-page [tabindex]:not([tabindex="-1"]):focus-visible,
+          .course-page summary:focus-visible,
+          .course-page input:focus,
+          .course-page input:focus-visible,
+          .course-page select:focus,
+          .course-page select:focus-visible,
+          .course-page textarea:focus,
+          .course-page textarea:focus-visible { outline: 3px solid #b8862b; outline-offset: 3px; }
+        .course-page input::placeholder { color: #5b6783; opacity: 1; font-weight: 500; }
+
+        @media (prefers-reduced-motion: reduce) {
+          .course-page, .course-page * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
         }
       `}</style>
 

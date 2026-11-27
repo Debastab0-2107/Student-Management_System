@@ -65,13 +65,35 @@ public class SubjectServiceImpl implements SubjectService {
     public Subject createSubject(Subject subject) {
 
         validateSubject(subject);
-        subject.setActive(true);
-        if (subjectDao.findById(subject.getSubjectId()) != null) {
-            throw new IllegalArgumentException(
-                    "Subject already exists: " + subject.getSubjectId());
+
+        String subjectId = subject.getSubjectId().trim();
+        subject.setSubjectId(subjectId);
+
+        Subject existing = subjectDao.findById(subjectId);
+
+        // Subject ID already exists.
+        if (existing != null) {
+
+            // Active subject: reject duplicate.
+            if (existing.isActive()) {
+                throw new IllegalArgumentException(
+                        "Subject already exists: " + subjectId);
+            }
+
+            // Inactive subject: reactivate the existing record.
+            subject.setActive(true);
+
+            boolean reactivated = subjectDao.reactivate(subject);
+
+            if (!reactivated) {
+                throw new IllegalArgumentException(
+                        "Unable to reactivate subject: " + subjectId);
+            }
+
+            return subjectDao.findById(subjectId);
         }
 
-        // Every newly created subject must initially be active.
+        // New subject.
         subject.setActive(true);
 
         return subjectDao.save(subject);
@@ -175,11 +197,7 @@ public class SubjectServiceImpl implements SubjectService {
                         + (i + 2) + ": " + subjectId);
             }
 
-            if (subjectDao.findById(subjectId) != null) {
-                throw new IllegalArgumentException(
-                        "Subject already exists in database: "
-                        + subjectId);
-            }
+            Subject existing = subjectDao.findById(subjectId);
 
             Subject subject = new Subject();
 
@@ -189,12 +207,34 @@ public class SubjectServiceImpl implements SubjectService {
             subject.setSemesterId(row.getSemesterId().trim());
             subject.setActive(true);
 
-            subjects.add(subject);
+            if (existing != null) {
+
+                // Reject if the subject is already active.
+                if (existing.isActive()) {
+                    throw new IllegalArgumentException(
+                            "Subject already exists in database: " + subjectId);
+                }
+
+                // Reactivate the existing inactive subject.
+                boolean reactivated = subjectDao.reactivate(subject);
+
+                if (!reactivated) {
+                    throw new IllegalArgumentException(
+                            "Unable to reactivate subject: " + subjectId);
+                }
+
+            } else {
+
+                // Save only genuinely new subjects.
+                subjects.add(subject);
+            }
         }
 
-        subjectDao.saveAll(subjects);
+        if (!subjects.isEmpty()) {
+            subjectDao.saveAll(subjects);
+        }
 
-        return subjects.size();
+        return rows.size();
     }
 
     /**

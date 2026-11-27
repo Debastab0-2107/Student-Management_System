@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import api from "../../services/api";
 import {
@@ -591,6 +590,252 @@ export default function AdminChangePassword() {
           .acp-loading-icon svg {
             animation: none !important;
           }
+        }
+
+        /* =====================================================
+           UI UPGRADE
+           Part 1: colour, clarity, fonts, borders (all widths)
+           Part 2: 150% scale (only above 900px)
+           ===================================================== */
+
+        .acp-page,
+        .acp-page input,
+        .acp-page button {
+          font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+
+        .acp-page {
+          color: #141d38;
+          font-weight: 500;
+        }
+
+        .acp-eyebrow {
+          color: #7a5a14;
+          font-weight: 900;
+        }
+
+        .acp-heading h1 {
+          color: #141d38;
+          font-weight: 850;
+        }
+
+        .acp-heading p {
+          color: #44506a;
+          font-weight: 600;
+        }
+
+        .acp-card {
+          border: 2px solid #d8c397;
+          background: #ffffff;
+          box-shadow: 0 16px 40px #20294524;
+        }
+
+        .acp-card-icon {
+          border: 2px solid #c19a52;
+          color: #7a5a14;
+          background: #fbf0d8;
+        }
+
+        .acp-card-title h2 {
+          color: #141d38;
+          font-weight: 850;
+        }
+
+        .acp-card-title p {
+          color: #44506a;
+          font-weight: 600;
+        }
+
+        .acp-field label {
+          color: #141d38;
+          font-weight: 900;
+        }
+
+        .acp-input-wrap {
+          border: 2px solid #c19a52;
+          color: #44506a;
+          background: #ffffff;
+        }
+
+        .acp-input-wrap:focus-within {
+          border-color: #a27c37;
+          outline: 3px solid #c19a52;
+          outline-offset: 2px;
+          box-shadow: none;
+        }
+
+        .acp-input-wrap input {
+          color: #141d38;
+          font-weight: 600;
+        }
+
+        .acp-input-wrap input::placeholder {
+          color: #5f6a85;
+          font-weight: 500;
+        }
+
+        .acp-eye {
+          color: #44506a;
+        }
+
+        .acp-eye:hover {
+          color: #141d38;
+          background: #fbf0d8;
+        }
+
+        .acp-eye:focus-visible,
+        .acp-submit:focus-visible {
+          outline: 3px solid #c19a52;
+          outline-offset: 2px;
+        }
+
+        .acp-password-rules {
+          border: 2px solid #d8c397;
+          background: #fffaf0;
+        }
+
+        .acp-password-rules-title {
+          color: #141d38;
+          font-weight: 900;
+        }
+
+        .acp-password-rule {
+          color: #44506a;
+          font-weight: 600;
+        }
+
+        .acp-password-rule.passed {
+          color: #17663f;
+          font-weight: 800;
+        }
+
+        .acp-submit {
+          background: linear-gradient(100deg, #2b3860, #3d4d7a);
+          font-weight: 850;
+          box-shadow: 0 9px 20px #2029453a;
+        }
+
+        .acp-notice {
+          font-weight: 700;
+        }
+
+        .acp-notice.success {
+          color: #ffffff;
+          border: 2px solid #0f4d2e;
+          background: #17663f;
+        }
+
+        .acp-notice.error {
+          color: #ffffff;
+          border: 2px solid #7d1212;
+          background: #a61b1b;
+        }
+
+        .acp-side {
+          border: 2px solid #c19a5266;
+          background: linear-gradient(145deg, #2b3860, #3d4d7a);
+          box-shadow: 0 16px 40px #20294530;
+        }
+
+        .acp-side-icon {
+          border: 2px solid #e6c47f;
+          background: #ffffff18;
+        }
+
+        .acp-side h3 {
+          color: #ffffff;
+          font-weight: 850;
+        }
+
+        .acp-side > p,
+        .acp-tips li,
+        .acp-security-note {
+          color: #eef1f8;
+          font-weight: 600;
+        }
+
+        .acp-security-note {
+          border: 2px solid #ffffff30;
+          background: #ffffff12;
+        }
+
+        .acp-loading-box {
+          border: 2px solid #d8c397;
+        }
+
+        .acp-loading-icon {
+          color: #7a5a14;
+          background: #fbf0d8;
+        }
+
+        .acp-loading-box h3 {
+          color: #141d38;
+          font-weight: 850;
+        }
+
+        .acp-loading-box p {
+          color: #44506a;
+          font-weight: 600;
+        }
+
+        /* ---------- 150% SCALE: only above 900px ---------- */
+        @media (min-width: 901px) {
+          .acp-page { max-width: 1500px; }
+
+          .acp-heading { margin-bottom: 36px; }
+          .acp-eyebrow { gap: 12px; margin-bottom: 15px; font-size: 16px; letter-spacing: 2px; }
+          .acp-eyebrow svg { width: 21px; height: 21px; }
+          .acp-heading h1 { font-size: 50px; letter-spacing: -1.5px; }
+          .acp-heading p { margin-top: 12px; font-size: 18px; }
+
+          .acp-layout { gap: 27px; }
+
+          .acp-card { padding: 38px; border-radius: 26px; }
+          .acp-card-title { gap: 17px; margin-bottom: 33px; }
+          .acp-card-icon { width: 65px; height: 65px; border-radius: 18px; }
+          .acp-card-icon svg { width: 32px; height: 32px; }
+          .acp-card-title h2 { font-size: 25px; }
+          .acp-card-title p { margin-top: 8px; font-size: 16px; }
+
+          .acp-form { gap: 24px; }
+          .acp-field { gap: 11px; }
+          .acp-field label { font-size: 16px; letter-spacing: .4px; }
+
+          .acp-input-wrap { gap: 15px; height: 69px; padding: 0 18px; border-radius: 15px; }
+          .acp-input-wrap > svg { width: 24px; height: 24px; }
+          .acp-input-wrap input { font-size: 18px; }
+
+          .acp-eye { width: 45px; height: 48px; border-radius: 11px; }
+          .acp-eye svg { width: 26px; height: 26px; }
+
+          .acp-password-rules { gap: 12px; padding: 20px 21px; border-radius: 15px; }
+          .acp-password-rules-title { margin-bottom: 3px; font-size: 16px; }
+          .acp-password-rule { gap: 12px; font-size: 16px; }
+          .acp-password-rule svg { width: 21px; height: 21px; }
+
+          .acp-submit { gap: 14px; min-height: 68px; margin-top: 6px; border-radius: 15px; font-size: 18px; }
+          .acp-submit svg { width: 24px; height: 24px; }
+
+          .acp-notice { gap: 14px; padding: 18px 20px; border-radius: 15px; font-size: 16px; }
+          .acp-notice svg { width: 26px; height: 26px; }
+
+          .acp-side { padding: 33px; border-radius: 26px; }
+          .acp-side-icon { width: 72px; height: 72px; border-radius: 21px; }
+          .acp-side-icon svg { width: 38px; height: 38px; }
+          .acp-side h3 { margin: 28px 0 12px; font-size: 25px; }
+          .acp-side > p { font-size: 16px; }
+          .acp-tips { gap: 20px; margin-top: 33px; }
+          .acp-tips li { gap: 14px; font-size: 16px; }
+          .acp-tips svg { width: 22px; height: 22px; }
+          .acp-security-note { gap: 14px; margin-top: 24px; padding: 20px; border-radius: 15px; font-size: 16px; }
+          .acp-security-note svg { width: 22px; height: 22px; }
+
+          .acp-loading-overlay { padding: 30px; }
+          .acp-loading-box { width: min(510px, 100%); padding: 45px 38px; border-radius: 27px; }
+          .acp-loading-icon { width: 87px; height: 87px; margin-bottom: 26px; border-radius: 26px; }
+          .acp-loading-icon svg { width: 44px; height: 44px; }
+          .acp-loading-box h3 { margin-bottom: 11px; font-size: 25px; }
+          .acp-loading-box p { font-size: 17px; }
         }
       `}</style>
 

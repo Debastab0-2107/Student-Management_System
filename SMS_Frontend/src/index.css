@@ -1,6 +1,27 @@
+/* =========================================
+   GOOGLE FONTS
+========================================= */
 
+@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=EB+Garamond:wght@400;500;600;700;800&display=swap');
+
+
+/* =========================================
+   CHOOSE YOUR FONT HERE
+========================================= */
+
+/* OPTION 1: BOOK ANTIQUA */
 :root {
-  font-family: Georgia, "Times New Roman", serif;
+  --app-font: "Book Antiqua", Palatino, "Palatino Linotype", serif;
+
+  /* OPTION 2: BASKERVILLE
+  --app-font: "Libre Baskerville", Baskerville, serif;
+  */
+
+  /* OPTION 3: GARAMOND
+  --app-font: "EB Garamond", Garamond, serif;
+  */
+
+  font-family: var(--app-font);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -8,13 +29,36 @@
 
   color: #26364a;
   background: #ffffff;
-
   font-optical-sizing: auto;
 }
 
-* {
+
+/* =========================================
+   FORCE FONT THROUGHOUT THE APPLICATION
+========================================= */
+
+html,
+body,
+#root,
+#root * {
+  font-family: var(--app-font) !important;
+}
+
+
+/* =========================================
+   UNIVERSAL BOX SIZING
+========================================= */
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
+
+
+/* =========================================
+   PAGE SETTINGS
+========================================= */
 
 html {
   min-width: 320px;
@@ -26,12 +70,23 @@ body {
   margin: 0;
 }
 
+
+/* =========================================
+   FORM ELEMENTS
+========================================= */
+
 button,
 input,
 textarea,
 select {
-  font: inherit;
+  font-family: var(--app-font) !important;
+  font-size: inherit;
 }
+
+
+/* =========================================
+   INTERACTION
+========================================= */
 
 button,
 a {
@@ -43,6 +98,11 @@ button:focus-visible {
   outline: 3px solid #c9a45c;
   outline-offset: 4px;
 }
+
+
+/* =========================================
+   IMAGES
+========================================= */
 
 img {
   display: block;

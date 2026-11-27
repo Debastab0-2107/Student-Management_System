@@ -53,7 +53,7 @@ const ADMIN_CARDS = [
     number: "03",
   },
   {
-    title: "Add Subject",
+    title: "Subject Section",
     description:
       "View, import, update, and deactivate subjects for the department.",
     features: [
@@ -133,8 +133,9 @@ export default function AdminDashboard() {
 
         .ad-heading > div > p:last-child {
           margin: 8px 0 0;
-          color: #858ba0;
-          font-size: 12px;
+          color: #161d3f;
+          font-size: 15px;
+          font-weight: 500;
           line-height: 1.7;
         }
 
@@ -160,6 +161,7 @@ export default function AdminDashboard() {
         .ad-date strong {
           color: #202945;
           font-size: 12px;
+          font-weight: 800;
         }
 
         .ad-welcome {
@@ -195,23 +197,24 @@ export default function AdminDashboard() {
 
         .ad-welcome small {
           color: #e6c47f;
-          font-size: 9px;
-          font-weight: 800;
+          font-size: 17px;
+          font-weight: 700;
           letter-spacing: 1.7px;
         }
 
         .ad-welcome h2 {
           margin: 7px 0 5px;
           color: white;
-          font-size: 22px;
+          font-size: 32px;
           letter-spacing: -.5px;
         }
 
         .ad-welcome p {
           margin: 0;
           color: #c2c9d8;
-          font-size: 11px;
+          font-size: 16px;
           line-height: 1.7;
+          font-weight: 750;
         }
 
         .ad-welcome-icon {
@@ -240,8 +243,8 @@ export default function AdminDashboard() {
           align-items: center;
           gap: 10px;
           margin: 0;
-          color: #202945;
-          font-size: 16px;
+          color: #061b5c;
+          font-size: 17px;
           font-weight: 800;
         }
 
@@ -254,8 +257,9 @@ export default function AdminDashboard() {
         }
 
         .ad-section-heading span {
-          color: #858ba0;
-          font-size: 10px;
+          color: #3a3b3f85;
+          font-size: 15px;
+          font-weight: 700;
         }
 
         .ad-card-grid {
@@ -366,7 +370,7 @@ export default function AdminDashboard() {
 
         .ad-card-tag {
           color: #a27c37;
-          font-size: 8px;
+          font-size: 12px;
           font-weight: 800;
           letter-spacing: .8px;
           text-align: left;
@@ -377,10 +381,10 @@ export default function AdminDashboard() {
           position: absolute;
           top: 15px;
           right: 13px;
-          color: #2029450b;
-          font-size: 34px;
+          color: #2029451c;
+          font-size: 64px;
           font-weight: 900;
-          line-height: 1;
+          line-height: .5;
           pointer-events: none;
         }
 
@@ -389,8 +393,9 @@ export default function AdminDashboard() {
           z-index: 1;
           margin: 17px 0 8px;
           color: #202945;
-          font-size: 16px;
-          line-height: 1.35;
+          font-size: 20px;
+          line-height: .5;
+          font-weight: 700;
           overflow-wrap: anywhere;
         }
 
@@ -402,6 +407,7 @@ export default function AdminDashboard() {
           font-size: 11px;
           line-height: 1.7;
           overflow-wrap: anywhere;
+          font-weight: 600;
         }
 
         .ad-card ul {
@@ -419,8 +425,9 @@ export default function AdminDashboard() {
           align-items: flex-start;
           gap: 7px;
           color: #4f5870;
-          font-size: 10px;
-          line-height: 1.5;
+          font-size: 11px;
+          line-height: 1;
+          font-weight: 600;
           overflow-wrap: anywhere;
         }
 
@@ -431,7 +438,7 @@ export default function AdminDashboard() {
           flex-shrink: 0;
           margin-top: 5px;
           border-radius: 50%;
-          background: #c19a52;
+          background: #cf901b;
         }
 
         .ad-card-link {
@@ -443,7 +450,7 @@ export default function AdminDashboard() {
           margin-top: auto;
           color: #a27c37;
           font-size: 10px;
-          font-weight: 800;
+          font-weight: 600;
         }
 
         .ad-bottom-note {
@@ -527,6 +534,212 @@ export default function AdminDashboard() {
             animation: none !important;
             transition: none !important;
           }
+        }
+
+        /* =====================================================
+           UI UPGRADE
+           Part 1: colour, clarity, fonts, borders (all widths)
+           Part 2: 150% scale (only above 900px)
+           ===================================================== */
+
+        .ad-page,
+        .ad-page button,
+        .ad-page a {
+          font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+
+        .ad-kicker {
+          color: #7a5a14;
+          font-weight: 900;
+        }
+
+        .ad-heading h1 {
+          color: #141d38;
+          font-weight: 850;
+        }
+
+        .ad-heading > div > p:last-child {
+          color: #44506a;
+          font-weight: 600;
+        }
+
+        .ad-date {
+          border: 2px solid #c19a52;
+          background: #fff4d9;
+          box-shadow: 0 10px 26px #20294520;
+        }
+
+        .ad-date span {
+          color: #7a5a14;
+          font-weight: 900;
+        }
+
+        .ad-date strong {
+          color: #141d38;
+          font-weight: 850;
+        }
+
+        .ad-welcome {
+          border: 2px solid #c19a5266;
+          background: linear-gradient(110deg, #2b3860, #3d4d7a);
+          box-shadow: 0 16px 38px #20294535;
+        }
+
+        .ad-welcome small {
+          color: #f1d69e;
+          font-weight: 900;
+        }
+
+        .ad-welcome h2 {
+          color: #ffffff;
+          font-weight: 850;
+        }
+
+        .ad-welcome p {
+          color: #eef1f8;
+          font-weight: 600;
+        }
+
+        .ad-welcome-icon {
+          border: 2px solid #e6c47f;
+          background: #ffffff18;
+        }
+
+        .ad-section-heading h2 {
+          color: #141d38;
+          font-weight: 850;
+        }
+
+        .ad-section-heading span {
+          color: #44506a;
+          font-weight: 800;
+        }
+
+        .ad-card {
+          border: 2px solid #d8c397;
+          background: #ffffff;
+          box-shadow: 0 14px 34px #2029451f;
+          backdrop-filter: none;
+        }
+
+        .ad-card:hover {
+          border-color: #c19a52;
+          background: #fffdf8;
+          box-shadow: 0 22px 44px #2029453a;
+        }
+
+        .ad-card:focus-visible {
+          outline: 3px solid #c19a52;
+          outline-offset: 3px;
+        }
+
+        .ad-card-icon {
+          border: 2px solid #c19a52;
+          color: #7a5a14;
+          background: #fbf0d8;
+        }
+
+        .ad-card-tag {
+          color: #7a5a14;
+          font-weight: 900;
+        }
+
+        .ad-card-number {
+          color: #20294524;
+        }
+
+        .ad-card h3 {
+          color: #141d38;
+          font-weight: 850;
+          line-height: 1.25;
+        }
+
+        .ad-card > p {
+          color: #44506a;
+          font-weight: 600;
+        }
+
+        .ad-card li {
+          color: #44506a;
+          font-weight: 600;
+          line-height: 1.45;
+        }
+
+        .ad-card li::before {
+          background: #a27c37;
+        }
+
+        .ad-card-link {
+          color: #7a5a14;
+          font-weight: 850;
+        }
+
+        .ad-bottom-note {
+          border: 2px solid #d8c397;
+          color: #44506a;
+          background: #ffffff;
+          font-weight: 600;
+          box-shadow: 0 10px 26px #2029451a;
+        }
+
+        .ad-bottom-note strong {
+          color: #141d38;
+          font-weight: 850;
+        }
+
+        .ad-bottom-note svg {
+          color: #7a5a14;
+        }
+
+        /* ---------- 150% SCALE: only above 900px ---------- */
+        @media (min-width: 901px) {
+          .ad-heading { gap: 24px; margin-bottom: 30px; }
+          .ad-kicker { gap: 12px; margin-bottom: 15px; font-size: 16px; letter-spacing: 2.5px; }
+          .ad-kicker svg { width: 21px; height: 21px; }
+          .ad-heading h1 { font-size: clamp(40px, 3.6vw, 56px); letter-spacing: -1.6px; }
+          .ad-heading > div > p:last-child { margin-top: 12px; font-size: 21px; }
+
+          .ad-date { min-width: 285px; padding: 18px 23px; border-radius: 21px; }
+          .ad-date span { margin-bottom: 8px; font-size: 16px; }
+          .ad-date strong { font-size: 18px; }
+
+          .ad-welcome { gap: 27px; padding: 33px 38px; margin-bottom: 35px; border-radius: 26px; }
+          .ad-welcome::after { width: 345px; height: 345px; right: -98px; top: -180px; }
+          .ad-welcome small { font-size: 18px; letter-spacing: 2.5px; }
+          .ad-welcome h2 { margin: 11px 0 8px; font-size: 46px; }
+          .ad-welcome p { font-size: 21px; }
+          .ad-welcome-icon { width: 78px; height: 78px; border-radius: 24px; }
+          .ad-welcome-icon svg { width: 42px; height: 42px; }
+
+          .ad-section-heading { gap: 18px; margin-bottom: 20px; }
+          .ad-section-heading h2 { gap: 15px; font-size: 27px; }
+          .ad-section-heading h2::before { width: 6px; height: 29px; }
+          .ad-section-heading span { font-size: 18px; }
+
+          .ad-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+
+          .ad-card { min-height: 400px; padding: 30px 30px; border-radius: 24px; }
+          .ad-card::after { width: 195px; height: 195px; right: -105px; bottom: -112px; }
+          .ad-card-top { gap: 18px; }
+          .ad-card-icon { width: 65px; height: 65px; border-radius: 20px; }
+          .ad-card-icon svg { width: 35px; height: 35px; }
+          .ad-card-tag { font-size: 17px; letter-spacing: 1.2px; }
+          .ad-card-number { top: 22px; right: 26px; font-size: 96px; }
+          .ad-card h3 { margin: 26px 0 12px; font-size: 30px; }
+          .ad-card > p { font-size: 18px; }
+          .ad-card ul { gap: 14px; margin: 22px 0 26px; }
+          .ad-card li { gap: 11px; font-size: 17px; }
+          .ad-card li::before { width: 8px; height: 8px; margin-top: 8px; }
+          .ad-card-link { gap: 11px; font-size: 17px; }
+          .ad-card-link svg { width: 22px; height: 22px; }
+
+          .ad-bottom-note { gap: 18px; padding: 20px 24px; margin-top: 26px; border-radius: 20px; font-size: 17px; }
+          .ad-bottom-note svg { width: 27px; height: 27px; }
+        }
+
+        /* 4 columns only on very wide screens */
+        @media (min-width: 1800px) {
+          .ad-card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         }
       `}</style>
 

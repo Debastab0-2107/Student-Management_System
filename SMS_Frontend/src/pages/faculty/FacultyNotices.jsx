@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -295,6 +294,70 @@ export default function FacultyNotices() {
           .fn-grid{columns:1}
           .fn-image,.fn-card.large .fn-image,.fn-card.medium .fn-image{height:190px}
         }
+      
+/* ===========================================================
+   UI UPGRADE: clearer, larger, brighter (appended override)
+   =========================================================== */
+.fn-page, .fn-page button { font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.fn-page { color: #141d38; }
+.fn-back { color: #7a5a22; font-weight: 850; }
+.fn-kicker { color: #8a6420; font-weight: 900; }
+.fn-heading h1 { color: #141d38; font-weight: 850; }
+.fn-heading p, .fn-card p { color: #44506a; font-weight: 500; }
+.fn-count { color: #7a5a22; background: #fbefd2; border-color: #e3cf9c; font-weight: 900; }
+.fn-section-head h2 { color: #141d38; font-weight: 850; }
+.fn-section-head span { color: #5d6882; font-weight: 700; }
+.fn-filter { color: #2f3850; font-weight: 800; border: 1.5px solid #d9cfb4; background: #fff; }
+.fn-filter.active { color: #fff; background: #202945; border-color: #202945; }
+.fn-filter:focus-visible, .fn-card:focus-visible, .fn-feature-open:focus-visible, .fn-read:focus-visible { outline: 3px solid #c19a52; outline-offset: 3px; }
+.fn-card { border: 1.5px solid #e2d6ba; background: #fff; box-shadow: 0 10px 28px rgba(32,41,69,.10); }
+.fn-card:hover { border-color: #c19a52; box-shadow: 0 18px 40px rgba(32,41,69,.18); }
+.fn-card h3 { color: #141d38; font-weight: 850; }
+.fn-date { color: #5d6882; font-weight: 700; }
+.fn-read { font-weight: 900; color: #8a6420; }
+.fn-feature p { color: #eef1f9; font-weight: 500; }
+.fn-modal { background: #fff; }
+.fn-modal h2 { color: #141d38; font-weight: 850; }
+.fn-modal p { color: #44506a; }
+
+@media (min-width: 901px) {
+  .fn-page { padding: 34px clamp(24px, 4vw, 70px) 60px; }
+  .fn-wrap { max-width: 1560px; }
+  .fn-back { font-size: 16px; margin-bottom: 28px; gap: 10px; }
+  .fn-back svg { width: 20px; height: 20px; }
+  .fn-heading { margin-bottom: 34px; }
+  .fn-kicker { font-size: 14px; letter-spacing: 2.2px; }
+  .fn-heading h1 { font-size: clamp(40px, 3.4vw, 56px); }
+  .fn-heading p { font-size: 19px; line-height: 1.7; }
+  .fn-count { font-size: 15px; padding: 13px 20px; }
+  .fn-feature { min-height: 420px; border-radius: 28px; margin-bottom: 36px; }
+  .fn-feature-content { max-width: 900px; padding: 48px; }
+  .fn-feature-label { font-size: 13px; padding: 10px 16px; }
+  .fn-feature h2 { font-size: clamp(32px, 3vw, 46px); margin: 22px 0 14px; }
+  .fn-feature p { font-size: 19px; line-height: 1.7; }
+  .fn-feature-meta { font-size: 15px; margin-top: 22px; }
+  .fn-feature-open { font-size: 16px; padding: 15px 24px; border-radius: 12px; margin-top: 26px; }
+  .fn-section-head { margin-bottom: 20px; }
+  .fn-section-head h2 { font-size: 28px; }
+  .fn-section-head span { font-size: 16px; }
+  .fn-filters { gap: 12px; margin-bottom: 26px; }
+  .fn-filter { font-size: 16px; padding: 13px 22px; border-radius: 40px; }
+  .fn-grid { gap: 28px; }
+  .fn-card { border-radius: 24px; }
+  .fn-card-body { padding: 26px; }
+  .fn-image-tag { font-size: 12px; padding: 8px 14px; }
+  .fn-date { font-size: 14px; }
+  .fn-card h3 { font-size: 24px; line-height: 1.35; margin: 10px 0 12px; }
+  .fn-card p { font-size: 17px; line-height: 1.65; }
+  .fn-read { font-size: 16px; margin-top: 18px; }
+  .fn-footer { font-size: 14px; }
+  .fn-modal { max-width: 980px; padding: 20; border-radius: 28px; }
+  .fn-modal h2 { font-size: 34px; }
+  .fn-modal p { font-size: 18px; line-height: 1.8; }
+  .fn-detail-category { font-size: 13px; }
+  .fn-detail-close { width: 50px; height: 50px; }
+  .fn-modal-action { font-size: 16px; padding: 15px 26px; border-radius: 13px; }
+}
       `}</style>
 
       <div className="fn-wrap">

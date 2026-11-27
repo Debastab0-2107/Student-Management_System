@@ -1,4 +1,3 @@
-
 import api from "../../services/api";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
@@ -53,6 +52,7 @@ const NAV_ITEMS = [
 export default function AdminLayout() {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [headerNotification, setHeaderNotification] = useState(null);
   useEffect(() => {
   let notificationTimer;
@@ -93,7 +93,10 @@ export default function AdminLayout() {
 
   useEffect(() => {
     function handleKeyDown(event) {
-      if (event.key === "Escape") setSidebarOpen(false);
+      if (event.key === "Escape") {
+        setSidebarOpen(false);
+        setLogoutConfirmOpen(false);
+      }
     }
 
     window.addEventListener("keydown", handleKeyDown);
@@ -548,6 +551,302 @@ export default function AdminLayout() {
             transition: none !important;
           }
         }
+
+        /* =====================================================
+           UI UPGRADE
+           Part 1: colour, clarity, fonts, borders (all widths)
+           Part 2: 150% scale (only above 900px)
+           Part 3: logout confirmation popup
+           ===================================================== */
+
+        .admin-shell,
+        .admin-shell button,
+        .admin-shell input,
+        .admin-shell select,
+        .admin-shell a {
+          font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+
+        .admin-shell {
+          color: #141d38;
+          background: #f7f3ea;
+        }
+
+        /* Gold focus ring on everything clickable */
+        .admin-shell button:focus-visible,
+        .admin-shell a:focus-visible,
+        .admin-shell input:focus-visible,
+        .admin-shell select:focus-visible {
+          outline: 3px solid #c19a52;
+          outline-offset: 2px;
+        }
+
+        /* Top bar: lighter, brighter navy */
+        .admin-topbar {
+          background: linear-gradient(100deg, #2b3860, #3d4d7a);
+          border-bottom: 2px solid #c19a52;
+          box-shadow: 0 10px 28px #20294535;
+        }
+
+        .admin-menu-btn {
+          border: 2px solid #ffffff55;
+          background: #ffffff1c;
+        }
+
+        .admin-menu-btn:hover {
+          background: #ffffff32;
+        }
+
+        .admin-brand {
+          font-weight: 900;
+        }
+
+        .admin-brand-icon {
+          border: 2px solid #e6c47f;
+          background: #ffffff18;
+        }
+
+        .admin-top-label {
+          color: #eef1f8;
+          font-weight: 700;
+        }
+
+        .admin-top-avatar {
+          color: #141d38;
+          font-weight: 900;
+          border: 2px solid #ffffff;
+        }
+
+        /* Sidebar */
+        .admin-sidebar {
+          background: rgba(43, 56, 96, 0.99);
+          border-right: 2px solid #c19a5266;
+          box-shadow: 18px 0 44px #10182b3a;
+        }
+
+        .admin-sidebar-heading {
+          color: #f1d69e;
+          font-weight: 900;
+        }
+
+        .admin-sidebar-link {
+          color: #eef1f8;
+          font-weight: 700;
+          border: 2px solid transparent;
+        }
+
+        .admin-sidebar-link:hover {
+          background: #ffffff1c;
+        }
+
+        .admin-sidebar-link.active {
+          color: #ffffff;
+          font-weight: 850;
+          border-color: #c19a52;
+          background: linear-gradient(100deg, #c19a5255, #ffffff12);
+        }
+
+        .admin-sidebar.open .admin-sidebar-link:nth-child(5) {
+          animation-delay: .24s;
+        }
+
+        .admin-sidebar.open .admin-sidebar-link:nth-child(6) {
+          animation-delay: .29s;
+        }
+
+        .admin-sidebar-note {
+          color: #eef1f8;
+          font-weight: 600;
+          border: 2px solid #ffffff2c;
+          background: #ffffff14;
+        }
+
+        .admin-sidebar-note strong {
+          color: #f6dfa8;
+          font-weight: 900;
+        }
+
+        .admin-signout {
+          color: #ffffff;
+          font-size: 12px;
+          font-weight: 800;
+          border: 2px solid #ffffff40;
+          background: #ffffff12;
+        }
+
+        .admin-signout:hover {
+          background: #ffffff26;
+        }
+
+        /* Header notification: solid deep green, white text */
+        .admin-header-notification {
+          color: #ffffff;
+          border: 2px solid #0f4d2e;
+          background: #17663f;
+          font-weight: 800;
+        }
+
+        .admin-header-notification > svg {
+          color: #ffffff;
+        }
+
+        /* Logout confirmation popup */
+        .admin-logout-overlay {
+          position: fixed;
+          inset: 0;
+          z-index: 200;
+          display: grid;
+          place-items: center;
+          padding: 20px;
+          background: #0f162bb3;
+          backdrop-filter: blur(6px);
+          animation: admin-logout-fade .22s ease both;
+        }
+
+        .admin-logout-box {
+          width: min(480px, 100%);
+          padding: 30px 26px 26px;
+          border: 2px solid #c19a52;
+          border-radius: 20px;
+          color: #141d38;
+          background: #ffffff;
+          box-shadow: 0 28px 80px #0f162b66;
+          text-align: center;
+          animation: admin-logout-pop .26s cubic-bezier(.22,.8,.25,1) both;
+        }
+
+        .admin-logout-icon {
+          width: 64px;
+          height: 64px;
+          display: grid;
+          place-items: center;
+          margin: 0 auto 16px;
+          border: 2px solid #c19a52;
+          border-radius: 18px;
+          color: #7a5a14;
+          background: #fbf0d8;
+        }
+
+        .admin-logout-box h3 {
+          margin: 0 0 8px;
+          color: #141d38;
+          font-size: 22px;
+          font-weight: 850;
+        }
+
+        .admin-logout-box p {
+          margin: 0;
+          color: #44506a;
+          font-size: 16px;
+          font-weight: 600;
+          line-height: 1.6;
+        }
+
+        .admin-logout-actions {
+          display: flex;
+          gap: 12px;
+          margin-top: 24px;
+        }
+
+        .admin-logout-actions button {
+          flex: 1;
+          min-height: 50px;
+          padding: 0 16px;
+          border-radius: 12px;
+          font-size: 16px;
+          font-weight: 850;
+          cursor: pointer;
+          transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+        }
+
+        .admin-logout-actions button:hover {
+          transform: translateY(-1px);
+        }
+
+        .admin-logout-cancel {
+          border: 2px solid #c19a52;
+          color: #141d38;
+          background: #ffffff;
+        }
+
+        .admin-logout-cancel:hover {
+          background: #fbf0d8;
+        }
+
+        .admin-logout-confirm {
+          border: 2px solid #7d1212;
+          color: #ffffff;
+          background: #a61b1b;
+          box-shadow: 0 8px 18px #a61b1b44;
+        }
+
+        .admin-logout-confirm:hover {
+          background: #8f1515;
+        }
+
+        @keyframes admin-logout-fade {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+
+        @keyframes admin-logout-pop {
+          from { opacity: 0; transform: translateY(12px) scale(.94); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @media(max-width: 480px) {
+          .admin-logout-actions {
+            flex-direction: column-reverse;
+          }
+        }
+
+        /* ---------- 150% SCALE: only above 900px ---------- */
+        @media (min-width: 901px) {
+          .admin-topbar { height: 108px; gap: 22px; padding: 0 39px; }
+
+          .admin-menu-btn { width: 62px; height: 62px; border-radius: 17px; }
+          .admin-menu-btn svg { width: 29px; height: 29px; }
+
+          .admin-brand { gap: 17px; font-size: 18px; letter-spacing: .9px; }
+          .admin-brand-icon { width: 58px; height: 58px; border-radius: 18px; }
+          .admin-brand-icon svg { width: 32px; height: 32px; }
+
+          .admin-top-label { font-size: 17px; }
+          .admin-top-avatar { width: 56px; height: 56px; font-size: 20px; }
+
+          .admin-workspace { min-height: calc(100vh - 108px); padding: 45px; }
+
+          .admin-sidebar-backdrop { inset: 108px 0 0; }
+
+          .admin-sidebar { top: 108px; width: 412px; padding: 33px 22px; }
+          .admin-sidebar-heading { padding: 12px 16px 20px; font-size: 15px; letter-spacing: 2.2px; }
+          .admin-sidebar-nav { gap: 9px; }
+
+          .admin-sidebar-link { gap: 18px; min-height: 70px; padding: 0 18px; border-radius: 16px; font-size: 18px; }
+          .admin-sidebar-link svg { width: 27px; height: 27px; }
+          .admin-sidebar-link svg:last-child { width: 21px; height: 21px; }
+
+          .admin-sidebar-note { padding: 21px; margin: 30px 0 20px; border-radius: 20px; font-size: 16px; }
+          .admin-sidebar-note strong { margin-bottom: 8px; font-size: 18px; }
+
+          .admin-signout { gap: 16px; min-height: 66px; padding: 0 18px; border-radius: 15px; font-size: 18px; }
+          .admin-signout svg { width: 26px; height: 26px; }
+
+          .admin-header-notification { gap: 14px; max-width: 540px; padding: 14px 18px; border-radius: 15px; font-size: 16px; }
+          .admin-header-notification > svg { width: 26px; height: 26px; }
+          .admin-header-notification button { width: 35px; height: 35px; border-radius: 9px; }
+          .admin-header-notification button svg { width: 22px; height: 22px; }
+
+          /* Logout popup */
+          .admin-logout-overlay { padding: 30px; }
+          .admin-logout-box { width: min(640px, 100%); padding: 45px 42px 38px; border-radius: 28px; }
+          .admin-logout-icon { width: 90px; height: 90px; margin-bottom: 24px; border-radius: 26px; }
+          .admin-logout-icon svg { width: 40px; height: 40px; }
+          .admin-logout-box h3 { margin-bottom: 12px; font-size: 32px; }
+          .admin-logout-box p { font-size: 19px; }
+          .admin-logout-actions { gap: 18px; margin-top: 36px; }
+          .admin-logout-actions button { min-height: 72px; border-radius: 18px; font-size: 19px; }
+        }
       `}</style>
 
       <header className="admin-topbar">
@@ -638,7 +937,10 @@ export default function AdminLayout() {
           <button
             className="admin-signout"
             type="button"
-            onClick={handleLogout}
+            onClick={() => {
+              setSidebarOpen(false);
+              setLogoutConfirmOpen(true);
+            }}
           >
             <LogOut size={17} />
             Sign out
@@ -649,6 +951,49 @@ export default function AdminLayout() {
       <main className="admin-workspace">
         <Outlet />
       </main>
+
+      {logoutConfirmOpen && (
+        <div
+          className="admin-logout-overlay"
+          onClick={() => setLogoutConfirmOpen(false)}
+        >
+          <div
+            className="admin-logout-box"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-logout-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="admin-logout-icon">
+              <LogOut size={26} />
+            </div>
+
+            <h3 id="admin-logout-title">Do you want to log out?</h3>
+            <p>
+              You will be signed out of the Administrator Portal and
+              taken back to the login page.
+            </p>
+
+            <div className="admin-logout-actions">
+              <button
+                type="button"
+                className="admin-logout-cancel"
+                autoFocus
+                onClick={() => setLogoutConfirmOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="admin-logout-confirm"
+                onClick={handleLogout}
+              >
+                Yes, log out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

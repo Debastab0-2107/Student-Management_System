@@ -97,6 +97,9 @@ export default function FacultyManagement() {
 
   const [regularUpload, setRegularUpload] = useState(null);
   const [deactivationUpload, setDeactivationUpload] = useState(null);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importMode, setImportMode] = useState("");
+  const [importError, setImportError] = useState("");
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -398,16 +401,45 @@ export default function FacultyManagement() {
     }
   }
 
+  function openImportModal() {
+    setImportMode("");
+    setImportError("");
+    setRegularUpload(null);
+    setDeactivationUpload(null);
+    setNotice({ type: "", text: "" });
+    setImportModalOpen(true);
+  }
+
+  function closeImportModal() {
+    if (working) return;
+    setImportModalOpen(false);
+    setImportMode("");
+    setImportError("");
+    setRegularUpload(null);
+    setDeactivationUpload(null);
+    if (regularInputRef.current) regularInputRef.current.value = "";
+    if (deactivateInputRef.current) deactivateInputRef.current.value = "";
+  }
+
+  function chooseImportMode(mode) {
+    setImportMode(mode);
+    setImportError("");
+    setRegularUpload(null);
+    setDeactivationUpload(null);
+    if (regularInputRef.current) regularInputRef.current.value = "";
+    if (deactivateInputRef.current) deactivateInputRef.current.value = "";
+  }
+
   async function uploadExcel(file, endpoint, successLabel) {
     if (!file) {
-      showNotice("error", "Please select an Excel file first.");
+      setImportError("Please select an Excel file first.");
       return;
     }
 
     const extension = file.name.split(".").pop().toLowerCase();
 
     if (!["xlsx", "xls"].includes(extension)) {
-      showNotice("error", "Please select an .xlsx or .xls Excel file.");
+      setImportError("Please select an .xlsx or .xls Excel file.");
       return;
     }
 
@@ -415,6 +447,7 @@ export default function FacultyManagement() {
     data.append("file", file);
 
     setWorking(true);
+    setImportError("");
     setNotice({ type: "", text: "" });
 
     try {
@@ -432,17 +465,18 @@ export default function FacultyManagement() {
 
       setRegularUpload(null);
       setDeactivationUpload(null);
-
       if (regularInputRef.current) regularInputRef.current.value = "";
       if (deactivateInputRef.current) deactivateInputRef.current.value = "";
 
       await loadFaculty();
       setCurrentPage(1);
+      setImportModalOpen(false);
+      setImportMode("");
       showNotice("success", message + count);
     } catch (error) {
-      showNotice(
-        "error",
+      setImportError(
         error.response?.data?.message ||
+          error.response?.data?.error ||
           `${successLabel} failed. Please check the Excel file and try again.`
       );
     } finally {
@@ -1566,6 +1600,20 @@ export default function FacultyManagement() {
           margin-top: 20px;
         }
 
+        .fm-import-modal { width: min(100%, 560px); }
+        .fm-import-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+        .fm-import-option { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 14px; border: 1px solid #e7e3da; border-radius: 11px; text-align: left; background: #fffdf9; cursor: pointer; transition: .2s ease; }
+        .fm-import-option:hover, .fm-import-option.selected { border-color: #c19a52; background: #fbf4e7; box-shadow: 0 5px 16px #2029450d; }
+        .fm-import-option-icon { width: 38px; height: 38px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 10px; color: #9b783d; background: #f4ead5; }
+        .fm-import-option strong, .fm-import-option small { display: block; }
+        .fm-import-option strong { color: #303b5d; font-size: 11px; }
+        .fm-import-option small { margin-top: 4px; color: #858ba0; font-size: 9px; line-height: 1.5; }
+        .fm-import-upload-area { margin-top: 16px; padding: 15px; border: 1px solid #ece5d7; border-radius: 11px; background: #fffefa; }
+        .fm-import-instruction { margin-bottom: 12px; color: #667087; font-size: 10px; line-height: 1.6; }
+        .fm-import-error { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 10px 11px; border-radius: 8px; font-size: 10px; line-height: 1.5; }
+        .fm-import-error svg { flex: 0 0 auto; margin-top: 1px; }
+        @media(max-width:560px) { .fm-import-options { grid-template-columns: 1fr; } }
+
         .fm-print-heading { display: none; }
 
         @media(max-width:900px) {
@@ -1969,10 +2017,10 @@ body {
               {isPermanentIncluded && (
                 <button
                   className="fm-btn"
-                  onClick={() => regularInputRef.current?.click()}
+                  onClick={openImportModal}
                   disabled={working}
                 >
-                  <Upload size={14} /> Import Faculty
+                  <Upload size={14} /> Permanent Faculty
                 </button>
               )}
 
@@ -2371,89 +2419,107 @@ body {
               )}
             </div>
 
-            {/* Permanent faculty Excel operations */}
-            {isPermanentIncluded && (
-              <section className="fm-upload-section fm-no-print">
-                <div className="fm-upload-heading">
-                  <div className="fm-title-icon">
-                    <FileSpreadsheet size={16} />
-                  </div>
-                  <div>
-                    <h3>Permanent Faculty Operations</h3>
-                    <p>Manage Permanent Faculty records using Excel files.</p>
-                  </div>
-                </div>
 
-                <div className="fm-upload-grid">
-                  <div className="fm-upload-box">
-                    <h4><FileSpreadsheet size={14} /> Import Permanent Faculty</h4>
-                    <p>
-                      Upload the authority Excel file containing teacherId,
-                      name, phoneNumber, facultyType and deptId columns.
-                    </p>
-
-                    <input
-                      ref={regularInputRef}
-                      className="fm-file-input"
-                      type="file"
-                      accept=".xlsx,.xls"
-                      onChange={(event) =>
-                        setRegularUpload(event.target.files?.[0] || null)
-                      }
-                    />
-
-                    <button
-                      className="fm-btn primary"
-                      disabled={!regularUpload || working}
-                      onClick={() =>
-                        uploadExcel(
-                          regularUpload,
-                          "/admin/faculty/regular/upload",
-                          "Permanent Faculty import"
-                        )
-                      }
-                    >
-                      <Upload size={13} /> Upload Excel
-                    </button>
-                  </div>
-
-                  <div className="fm-upload-box">
-                    <h4><UserX size={14} /> Deactivate Permanent Faculty</h4>
-                    <p>
-                      Upload the authority Excel file containing the teacherId
-                      column for faculty members to deactivate.
-                    </p>
-
-                    <input
-                      ref={deactivateInputRef}
-                      className="fm-file-input"
-                      type="file"
-                      accept=".xlsx,.xls"
-                      onChange={(event) =>
-                        setDeactivationUpload(event.target.files?.[0] || null)
-                      }
-                    />
-
-                    <button
-                      className="fm-btn"
-                      disabled={!deactivationUpload || working}
-                      onClick={() =>
-                        uploadExcel(
-                          deactivationUpload,
-                          "/admin/faculty/regular/deactivate",
-                          "Permanent Faculty deactivation"
-                        )
-                      }
-                    >
-                      <UserX size={13} /> Deactivate from Excel
-                    </button>
-                  </div>
-                </div>
-              </section>
-            )}
           </div>
         </section>
       </div>
+
+      {/* Permanent faculty Excel import/deactivation popup */}
+      {importModalOpen && (
+        <div
+          className="fm-modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeImportModal();
+          }}
+        >
+          <section
+            className="fm-modal fm-import-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="fm-import-title"
+          >
+            <div className="fm-modal-head">
+              <div>
+                <h2 id="fm-import-title">Permanent Faculty Management</h2>
+                <p>Choose an operation, select the Excel file and upload it.</p>
+              </div>
+              <button
+                className="fm-close"
+                onClick={closeImportModal}
+                disabled={working}
+                aria-label="Close import dialog"
+              >
+                <X size={17} />
+              </button>
+            </div>
+
+            <div className="fm-import-options">
+              <button
+                type="button"
+                className={`fm-import-option ${importMode === "add" ? "selected" : ""}`}
+                onClick={() => chooseImportMode("add")}
+                disabled={working}
+              >
+                <span className="fm-import-option-icon"><FileSpreadsheet size={19} /></span>
+                <span><strong>Add Faculty</strong><small>Import new permanent faculty records</small></span>
+              </button>
+              <button
+                type="button"
+                className={`fm-import-option ${importMode === "deactivate" ? "selected" : ""}`}
+                onClick={() => chooseImportMode("deactivate")}
+                disabled={working}
+              >
+                <span className="fm-import-option-icon"><UserX size={19} /></span>
+                <span><strong>Deactivate Faculty</strong><small>Deactivate records using Teacher IDs</small></span>
+              </button>
+            </div>
+
+            {importMode && (
+              <div className="fm-import-upload-area">
+                <div className="fm-import-instruction">
+                  {importMode === "add"
+                    ? "Select the authority Excel file containing teacherId, name, phoneNumber, facultyType and deptId columns."
+                    : "Select the authority Excel file containing the teacherId column for faculty members to deactivate."}
+                </div>
+                <input
+                  ref={importMode === "add" ? regularInputRef : deactivateInputRef}
+                  className="fm-file-input"
+                  type="file"
+                  accept=".xlsx,.xls"
+                  disabled={working}
+                  onChange={(event) => {
+                    setImportError("");
+                    const file = event.target.files?.[0] || null;
+                    if (importMode === "add") setRegularUpload(file);
+                    else setDeactivationUpload(file);
+                  }}
+                />
+                {importError && (
+                  <div className="fm-notice error fm-import-error" role="alert">
+                    <AlertCircle size={16} />
+                    <span>{importError}</span>
+                  </div>
+                )}
+                <div className="fm-modal-actions">
+                  <button type="button" className="fm-btn" onClick={() => chooseImportMode("")} disabled={working}>
+                    Back
+                  </button>
+                  <button
+                    type="button"
+                    className="fm-btn primary"
+                    disabled={working || !(importMode === "add" ? regularUpload : deactivationUpload)}
+                    onClick={() => importMode === "add"
+                      ? uploadExcel(regularUpload, "/admin/faculty/regular/upload", "Permanent Faculty import")
+                      : uploadExcel(deactivationUpload, "/admin/faculty/regular/deactivate", "Permanent Faculty deactivation")}
+                  >
+                    {working ? <><LoaderCircle size={14} className="fm-spin" /> Uploading...</> : <><Upload size={14} /> {importMode === "add" ? "Upload Faculty Excel" : "Upload Deactivation Excel"}</>}
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
 
       {/* Add / Edit Visiting Faculty modal */}
       {modalOpen && (

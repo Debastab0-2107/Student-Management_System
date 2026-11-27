@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -2285,6 +2284,810 @@ export default function StudentDashboard() {
           }
         }
 
+        /* =====================================================
+           UI UPGRADE  (styling only - appended last so it wins)
+           Tweak: SCALE sizes are the numbers in the
+           "UI UPGRADE - 150% SCALE" block below (screens > 900px).
+           ===================================================== */
+
+        @keyframes uiUpgradePop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+        @keyframes uiUpgradeFade { from { opacity: 0; } to { opacity: 1; } }
+
+        /* ---- UI UPGRADE - 150% SCALE (only above 900px) ---- */
+        @media (min-width: 901px) {
+                  .ad-orb-one {
+                    width: 540px;
+                    height: 540px;
+                    top: 150px;
+                    left: -285px;
+                  }
+                  .ad-orb-two {
+                    width: 675px;
+                    height: 675px;
+                    right: -330px;
+                    top: 630px;
+                  }
+                  .ad-orb-three {
+                    width: 330px;
+                    height: 330px;
+                    bottom: -180px;
+                  }
+                  .ad-main {
+                    max-width: 2370px;
+                  }
+                  .ad-content {
+                    padding: 37.5px 54px 52.5px;
+                  }
+                  .ad-topbar {
+                    height: 108px;
+                    padding: 0 54px;
+                    border-bottom-width: 1.5px;
+                  }
+                  .ad-top-left,
+                .ad-top-right {
+                    gap: 24px;
+                  }
+                  .ad-brand-icon {
+                    width: 64.5px;
+                    height: 64.5px;
+                    border-radius: 21px;
+                    box-shadow: 0 7.5px 21px rgba(32,41,69,.2);
+                  }
+                  .ad-brand-copy strong {
+                    font-size: 21px;
+                  }
+                  .ad-brand-copy span {
+                    margin-top: 4.5px;
+                    font-size: 15px;
+                    letter-spacing: 1.8px;
+                  }
+                  .ad-breadcrumb {
+                    gap: 13.5px;
+                    margin-left: 36px;
+                    font-size: 18px;
+                  }
+                  .ad-menu-button,
+                .ad-notification,
+                .ad-avatar {
+                    border-width: 1.5px;
+                  }
+                  .ad-menu-button {
+                    width: 60px;
+                    height: 60px;
+                    border-radius: 18px;
+                  }
+                  .ad-notification {
+                    width: 63px;
+                    height: 63px;
+                    border-radius: 21px;
+                  }
+                  .ad-notification:hover {
+                    transform: translateY(-4.5px);
+                    box-shadow: 0 10.5px 25.5px rgba(32,41,69,.12);
+                  }
+                  .ad-notification-dot {
+                    top: 12px;
+                    right: 13.5px;
+                    width: 12px;
+                    height: 12px;
+                    border-width: 3px;
+                  }
+                  .ad-avatar {
+                    width: 64.5px;
+                    height: 64.5px;
+                    font-size: 20px;
+                    border-radius: 22.5px;
+                    box-shadow: 0 6px 18px rgba(32,41,69,.16);
+                  }
+                  .ad-secure {
+                    gap: 10.5px;
+                    font-size: 16px;
+                  }
+                  .ad-preview {
+                    gap: 15px;
+                    padding: 19.5px 25.5px;
+                    margin-bottom: 30px;
+                    border-width: 1.5px;
+                    border-radius: 19.5px;
+                    font-size: 18px;
+                  }
+                  .ad-hero {
+                    gap: 45px;
+                    min-height: 397.5px;
+                    padding: 60px 72px;
+                    border-width: 1.5px;
+                    border-radius: 40.5px;
+                    box-shadow: 0 27px 63px rgba(32,41,69,.20),
+                    inset 0 1.5px rgba(255,255,255,.13);
+                  }
+                  .ad-hero::before {
+                    width: 645px;
+                    height: 645px;
+                    top: -420px;
+                    border-width: 1.5px;
+                    box-shadow: 0 0 0 45px rgba(255,255,255,.025),
+                    0 0 0 97.5px rgba(255,255,255,.025),
+                    0 0 0 150px rgba(255,255,255,.02);
+                  }
+                  .ad-hero::after {
+                    font-size: 39px;
+                  }
+                  .ad-hero-copy {
+                    max-width: 1095px;
+                  }
+                  .ad-eyebrow {
+                    gap: 13.5px;
+                    padding: 12px 19.5px;
+                    border-width: 1.5px;
+                    border-radius: 45px;
+                    font-size: 15px;
+                    letter-spacing: 2.55px;
+                  }
+                  .ad-hero h1 {
+                    margin: 33px 0 13.5px;
+                    font-size: clamp(46px, 6vw, 70px);
+                    letter-spacing: -2.7px;
+                  }
+                  .ad-hero-description {
+                    max-width: 885px;
+                    font-size: 20px;
+                  }
+                  .ad-hero-meta {
+                    gap: 15px;
+                    margin-top: 34.5px;
+                  }
+                  .ad-meta-pill {
+                    gap: 12px;
+                    padding: 13.5px 19.5px;
+                    border-width: 1.5px;
+                    border-radius: 45px;
+                    font-size: 16px;
+                  }
+                  .ad-hero-art {
+                    width: 277.5px;
+                    height: 277.5px;
+                  }
+                  .ad-hero-ring {
+                    border-width: 1.5px;
+                  }
+                  .ad-hero-ring.two {
+                    inset: 27px;
+                  }
+                  .ad-hero-book {
+                    width: 157.5px;
+                    height: 157.5px;
+                    border-width: 1.5px;
+                    border-radius: 45px;
+                    box-shadow: 0 18px 52.5px rgba(0,0,0,.25),
+                    inset 0 1.5px rgba(255,255,255,.3);
+                  }
+                  .ad-hero-ribbon {
+                    right: 51px;
+                    padding: 15px 25.5px;
+                    border-radius: 0 0 18px 18px;
+                    font-size: 15px;
+                    letter-spacing: 1.5px;
+                  }
+                  .ad-section-title {
+                    gap: 22.5px;
+                    margin-bottom: 27px;
+                  }
+                  .ad-section-title > div > span {
+                    margin-bottom: 10.5px;
+                    font-size: 15px;
+                    letter-spacing: 2.4px;
+                  }
+                  .ad-section-title h2 {
+                    font-size: 36px;
+                    letter-spacing: -0.9px;
+                  }
+                  .ad-section-title p {
+                    margin: 9px 0 0;
+                    font-size: 18px;
+                  }
+                  .ad-text-link {
+                    gap: 10.5px;
+                    font-size: 18px;
+                  }
+                  .ad-text-link:hover {
+                    gap: 18px;
+                  }
+                  .ad-overview {
+                    gap: 25.5px;
+                    margin: 34.5px 0 51px;
+                  }
+                  .ad-overview-card {
+                    min-height: 186px;
+                    padding: 31.5px;
+                    gap: 24px;
+                    border-width: 1.5px;
+                    border-radius: 30px;
+                    box-shadow: 0 9px 27px rgba(32,41,69,.06);
+                  }
+                  .ad-overview-card:hover {
+                    transform: translateY(-9px);
+                    box-shadow: 0 21px 42px rgba(32,41,69,.11);
+                  }
+                  .ad-overview-icon {
+                    width: 79.5px;
+                    height: 79.5px;
+                    border-radius: 25.5px;
+                  }
+                  .ad-overview-copy span {
+                    margin-bottom: 9px;
+                    font-size: 16px;
+                  }
+                  .ad-overview-copy strong {
+                    font-size: 27px;
+                  }
+                  .ad-overview-copy small {
+                    margin-top: 7.5px;
+                    font-size: 15px;
+                  }
+                  .ad-overview-check {
+                    top: 22.5px;
+                    right: 22.5px;
+                  }
+                  .ad-workspace {
+                    grid-template-columns: minmax(0, 1.65fr)
+                    minmax(435px, .8fr);
+                    gap: 34.5px;
+                  }
+                  .ad-primary-column,
+                .ad-side-column {
+                    gap: 42px;
+                  }
+                  .ad-panel {
+                    padding: 36px;
+                    border-width: 1.5px;
+                    border-radius: 31.5px;
+                    box-shadow: 0 10.5px 33px rgba(32,41,69,.07),
+                    inset 0 1.5px rgba(255,255,255,.9);
+                  }
+                  .ad-panel:hover {
+                    box-shadow: 0 19.5px 43.5px rgba(32,41,69,.10);
+                  }
+                  .ad-routine-heading {
+                    gap: 18px;
+                    margin-bottom: 28.5px;
+                  }
+                  .ad-routine-date {
+                    gap: 12px;
+                    padding: 12px 18px;
+                    border-width: 1.5px;
+                    border-radius: 45px;
+                    font-size: 15px;
+                  }
+                  .ad-routine-sections {
+                    gap: 21px;
+                  }
+                  .ad-section-card {
+                    padding: 25.5px;
+                    border-width: 1.5px;
+                    border-radius: 25.5px;
+                  }
+                  .ad-section-card:hover {
+                    transform: translateY(-4.5px);
+                    box-shadow: 0 13.5px 30px rgba(32,41,69,.07);
+                  }
+                  .ad-section-card-header {
+                    gap: 12px;
+                    padding-bottom: 19.5px;
+                    border-bottom-width: 1.5px;
+                  }
+                  .ad-section-card-header strong {
+                    font-size: 20px;
+                  }
+                  .ad-class-count {
+                    padding: 9px 13.5px;
+                    border-radius: 45px;
+                    font-size: 15px;
+                  }
+                  .ad-class-item {
+                    grid-template-columns: 109.5px minmax(0,1fr);
+                    gap: 18px;
+                    padding: 22.5px 0;
+                    border-bottom-width: 1.5px;
+                  }
+                  .ad-class-item:last-child {
+                    padding-bottom: 3px;
+                  }
+                  .ad-class-time {
+                    gap: 7.5px;
+                    font-size: 15px;
+                  }
+                  .ad-class-time small {
+                    font-size: 15px;
+                  }
+                  .ad-class-details strong {
+                    font-size: 18px;
+                  }
+                  .ad-class-details p {
+                    margin: 7.5px 0;
+                    font-size: 16px;
+                  }
+                  .ad-class-details small {
+                    padding: 7.5px 12px;
+                    border-radius: 10.5px;
+                    font-size: 15px;
+                  }
+                  .ad-empty-classes {
+                    gap: 15px;
+                    min-height: 150px;
+                    font-size: 16px;
+                  }
+                  .ad-date-widget {
+                    padding: 36px;
+                    border-width: 1.5px;
+                    border-radius: 31.5px;
+                    box-shadow: 0 13.5px 34.5px rgba(32,41,69,.07);
+                  }
+                  .ad-date-widget:hover {
+                    transform: translateY(-6px);
+                    box-shadow: 0 21px 40.5px rgba(32,41,69,.11);
+                  }
+                  .ad-date-widget-top > span {
+                    font-size: 15px;
+                    letter-spacing: 2.25px;
+                  }
+                  .ad-date-widget-icon {
+                    width: 63px;
+                    height: 63px;
+                    border-width: 1.5px;
+                    border-radius: 21px;
+                  }
+                  .ad-date-main {
+                    gap: 25.5px;
+                    margin-top: 30px;
+                  }
+                  .ad-date-number {
+                    width: 117px;
+                    height: 124.5px;
+                    gap: 7.5px;
+                    border-radius: 24px;
+                    box-shadow: 0 10.5px 24px rgba(32,41,69,.22);
+                  }
+                  .ad-date-number strong {
+                    font-size: 51px;
+                  }
+                  .ad-date-number span {
+                    font-size: 15px;
+                    letter-spacing: 2.25px;
+                  }
+                  .ad-date-copy h3 {
+                    margin: 0 0 9px;
+                    font-size: 27px;
+                  }
+                  .ad-date-copy p {
+                    margin: 0 0 7.5px;
+                    font-size: 15px;
+                  }
+                  .ad-date-footer {
+                    gap: 12px;
+                    margin-top: 30px;
+                    padding-top: 22.5px;
+                    border-top-width: 1.5px;
+                    font-size: 15px;
+                  }
+                  .ad-calendar-panel {
+                    padding: 33px;
+                    border-width: 1.5px;
+                    border-radius: 31.5px;
+                    box-shadow: 0 12px 34.5px rgba(32,41,69,.07);
+                  }
+                  .ad-calendar-header {
+                    gap: 15px;
+                    margin-bottom: 27px;
+                  }
+                  .ad-calendar-header span {
+                    margin-bottom: 7.5px;
+                    font-size: 15px;
+                    letter-spacing: 2.1px;
+                  }
+                  .ad-calendar-header h3 {
+                    font-size: 28px;
+                  }
+                  .ad-today-button {
+                    padding: 10.5px 16.5px;
+                    border-width: 1.5px;
+                    border-radius: 45px;
+                    font-size: 15px;
+                  }
+                  .ad-calendar-controls {
+                    grid-template-columns: 51px minmax(0,1fr) minmax(0,.8fr) 51px;
+                    gap: 10.5px;
+                    margin-bottom: 25.5px;
+                  }
+                  .ad-calendar-controls button {
+                    width: 51px;
+                    height: 51px;
+                    border-width: 1.5px;
+                    border-radius: 15px;
+                    font-size: 30px;
+                  }
+                  .ad-calendar-controls select {
+                    padding: 0 10.5px;
+                    border-width: 1.5px;
+                    border-radius: 13.5px;
+                    font-size: 15px;
+                  }
+                  .ad-calendar-grid {
+                    gap: 7.5px;
+                  }
+                  .ad-calendar-weekdays {
+                    margin-bottom: 12px;
+                  }
+                  .ad-calendar-weekdays span {
+                    height: 42px;
+                    font-size: 15px;
+                  }
+                  .ad-calendar-days button,
+                .ad-calendar-blank {
+                    border-radius: 15px;
+                  }
+                  .ad-calendar-days button {
+                    border-width: 1.5px;
+                    font-size: 15px;
+                  }
+                  .ad-calendar-days button.is-today {
+                    border-width: 1.5px;
+                  }
+                  .ad-calendar-days button.is-selected {
+                    box-shadow: 0 6px 15px rgba(32,41,69,.22);
+                  }
+                  .ad-selected-date {
+                    margin-top: 25.5px;
+                    padding: 19.5px;
+                    border-width: 1.5px;
+                    border-radius: 18px;
+                  }
+                  .ad-selected-date span {
+                    margin-bottom: 9px;
+                    font-size: 15px;
+                    letter-spacing: 1.5px;
+                  }
+                  .ad-selected-date strong {
+                    font-size: 16px;
+                  }
+                  .ad-marks-section {
+                    margin-top: 46.5px;
+                  }
+                  .ad-marks-grid {
+                    gap: 25.5px;
+                  }
+                  .ad-mark-card {
+                    min-height: 345px;
+                    padding: 36px;
+                    border-width: 1.5px;
+                    border-radius: 31.5px;
+                    box-shadow: 0 10.5px 30px rgba(32,41,69,.06);
+                  }
+                  .ad-mark-card::after {
+                    width: 225px;
+                    height: 225px;
+                    right: -97.5px;
+                    bottom: -127.5px;
+                  }
+                  .ad-mark-card:hover {
+                    transform: translateY(-10.5px);
+                    box-shadow: 0 24px 45px rgba(32,41,69,.12);
+                  }
+                  .ad-mark-card.ca {
+                    border-top-width: 6px;
+                  }
+                  .ad-mark-card.university {
+                    border-top-width: 6px;
+                  }
+                  .ad-mark-icon {
+                    width: 78px;
+                    height: 78px;
+                    margin-bottom: 28.5px;
+                    border-radius: 25.5px;
+                  }
+                  .ad-mark-kicker {
+                    font-size: 15px;
+                    letter-spacing: 1.8px;
+                  }
+                  .ad-mark-card > strong {
+                    margin-top: 12px;
+                    font-size: 32px;
+                  }
+                  .ad-mark-card > p {
+                    margin: 13.5px 0 28.5px;
+                    font-size: 16px;
+                  }
+                  .ad-mark-action {
+                    gap: 12px;
+                    font-size: 16px;
+                  }
+                  .ad-mark-card:hover .ad-mark-action {
+                    gap: 19.5px;
+                  }
+                  .ad-disclaimer {
+                    gap: 12px;
+                    margin: 21px 0 0;
+                    font-size: 15px;
+                  }
+                  .ad-security {
+                    gap: 27px;
+                    margin-top: 45px;
+                    padding: 33px 37.5px;
+                    border-width: 1.5px;
+                    border-radius: 28.5px;
+                    box-shadow: 0 12px 30px rgba(32,41,69,.13);
+                  }
+                  .ad-security:hover {
+                    transform: translateY(-4.5px);
+                    box-shadow: 0 19.5px 39px rgba(32,41,69,.18);
+                  }
+                  .ad-security-icon {
+                    width: 76.5px;
+                    height: 76.5px;
+                    border-width: 1.5px;
+                    border-radius: 24px;
+                  }
+                  .ad-security-copy strong {
+                    font-size: 20px;
+                  }
+                  .ad-security-copy p {
+                    margin: 9px 0 0;
+                    font-size: 15px;
+                  }
+                  .ad-security-badge {
+                    gap: 10.5px;
+                    padding: 13.5px 19.5px;
+                    border-width: 1.5px;
+                    border-radius: 45px;
+                    font-size: 15px;
+                  }
+                  .ad-footer {
+                    gap: 22.5px;
+                    margin-top: 40.5px;
+                    padding: 28.5px 7.5px 7.5px;
+                    border-top-width: 1.5px;
+                    font-size: 15px;
+                  }
+                  .ad-footer button {
+                    gap: 10.5px;
+                    padding: 13.5px 22.5px;
+                    border-width: 1.5px;
+                    border-radius: 45px;
+                    font-size: 15px;
+                  }
+                  .ad-footer button:hover {
+                    transform: translateY(-3px);
+                  }
+                  .ad-help-panel {
+                    right: 37.5px;
+                    bottom: 37.5px;
+                    width: min(525px, calc(100vw - 45px));
+                    padding: 31.5px;
+                    border-width: 1.5px;
+                    border-radius: 28.5px;
+                    box-shadow: 0 27px 75px rgba(32,41,69,.2);
+                  }
+                  .ad-help-header {
+                    gap: 15px;
+                  }
+                  .ad-help-header h3 {
+                    font-size: 27px;
+                  }
+                  .ad-help-close {
+                    width: 51px;
+                    height: 51px;
+                    border-radius: 15px;
+                  }
+                  .ad-help-panel p {
+                    margin: 22.5px 0;
+                    font-size: 18px;
+                  }
+                  .ad-help-done {
+                    gap: 10.5px;
+                    padding: 13.5px 22.5px;
+                    border-radius: 45px;
+                    font-size: 16px;
+                  }
+                  .academic-dashboard button:focus-visible,
+                .academic-dashboard a:focus-visible,
+                .academic-dashboard select:focus-visible {
+                    outline-width: 4.5px;
+                    outline-offset: 4.5px;
+                  }
+                  @media (min-width: 1450px) and (min-width: 901px) {
+                    .ad-content {
+                      padding-left: 72px;
+                      padding-right: 72px;
+                    }
+                    .ad-hero {
+                      min-height: 435px;
+                    }
+                    .ad-panel {
+                      padding: 42px;
+                    }
+                  }
+                  @media (max-width: 1050px) and (min-width: 901px) {
+                    .ad-content {
+                      padding: 34.5px 34.5px 45px;
+                    }
+                    .ad-topbar {
+                      padding: 0 34.5px;
+                    }
+                    .ad-hero {
+                      padding: 52.5px;
+                    }
+                    .ad-hero-art {
+                      width: 217.5px;
+                      height: 217.5px;
+                    }
+                    .ad-hero-book {
+                      width: 127.5px;
+                      height: 127.5px;
+                    }
+                    .ad-workspace {
+                      grid-template-columns: minmax(0,1fr)
+                      minmax(405px,.8fr);
+                      gap: 25.5px;
+                    }
+                    .ad-panel {
+                      padding: 28.5px;
+                    }
+                    .ad-section-card {
+                      padding: 19.5px;
+                    }
+                  }
+          /* icons (lucide svg size attributes) scale with the page */
+          .academic-dashboard svg { zoom: 1.5; }
+        }
+
+        /* ---- UI UPGRADE - COLOUR, FONT, BORDERS, SHADOWS ---- */
+        .academic-dashboard { --muted: #44506a; --border: #b4bed4; --mint-dark: #166534; --blue-dark: #1f3a80; --gold-light: #fdf1d6; --mint: #dcf3e4; --blue-light: #e3ebff; color: #44506a; font-weight: 500;
+          background: radial-gradient(circle at 5% 5%, rgba(193,154,82,.24), transparent 30%), radial-gradient(circle at 95% 30%, rgba(103,129,190,.20), transparent 32%), linear-gradient(135deg, #fdf4e1 0%, #f5f2ec 48%, #e8eefb 100%); }
+        .ad-topbar { background: rgba(255,255,255,.97); border-bottom: 2px solid #b4bed4; box-shadow: 0 4px 16px rgba(32,41,69,.10); }
+        .ad-brand-copy strong { color: #141d38; font-weight: 850; }
+        .ad-brand-copy span { color: #44506a; font-weight: 800; }
+        .ad-breadcrumb { color: #44506a; font-weight: 600; }
+        .ad-breadcrumb strong { color: #141d38; font-weight: 800; }
+        .ad-menu-button, .ad-notification, .ad-avatar { border: 2px solid #b4bed4; }
+        .ad-menu-button { color: #202945; background: #fff; }
+        .ad-notification { color: #202945; background: #fff; }
+        .ad-notification-dot { background: #b91c1c; }
+        .ad-avatar { color: #fff; font-weight: 850; background: linear-gradient(140deg, #2f3f6c, #52628c); }
+        .ad-secure { color: #166534; font-weight: 800; }
+        .ad-preview { color: #5a3f0c; background: #fff4d6; border: 2px solid #b3873a; font-weight: 700; }
+        .ad-hero { background: radial-gradient(circle at 78% 30%, rgba(193,154,82,.28), transparent 24%), linear-gradient(115deg, #27355f 0%, #34467c 52%, #46598f 100%); border: 2px solid #4a5d92; box-shadow: 0 18px 44px rgba(32,41,69,.28), inset 0 1px rgba(255,255,255,.18); }
+        .ad-eyebrow { color: #f6dea5; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.35); font-weight: 850; }
+        .ad-hero h1 { color: #fff; font-weight: 850; }
+        .ad-hero h1 span { color: #f3d58a; }
+        .ad-hero-description { color: #eef1fa; font-weight: 500; }
+        .ad-meta-pill { color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.35); font-weight: 700; }
+        .ad-meta-pill svg { color: #f3d58a; }
+        .ad-hero-book { color: #f9e2a8; background: linear-gradient(145deg, #5a6fa0, #2f3f6c); }
+        .ad-hero-ribbon { color: #141d38; background: #f3d58a; font-weight: 900; }
+        .ad-section-title > div > span { color: #7a5513; font-weight: 900; }
+        .ad-section-title h2 { color: #141d38; font-weight: 850; }
+        .ad-section-title p { color: #44506a; font-weight: 500; }
+        .ad-text-link { color: #202945; font-weight: 850; }
+        .ad-text-link:hover { color: #7a5513; }
+        .ad-overview-card { background: #fff; border: 2px solid #b4bed4; box-shadow: 0 8px 22px rgba(32,41,69,.15), 0 2px 5px rgba(32,41,69,.08); }
+        .ad-overview-card:hover { border-color: #b3873a; box-shadow: 0 16px 34px rgba(32,41,69,.22), 0 3px 8px rgba(32,41,69,.10); }
+        .ad-overview-icon { border: 1.5px solid rgba(32,41,69,.14); }
+        .ad-overview-icon.gold { color: #6b4a0f; background: #fdf1d6; }
+        .ad-overview-icon.blue { color: #1f3a80; background: #e3ebff; }
+        .ad-overview-icon.mint { color: #166534; background: #dcf3e4; }
+        .ad-overview-copy span { color: #2a3553; font-weight: 800; }
+        .ad-overview-copy strong { color: #141d38; font-weight: 850; }
+        .ad-overview-copy small { color: #44506a; font-weight: 600; }
+        .ad-overview-check { color: #166534; }
+        .ad-panel { background: #fff; border: 2px solid #b4bed4; box-shadow: 0 8px 24px rgba(32,41,69,.15), 0 2px 6px rgba(32,41,69,.08); }
+        .ad-panel:hover { border-color: #b3873a; box-shadow: 0 14px 32px rgba(32,41,69,.20); }
+        .ad-routine-date { color: #202945; background: #fdf1d6; border: 1.5px solid #d9bf86; font-weight: 800; }
+        .ad-section-card { background: #f4f6fd; border: 2px solid #b4bed4; }
+        .ad-section-card:hover { border-color: #b3873a; box-shadow: 0 10px 24px rgba(32,41,69,.16); }
+        .ad-section-card-header { border-bottom: 2px solid #c5cde0; }
+        .ad-section-card-header strong { color: #141d38; font-weight: 850; }
+        .ad-class-count { color: #5a3f0c; background: #fdf1d6; border: 1.5px solid #d9bf86; font-weight: 850; }
+        .ad-class-item { border-bottom: 1.5px solid #c5cde0; }
+        .ad-class-time { color: #7a5513; font-weight: 850; }
+        .ad-class-time small { color: #44506a; font-weight: 700; }
+        .ad-class-details strong { color: #141d38; font-weight: 850; }
+        .ad-class-details p { color: #44506a; font-weight: 600; }
+        .ad-class-details small { color: #14532d; background: #dcf3e4; border: 1.5px solid #86c9a0; font-weight: 800; }
+        .ad-empty-classes { color: #44506a; font-weight: 600; }
+        .ad-date-widget { background: radial-gradient(circle at 100% 0%, rgba(193,154,82,.22), transparent 42%), linear-gradient(145deg, #fffdf8, #f9ecd0); border: 2px solid #d9bf86; box-shadow: 0 10px 26px rgba(32,41,69,.16); }
+        .ad-date-widget-top > span { color: #7a5513; font-weight: 900; }
+        .ad-date-widget-icon { color: #6b4a0f; background: #fdf1d6; border: 1.5px solid #d9bf86; }
+        .ad-date-number { background: linear-gradient(145deg, #3a4c82, #27355f); }
+        .ad-date-number span { color: #f3d58a; font-weight: 850; }
+        .ad-date-copy h3 { color: #141d38; font-weight: 850; }
+        .ad-date-copy p { color: #44506a; font-weight: 600; }
+        .ad-date-footer { color: #166534; border-top: 2px solid #d9bf86; font-weight: 800; }
+        .ad-calendar-panel { background: #fff; border: 2px solid #b4bed4; box-shadow: 0 8px 24px rgba(32,41,69,.15), 0 2px 6px rgba(32,41,69,.08); }
+        .ad-calendar-header span { color: #7a5513; font-weight: 900; }
+        .ad-calendar-header h3 { color: #141d38; font-weight: 850; }
+        .ad-today-button { color: #5a3f0c; background: #fdf1d6; border: 2px solid #b3873a; font-weight: 850; }
+        .ad-today-button:hover { color: #fff; background: #202945; border-color: #202945; }
+        .ad-calendar-controls button { color: #202945; background: #fff; border: 2px solid #b3873a; }
+        .ad-calendar-controls button:hover { color: #fff; background: #202945; border-color: #202945; }
+        .ad-calendar-controls select { color: #141d38; background: #fff; border: 2px solid #b3873a; font-weight: 700; }
+        .ad-calendar-controls select:focus { border-color: #8a6218; }
+        .ad-calendar-weekdays span { color: #2a3553; font-weight: 900; }
+        .ad-calendar-days button { color: #2a3553; background: #f6f8fd; border: 1.5px solid #dbe1ee; font-weight: 700; }
+        .ad-calendar-days button:hover { color: #141d38; background: #fdf1d6; border-color: #d9bf86; }
+        .ad-calendar-days button.is-today { color: #5a3f0c; background: #fdf1d6; border: 2px solid #b3873a; font-weight: 900; }
+        .ad-calendar-days button.is-selected { color: #fff; background: #202945; border-color: #202945; }
+        .ad-calendar-days button.is-selected:hover { color: #fff; background: #2f3f6c; }
+        .ad-selected-date { background: #eef3ff; border: 2px solid #b4c3e6; }
+        .ad-selected-date span { color: #2a3553; font-weight: 900; }
+        .ad-selected-date strong { color: #141d38; font-weight: 800; }
+        .ad-mark-card { background: #fff; border: 2px solid #b4bed4; box-shadow: 0 8px 22px rgba(32,41,69,.15), 0 2px 5px rgba(32,41,69,.08); }
+        .ad-mark-card:hover { border-color: #b3873a; box-shadow: 0 16px 34px rgba(32,41,69,.22); }
+        .ad-mark-card.ca { border-top-color: #b3873a; background: linear-gradient(145deg, #fffdf6, #fbf0d6); }
+        .ad-mark-card.university { border-top-color: #4f68b0; background: linear-gradient(145deg, #ffffff, #e9efff); }
+        .ad-mark-card.ca .ad-mark-icon { color: #6b4a0f; background: #fdf1d6; }
+        .ad-mark-card.university .ad-mark-icon { color: #1f3a80; background: #e3ebff; }
+        .ad-mark-kicker { color: #7a5513; font-weight: 900; }
+        .ad-mark-card > strong { color: #141d38; font-weight: 900; }
+        .ad-mark-card > p { color: #44506a; font-weight: 600; }
+        .ad-mark-action { color: #202945; font-weight: 850; }
+        .ad-mark-card:hover .ad-mark-action { color: #7a5513; }
+        .ad-disclaimer { color: #44506a; font-weight: 600; }
+        .ad-disclaimer svg { color: #166534; }
+        .ad-security { background: linear-gradient(110deg, #27355f, #3a4c82); border: 2px solid #4a5d92; box-shadow: 0 10px 26px rgba(32,41,69,.24); }
+        .ad-security-icon { color: #f3d58a; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.3); }
+        .ad-security-copy strong { color: #fff; font-weight: 850; }
+        .ad-security-copy p { color: #e8ecf7; font-weight: 500; }
+        .ad-security-badge { color: #fff; background: #166534; border: 2px solid #3f9a68; font-weight: 800; }
+        .ad-footer { color: #44506a; border-top: 2px solid #b4bed4; font-weight: 600; }
+        .ad-footer button { color: #202945; background: #fff; border: 2px solid #b3873a; font-weight: 800; }
+        .ad-footer button:hover { color: #fff; background: #202945; border-color: #202945; }
+        .ad-help-panel { background: #fff; border: 2px solid #b3873a; box-shadow: 0 22px 60px rgba(32,41,69,.34); }
+        .ad-help-header h3 { color: #141d38; font-weight: 850; }
+        .ad-help-close { color: #202945; background: #eef1f9; border: 2px solid #b4bed4; }
+        .ad-help-panel p { color: #44506a; font-weight: 500; }
+        .ad-help-done { color: #fff; background: #202945; border: 2px solid #202945; font-weight: 800; }
+
+        /* ---- UI UPGRADE - FONT + GOLD FOCUS RING ---- */
+        .academic-dashboard, .academic-dashboard * { font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif; }
+        .academic-dashboard button { font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif; }
+        .academic-dashboard button:focus-visible,
+          .academic-dashboard a:focus-visible,
+          .academic-dashboard [role="button"]:focus-visible,
+          .academic-dashboard [tabindex]:not([tabindex="-1"]):focus-visible,
+          .academic-dashboard summary:focus-visible,
+          .academic-dashboard input:focus,
+          .academic-dashboard input:focus-visible,
+          .academic-dashboard select:focus,
+          .academic-dashboard select:focus-visible,
+          .academic-dashboard textarea:focus,
+          .academic-dashboard textarea:focus-visible { outline: 3px solid #b8862b; outline-offset: 3px; }
+        .academic-dashboard input::placeholder { color: #5b6783; opacity: 1; font-weight: 500; }
+
+        /* ---- UI UPGRADE - POPUPS (bigger, only above 900px) ---- */
+        @media (min-width: 901px) {
+
+          .ad-help-panel {
+            right: 36px;
+            bottom: 36px;
+            width: min(900px, calc(100vw - 72px));
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 0 42px 40px;
+            border-radius: 28px;
+            animation: uiUpgradePop .3s cubic-bezier(.2,.8,.2,1) both;
+          }
+          .ad-help-header {
+            position: sticky; top: 0; z-index: 2;
+            margin: 0 -42px; padding: 30px 42px 20px;
+            background: linear-gradient(180deg, #fff9ec, #ffffff);
+            border-bottom: 2px solid #d9bf86;
+          }
+          .ad-help-header h3 { font-size: 30px; }
+          .ad-help-panel p { font-size: 20px; line-height: 1.8; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .academic-dashboard, .academic-dashboard * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+        }
       `}</style>
 
       {/* BACKGROUND */}

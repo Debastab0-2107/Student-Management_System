@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import * as XLSX from "xlsx";
@@ -715,7 +714,7 @@ export default function FacultyStudents() {
           border: 1px solid #ffffff;
           border-radius: 18px;
           background:
-            linear-gradient(110deg, #ffffff 0%, #ffffffed 65%, #fbf5e9 100%);
+            linear-gradient(110deg, #664f05 0%, #927f40ed 65%, #fbf5e9 100%);
           box-shadow: 0 8px 28px #2029450c;
         }
 
@@ -740,7 +739,7 @@ export default function FacultyStudents() {
           display: flex;
           align-items: center;
           gap: 7px;
-          color: #a27c37;
+          color: #000000;
           font-size: 9px;
           font-weight: 900;
           letter-spacing: 1.7px;
@@ -764,7 +763,7 @@ export default function FacultyStudents() {
         .fs-top p {
           max-width: 620px;
           margin: 0;
-          color: ${COLORS.muted};
+          color: #000000;
           font-size: 11px;
           line-height: 1.8;
         }
@@ -777,7 +776,7 @@ export default function FacultyStudents() {
           display: grid;
           place-items: center;
           flex-shrink: 0;
-          border: 1px solid #e8d7b8;
+          border: 1px solid #b6862d;
           border-radius: 19px;
           background: linear-gradient(145deg, #fbf4e7, #f1e4ca);
           color: #92713b;
@@ -1160,20 +1159,21 @@ export default function FacultyStudents() {
           color: #a04a4a;
         }
 
-        .fs-view {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 7px 11px;
-          border: 1px solid #e2d3b8;
-          border-radius: 8px;
-          background: #fffaf0;
-          color: #8b6b38;
-          font-size: 9px;
-          font-weight: 850;
-          cursor: pointer;
-          transition: .2s ease;
-        }
+.fs-view {
+  display: flex; /* Use inline-flex if you don't want it full-width */
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px;
+  border: 1px solid #e2d3b8;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #8b6b38;
+  font-size: 12px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: .2s ease;
+}
 
         .fs-view:hover {
           transform: translateY(-2px);
@@ -1669,6 +1669,120 @@ export default function FacultyStudents() {
             scroll-behavior: auto !important;
           }
         }
+      
+/* ===========================================================
+   UI UPGRADE: clearer, larger, brighter (appended override)
+   =========================================================== */
+.fs-page, .fs-page button, .fs-page input, .fs-page select { font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.fs-modal-backdrop, .fs-modal-backdrop button { font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif; }
+.fs-page { color: #141d38; }
+.fs-back { color: #7a5a22; font-weight: 850; }
+.fs-top h1 { color: #fff; font-weight: 850; }
+.fs-top p { color: #e6ebf7; font-weight: 500; }
+.fs-eyebrow { color: #4b3505; font-weight: 900; }
+.fs-button { font-weight: 850; }
+.fs-stat { border: 1.5px solid #e2d6ba; box-shadow: 0 8px 22px rgba(32,41,69,.09); }
+.fs-stat-info span { color: #5d6882; font-weight: 800; }
+.fs-stat-info strong { color: #141d38; font-weight: 900; }
+.fs-panel { border: 1.5px solid #cdb987; box-shadow: 0 10px 28px rgba(32,41,69,.10); }
+.fs-field label { font-weight: 900; }
+.fs-field input, .fs-field select, .fs-search input { color: #141d38; font-weight: 600; border: 1.5px solid #cfd4e0; background: #fff; }
+.fs-field input:focus, .fs-field select:focus, .fs-search input:focus { border-color: #c19a52; box-shadow: 0 0 0 4px #c19a5230; }
+.fs-count { color: #44506a; font-weight: 600; }
+.fs-count strong { color: #141d38; font-weight: 900; }
+.fs-table-wrap { border: 2px solid #c6b17f; }
+.fs-table th { font-weight: 850; }
+.fs-table td { color: #1f2842; font-weight: 500; }
+.fs-table td strong { color: #141d38; font-weight: 850; }
+.fs-table tbody tr:hover { background: #f3e9cf; }
+.fs-status { font-weight: 900; }
+.fs-view:focus-visible, .fs-button:focus-visible, .fs-back:focus-visible, .fs-page-buttons button:focus-visible, .fs-close:focus-visible { outline: 3px solid #c19a52; outline-offset: 3px; }
+.fs-page-buttons button { color: #141d38; font-weight: 700; border: 1.5px solid #cfc7b2; }
+.fs-page-buttons button.current { color: #fff; }
+.fs-readonly-banner, .fs-readonly-note { color: #44506a; font-weight: 500; }
+.fs-modal { border: 1.5px solid #d8bd80; }
+.fs-modal-head h2 { color: #141d38; font-weight: 850; }
+.fs-modal-head p { color: #44506a; }
+.fs-modal-identity strong { color: #141d38; font-weight: 850; }
+.fs-modal-identity span { color: #5d6882; font-weight: 700; }
+.fs-detail-section-title { color: #141d38; font-weight: 900; }
+.fs-detail-item { border: 1.5px solid #e3d8bd; background: #fff; }
+.fs-detail-item small { color: #5d6882; font-weight: 700; }
+.fs-detail-item strong { color: #141d38; font-weight: 800; }
+
+@media (min-width: 901px) {
+  .fs-page { max-width: 1760px; padding: 38px clamp(24px, 3.4vw, 64px) 60px; }
+  .fs-back { font-size: 16px; gap: 10px; }
+  .fs-back svg { width: 20px; height: 20px; }
+  .fs-top { padding: 40px 44px; border-radius:48px; gap: 28px; margin-bottom: 30px; }
+  .fs-eyebrow { font-size: 14px; letter-spacing: 2.2px; }
+  .fs-top h1 { font-size: clamp(38px, 3.2vw, 54px); }
+  .fs-top p { font-size: 19px; line-height: 1.7; }
+  .fs-header-icon { width: 92px; height: 92px; border-radius: 26px; }
+  .fs-header-icon svg { width: 44px; height: 44px; }
+  .fs-actions { gap: 14px; }
+  .fs-button { min-height: 56px; padding: 0 26px; font-size: 16px; border-radius: 14px; gap: 10px; }
+  .fs-button svg { width: 20px; height: 20px; }
+  .fs-notice { padding: 18px 22px; font-size: 16px; border-radius: 15px; gap: 14px; }
+  .fs-notice svg { width: 22px; height: 22px; }
+  .fs-stats { gap: 24px; margin-bottom: 30px; }
+  .fs-stat { min-height: 128px; padding: 26px 30px; border-radius: 22px; gap: 22px; }
+  .fs-stat-icon { width: 68px; height: 68px; border-radius: 19px; }
+  .fs-stat-icon svg { width: 32px; height: 32px; }
+  .fs-stat-info span { font-size: 16px; letter-spacing: .8px; }
+  .fs-stat-info strong { font-size: 44px; margin-top: 6px; }
+  .fs-panel { padding: 30px; border-radius: 24px; }
+  .fs-filter-head { margin-bottom: 20px; }
+  .fs-filter-head h3 { font-size: 19px; padding: 14px 22px; border-radius: 13px; gap: 12px; }
+  .fs-filter-head h3 svg { width: 22px; height: 22px; }
+  .fs-text-button { font-size: 15px; padding: 13px 22px; border-radius: 12px; }
+  .fs-filter-grid { gap: 22px; padding: 22px; border-radius: 16px; }
+  .fs-field label { font-size: 14px; margin-bottom: 10px; letter-spacing: .9px; }
+  .fs-field input, .fs-field select, .fs-search input { height: 56px; font-size: 17px; padding: 0 18px; border-radius: 13px; }
+  .fs-search input { padding-left: 54px; }
+  .fs-search svg { width: 22px; height: 22px; left: 17px; top: 17px; }
+  .fs-toolbar { margin: 22px 0 22px; gap: 18px; }
+  .fs-count { font-size: 17px; }
+  .fs-table-wrap { border-radius: 18px; }
+  .fs-table th { font-size: 14px; padding: 20px 24px; letter-spacing: .8px; }
+  .fs-table td { font-size: 17px; padding: 20px 24px; }
+  .fs-table td strong { font-size: 17px; }
+  .fs-status { font-size: 13px; padding: 8px 16px; }
+  .fs-view { width: 46px; height: 46px; border-radius: 12px; }
+  .fs-view svg { width: 22px; height: 22px; }
+  .fs-empty { padding: 70px 20px; font-size: 18px; }
+  .fs-empty svg { width: 46px; height: 46px; }
+  .fs-empty strong { font-size: 22px; }
+  .fs-loading { font-size: 18px; padding: 70px; }
+  .fs-pagination { margin-top: 26px; gap: 16px; }
+  .fs-page-buttons { gap: 8px; }
+  .fs-page-buttons button { min-width: 50px; height: 50px; font-size: 16px; border-radius: 12px; }
+  .fs-page-buttons button svg { width: 20px; height: 20px; }
+  .fs-page-size { height: 50px; font-size: 15px; padding: 0 14px; border-radius: 12px; }
+  .fs-readonly-banner { font-size: 16px; line-height: 1.7; padding: 18px 22px; border-radius: 15px; gap: 14px; }
+  .fs-readonly-banner svg { width: 24px; height: 24px; }
+  .fs-modal { width: min(1100px, 94vw); max-height: 92vh; border-radius: 28px; }
+  .fs-modal-head { padding: 30px 38px 24px; }
+  .fs-modal-head h2 { font-size: 34px; }
+  .fs-modal-head p { font-size: 17px; }
+  .fs-close { width: 54px; height: 54px; }
+  .fs-close svg { width: 26px; height: 26px; }
+  .fs-modal-student { gap: 22px; padding: 24px 30px; margin: 22px 32px 18px; border-radius: 18px; }
+  .fs-modal-avatar { width: 76px; height: 76px; font-size: 28px; }
+  .fs-modal-identity strong { font-size: 28px; }
+  .fs-modal-identity span { font-size: 17px; }
+  .fs-detail-section { padding: 22px 32px; }
+  .fs-detail-section-title { font-size: 16px; gap: 12px; margin-bottom: 16px; }
+  .fs-detail-section-title svg { width: 24px; height: 24px; }
+  .fs-detail-grid { gap: 16px; }
+  .fs-detail-item { gap: 16px; padding: 18px 20px; border-radius: 15px; }
+  .fs-detail-icon { width: 50px; height: 50px; border-radius: 14px; }
+  .fs-detail-icon svg { width: 24px; height: 24px; }
+  .fs-detail-item small { font-size: 14px; }
+  .fs-detail-item strong { font-size: 19px; line-height: 1.4; }
+  .fs-readonly-note { font-size: 15px; }
+  .fs-modal-footer { padding: 22px 38px; }
+}
       `}</style>
 
       {/* Back to Dashboard */}
@@ -1945,7 +2059,7 @@ export default function FacultyStudents() {
                           onClick={() => setSelectedStudent(student)}
                         >
                           <Eye size={13} />
-                          View
+
                         </button>
                       </td>
                     </tr>

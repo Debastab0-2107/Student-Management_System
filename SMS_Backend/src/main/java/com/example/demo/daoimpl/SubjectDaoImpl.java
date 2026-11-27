@@ -56,6 +56,46 @@ public class SubjectDaoImpl implements SubjectDao {
         }
     }
 
+    
+    
+    @Override
+    public boolean reactivate(Subject subject) {
+
+        try (Session session = sessionFactory.openSession()) {
+
+            Transaction transaction = session.beginTransaction();
+
+            try {
+
+                Subject existingSubject =
+                        session.get(Subject.class, subject.getSubjectId());
+
+                if (existingSubject == null || existingSubject.isActive()) {
+                    transaction.rollback();
+                    return false;
+                }
+
+                existingSubject.setSubjectName(subject.getSubjectName());
+                existingSubject.setCourseId(subject.getCourseId());
+                existingSubject.setSemesterId(subject.getSemesterId());
+
+                // Reactivate the existing database record.
+                existingSubject.setActive(true);
+
+                transaction.commit();
+
+                return true;
+
+            } catch (RuntimeException exception) {
+
+                if (transaction.isActive()) {
+                    transaction.rollback();
+                }
+
+                throw exception;
+            }
+        }
+    }
     /**
      * Finds a subject using its unique identifier.
      *

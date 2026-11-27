@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import api from "../../services/api";
@@ -1258,6 +1257,96 @@ const openService = (service) => {
           }
         }
 
+      
+/* ===========================================================
+   UI UPGRADE: clearer, larger, brighter (appended override)
+   =========================================================== */
+.fd-page, .fd-page button, .fd-page input {
+  font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+.fd-page { color: #141d38; }
+.fd-heading h1 { font-weight: 850; letter-spacing: -1.2px; color: #141d38; }
+.fd-heading p, .fd-welcome p, .fd-card p, .fd-panel p, .fd-notice p { color: #44506a; font-weight: 500; }
+.fd-eyebrow { color: #5d6882; font-weight: 900; }
+.fd-card {
+  border: 1.5px solid #e2d6ba; background: #ffffff;
+  box-shadow: 0 10px 28px rgba(32,41,69,.10);
+}
+.fd-card:not(:disabled):hover { border-color: #c19a52; box-shadow: 0 18px 40px rgba(32,41,69,.18); }
+.fd-card h3 { color: #141d38; font-weight: 850; }
+.fd-card-action { font-weight: 900; }
+.fd-panel { border: 1.5px solid #e2d6ba; background: #ffffff; box-shadow: 0 10px 28px rgba(32,41,69,.09); }
+.fd-panel h3 { color: #141d38; font-weight: 850; }
+.fd-account-row span { color: #5d6882; font-weight: 600; }
+.fd-account-row strong { color: #141d38; font-weight: 800; }
+.fd-welcome h2 { font-weight: 850; }
+.fd-section-heading h2 { color: #141d38; font-weight: 850; }
+.fd-section-heading span { color: #5d6882; font-weight: 700; }
+.fd-date-card { background: #ffffff; border-color: #c19a52; }
+.fd-date-label { color: #8a6420; }
+.fd-date-value { color: #141d38; }
+.fd-logout:focus-visible, .fd-card:focus-visible, .fd-modal-actions button:focus-visible { outline: 3px solid #c19a52; outline-offset: 3px; }
+
+@media (min-width: 901px) {
+  .fd-main { max-width: 1760px; padding-top: 34px; }
+  .fd-topbar { margin-bottom: 44px; }
+  .fd-brand-icon { width: 64px; height: 64px; border-radius: 18px; }
+  .fd-brand-icon svg { width: 32px; height: 32px; }
+  .fd-brand-name { font-size: 20px; }
+  .fd-brand-sub { font-size: 14px; }
+  .fd-role { min-height: 56px; padding: 0 22px; font-size: 14px; border-radius: 15px; }
+  .fd-date-card { min-height: 76px; gap: 14px; padding: 12px 20px; border-radius: 17px; }
+  .fd-date-icon { width: 50px; height: 50px; border-radius: 14px; }
+  .fd-date-icon svg { width: 25px; height: 25px; }
+  .fd-date-label { font-size: 12px; }
+  .fd-date-value { font-size: 16px; }
+  .fd-logout { min-height: 54px; padding: 0 24px; font-size: 15px; border-radius: 14px; gap: 10px; }
+  .fd-logout svg { width: 20px; height: 20px; }
+  .fd-heading { margin-bottom: 34px; }
+  .fd-eyebrow { font-size: 14px; }
+  .fd-heading h1 { font-size: clamp(40px, 3.4vw, 58px); }
+  .fd-heading p { font-size: 19px; line-height: 1.7; max-width: 900px; }
+  .fd-welcome { padding: 38px 42px; border-radius: 26px; gap: 28px; }
+  .fd-welcome h2 { font-size: clamp(28px, 2.4vw, 38px); }
+  .fd-welcome p { font-size: 18px; line-height: 1.7; }
+  .fd-welcome-icon { width: 92px; height: 92px; border-radius: 26px; }
+  .fd-welcome-icon svg { width: 46px; height: 46px; }
+  .fd-section-heading { margin: 38px 0 22px; }
+  .fd-section-heading h2 { font-size: 28px; }
+  .fd-section-heading span { font-size: 16px; }
+  .fd-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 26px; }
+  .fd-card { min-height: 280px; padding: 32px; border-radius: 26px; }
+  .fd-card-icon { width: 76px; height: 76px; border-radius: 21px; }
+  .fd-card-icon svg { width: 38px; height: 38px; }
+  .fd-card-tag { font-size: 12px; padding: 7px 13px; }
+  .fd-card h3 { font-size: 25px; margin-top: 22px; }
+  .fd-card p { font-size: 17px; line-height: 1.65; }
+  .fd-card-action { font-size: 16px; margin-top: 24px; gap: 10px; }
+  .fd-card-action svg { width: 20px; height: 20px; }
+  .fd-restricted-label { font-size: 13px; }
+  .fd-lower { gap: 26px; margin-top: 38px; }
+  .fd-panel { padding: 32px; border-radius: 24px; }
+  .fd-panel h3 { font-size: 22px; gap: 12px; margin-bottom: 20px; }
+  .fd-panel h3 svg { width: 26px; height: 26px; }
+  .fd-notice { gap: 18px; padding: 20px; border-radius: 16px; }
+  .fd-notice-icon { width: 54px; height: 54px; border-radius: 15px; }
+  .fd-notice-icon svg { width: 26px; height: 26px; }
+  .fd-notice strong { font-size: 18px; }
+  .fd-notice p { font-size: 16px; line-height: 1.65; }
+  .fd-account-row { padding: 18px 0; }
+  .fd-account-row span { font-size: 16px; }
+  .fd-account-row strong { font-size: 17px; }
+  .fd-error { font-size: 16px; padding: 16px 20px; }
+  .fd-footer { font-size: 14px; padding: 30px 0 14px; }
+  .fd-modal { max-width: 620px; padding: 38px; border-radius: 28px; }
+  .fd-modal-icon { width: 76px; height: 76px; border-radius: 22px; }
+  .fd-modal-icon svg { width: 38px; height: 38px; }
+  .fd-modal h2 { font-size: 30px; }
+  .fd-modal p { font-size: 17px; line-height: 1.7; color: #44506a; }
+  .fd-modal-actions { gap: 14px; margin-top: 26px; }
+  .fd-modal-actions button { min-height: 56px; padding: 0 28px; font-size: 16px; border-radius: 14px; font-weight: 850; }
+}
       `}</style>
 
       {/* ABSTRACT BACKGROUND */}

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -878,6 +877,438 @@ export default function Announcements() {
           .preview-modal {
             padding: 25px 21px;
           }
+        }
+
+        /* =====================================================
+           UI UPGRADE  (styling only - appended last so it wins)
+           Tweak: SCALE sizes are the numbers in the
+           "UI UPGRADE - 150% SCALE" block below (screens > 900px).
+           ===================================================== */
+
+        @keyframes uiUpgradePop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+        @keyframes uiUpgradeFade { from { opacity: 0; } to { opacity: 1; } }
+
+        /* ---- UI UPGRADE - 150% SCALE (only above 900px) ---- */
+        @media (min-width: 901px) {
+                  .announcement-page {
+                    padding: 45px clamp(24px, 4.5vw, 60px) 75px;
+                  }
+                  .announcement-wrap {
+                    max-width: 2175px;
+                  }
+                  .announcement-top {
+                    margin-bottom: 40.5px;
+                    gap: 22.5px;
+                  }
+                  .announcement-back {
+                    gap: 12px;
+                    padding: 15px 21px;
+                    border-width: 2px;
+                    border-radius: 13.5px;
+                    font-size: 16px;
+                  }
+                  .announcement-label {
+                    gap: 10.5px;
+                    font-size: 15px;
+                    letter-spacing: 3px;
+                  }
+                  .announcement-hero {
+                    gap: 37.5px;
+                    padding: 51px 57px;
+                    border-width: 1.5px;
+                    border-radius: 27px;
+                    box-shadow: 0 18px 45px rgba(32,41,69,.13);
+                  }
+                  .announcement-hero::before {
+                    width: 450px;
+                    height: 450px;
+                    top: -255px;
+                    border-width: 1.5px;
+                    box-shadow: 0 0 0 52.5px rgba(255,255,255,.035),
+                    0 0 0 105px rgba(255,255,255,.025);
+                  }
+                  .announcement-hero-content {
+                    max-width: 1050px;
+                  }
+                  .announcement-hero-small {
+                    gap: 10.5px;
+                    font-size: 15px;
+                    letter-spacing: 2.7px;
+                  }
+                  .announcement-hero h1 {
+                    margin: 19.5px 0 15px;
+                    font-size: clamp(42px, 6vw, 64px);
+                    letter-spacing: -1.95px;
+                  }
+                  .announcement-hero p {
+                    max-width: 915px;
+                    font-size: 20px;
+                  }
+                  .announcement-hero-bottom {
+                    gap: 13.5px;
+                    margin-top: 34.5px;
+                  }
+                  .announcement-hero-pill {
+                    gap: 10.5px;
+                    padding: 12px 16.5px;
+                    border-width: 1.5px;
+                    border-radius: 12px;
+                    font-size: 15px;
+                  }
+                  .announcement-hero-image {
+                    height: 352.5px;
+                    border-width: 1.5px;
+                    border-radius: 22.5px;
+                    box-shadow: 0 18px 45px rgba(0,0,0,.25);
+                  }
+                  .announcement-image-caption {
+                    padding: 45px 22.5px 21px;
+                    font-size: 16px;
+                  }
+                  .announcement-stats {
+                    gap: 22.5px;
+                    margin: 28.5px 0 42px;
+                  }
+                  .announcement-stat {
+                    gap: 19.5px;
+                    padding: 25.5px;
+                    border-width: 2px;
+                    border-radius: 18px;
+                    box-shadow: 0 6px 21px rgba(35,45,75,.035);
+                  }
+                  .announcement-stat-icon {
+                    width: 63px;
+                    height: 63px;
+                    border-width: 1.5px;
+                    border-radius: 16.5px;
+                  }
+                  .announcement-stat strong {
+                    font-size: 32px;
+                  }
+                  .announcement-stat span {
+                    font-size: 15px;
+                  }
+                  .announcement-section-heading {
+                    gap: 22.5px;
+                    margin: 46.5px 0 24px;
+                  }
+                  .announcement-section-heading h2 {
+                    font-size: 30px;
+                  }
+                  .announcement-section-heading p {
+                    margin: 7.5px 0 0;
+                    font-size: 16px;
+                  }
+                  .announcement-content-grid {
+                    grid-template-columns: minmax(0, 1.65fr) minmax(420px, .85fr);
+                    gap: 33px;
+                  }
+                  .announcement-filters {
+                    gap: 12px;
+                    margin-bottom: 22.5px;
+                    padding: 15px;
+                    border-width: 2px;
+                    border-radius: 16.5px;
+                  }
+                  .announcement-filter {
+                    padding: 12px 19.5px;
+                    border-width: 1.5px;
+                    border-radius: 10.5px;
+                    font-size: 15px;
+                  }
+                  .announcement-list {
+                    gap: 19.5px;
+                  }
+                  .announcement-card {
+                    padding: 28.5px 30px;
+                    border-width: 2px;
+                    border-radius: 19.5px;
+                    box-shadow: 0 6px 19.5px rgba(35,45,75,.035);
+                  }
+                  .announcement-card:hover {
+                    box-shadow: 0 12px 33px rgba(35,45,75,.075);
+                    transform: translateY(-3px);
+                  }
+                  .announcement-card-top {
+                    gap: 15px;
+                    margin-bottom: 19.5px;
+                  }
+                  .announcement-card-category {
+                    gap: 9px;
+                    font-size: 15px;
+                    letter-spacing: 0.75px;
+                  }
+                  .announcement-tag {
+                    padding: 7.5px 12px;
+                    border-width: 1.5px;
+                    border-radius: 7.5px;
+                    font-size: 15px;
+                    letter-spacing: 0.9px;
+                  }
+                  .announcement-card h3 {
+                    margin: 0 0 12px;
+                    font-size: 21px;
+                  }
+                  .announcement-card-description {
+                    font-size: 16px;
+                  }
+                  .announcement-card-footer {
+                    gap: 15px;
+                    margin-top: 25.5px;
+                    padding-top: 18px;
+                    border-top-width: 1.5px;
+                  }
+                  .announcement-card-meta {
+                    gap: 18px;
+                    font-size: 15px;
+                  }
+                  .announcement-card-meta span {
+                    gap: 7.5px;
+                  }
+                  .announcement-pinned {
+                    gap: 7.5px;
+                    font-size: 15px;
+                  }
+                  .announcement-empty {
+                    padding: 52.5px 30px;
+                    border-width: 2px;
+                    border-radius: 18px;
+                    font-size: 18px;
+                  }
+                  .announcement-upcoming {
+                    border-width: 2px;
+                    border-radius: 19.5px;
+                    box-shadow: 0 6px 19.5px rgba(35,45,75,.035);
+                  }
+                  .announcement-upcoming-header {
+                    padding: 25.5px 27px;
+                  }
+                  .announcement-upcoming-header h3 {
+                    font-size: 21px;
+                  }
+                  .announcement-upcoming-header p {
+                    margin: 7.5px 0 0;
+                    font-size: 15px;
+                  }
+                  .announcement-event {
+                    padding: 21px;
+                    border-bottom-width: 1.5px;
+                  }
+                  .announcement-event-image {
+                    height: 172.5px;
+                    margin-bottom: 18px;
+                    border-radius: 13.5px;
+                  }
+                  .announcement-event-details {
+                    gap: 16.5px;
+                  }
+                  .announcement-event-date {
+                    width: 73.5px;
+                    min-width: 73.5px;
+                    height: 82.5px;
+                    border-width: 1.5px;
+                    border-radius: 13.5px;
+                  }
+                  .announcement-event-date strong {
+                    font-size: 28px;
+                  }
+                  .announcement-event-date span {
+                    margin-top: 4.5px;
+                    font-size: 15px;
+                    letter-spacing: 1.2px;
+                  }
+                  .announcement-event-info h4 {
+                    margin: 1.5px 0 9px;
+                    font-size: 16px;
+                  }
+                  .announcement-event-info p {
+                    margin: 0 0 7.5px;
+                    font-size: 15px;
+                  }
+                  .announcement-event-type {
+                    font-size: 15px;
+                  }
+                  .announcement-side-note {
+                    margin-top: 22.5px;
+                    padding: 25.5px;
+                    border-width: 2px;
+                    border-left-width: 6px;
+                    border-radius: 16.5px;
+                  }
+                  .announcement-side-note h4 {
+                    gap: 10.5px;
+                    margin: 0 0 12px;
+                    font-size: 18px;
+                  }
+                  .announcement-side-note p {
+                    font-size: 15px;
+                  }
+                  .announcement-image-banner {
+                    min-height: 232.5px;
+                    margin-top: 37.5px;
+                    padding: 37.5px 45px;
+                    border-radius: 21px;
+                  }
+                  .announcement-banner-content {
+                    max-width: 900px;
+                  }
+                  .announcement-banner-content h3 {
+                    margin: 0 0 12px;
+                    font-size: 28px;
+                  }
+                  .announcement-banner-content p {
+                    font-size: 16px;
+                  }
+                  .announcement-footer {
+                    margin-top: 45px;
+                    padding: 25.5px;
+                    border-top-width: 1.5px;
+                    font-size: 15px;
+                  }
+                  .preview-overlay {
+                    padding: 27px;
+                  }
+                  .preview-modal {
+                    max-width: 660px;
+                    padding: 48px;
+                    border-width: 2px;
+                    border-radius: 27px;
+                    box-shadow: 0 37.5px 112.5px rgba(0,0,0,.25);
+                  }
+                  .preview-icon {
+                    width: 93px;
+                    height: 93px;
+                    margin: 0 auto 27px;
+                    border-width: 1.5px;
+                    border-radius: 27px;
+                  }
+                  .preview-modal h2 {
+                    margin: 0 0 15px;
+                    font-size: 32px;
+                  }
+                  .preview-modal p {
+                    font-size: 18px;
+                  }
+                  .preview-warning {
+                    margin-top: 25.5px;
+                    padding: 16.5px;
+                    border-width: 1.5px;
+                    border-radius: 12px;
+                    font-size: 15px;
+                  }
+                  .preview-ok {
+                    margin-top: 33px;
+                    padding: 19.5px;
+                    border-width: 1.5px;
+                    border-radius: 13.5px;
+                    font-size: 16px;
+                  }
+                  .preview-ok:hover {
+                    transform: translateY(-1.5px);
+                  }
+          /* icons (lucide svg size attributes) scale with the page */
+          .announcement-page svg { zoom: 1.5; }
+        }
+
+        /* ---- UI UPGRADE - COLOUR, FONT, BORDERS, SHADOWS ---- */
+        .announcement-page { color: #44506a; font-weight: 500;
+          background: radial-gradient(circle at 4% 5%, rgba(193,154,82,.22), transparent 30%), radial-gradient(circle at 95% 90%, rgba(70,92,160,.15), transparent 32%), linear-gradient(135deg, #fdf4e1 0%, #f7f4ee 50%, #e9eefb 100%); }
+        .announcement-back { color: #6b4a0f; background: #fff; border: 2px solid #b3873a; font-weight: 800; box-shadow: 0 5px 14px rgba(32,41,69,.14); }
+        .announcement-back:hover { color: #fff; background: #202945; border-color: #202945; }
+        .announcement-label { color: #7a5513; font-weight: 900; }
+        .announcement-hero { background: linear-gradient(115deg, #27355f, #34467c 65%, #4a5f96); border: 2px solid #4a5d92; box-shadow: 0 14px 36px rgba(32,41,69,.26); }
+        .announcement-hero-small { color: #f6dea5; font-weight: 900; }
+        .announcement-hero h1 { color: #fff; font-weight: 850; }
+        .announcement-hero p { color: #eef1fa; font-weight: 500; }
+        .announcement-hero-pill { color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.34); font-weight: 700; }
+        .announcement-hero-image { border: 2px solid rgba(255,255,255,.4); }
+        .announcement-image-caption { color: #fff; font-weight: 800; }
+        .announcement-stat { background: #fff; border: 2px solid #b4bed4; box-shadow: 0 8px 22px rgba(32,41,69,.14), 0 2px 5px rgba(32,41,69,.08); }
+        .announcement-stat-icon { color: #6b4a0f; background: #fdf1d6; border: 1.5px solid #d9bf86; }
+        .announcement-stat strong { color: #141d38; font-weight: 900; }
+        .announcement-stat span { color: #44506a; font-weight: 700; }
+        .announcement-section-heading h2 { color: #141d38; font-weight: 850; }
+        .announcement-section-heading p { color: #44506a; font-weight: 500; }
+        .announcement-filters { background: #fff9ec; border: 2px solid #d9bf86; box-shadow: 0 6px 18px rgba(32,41,69,.10); }
+        .announcement-filter { color: #2a3553; background: #fff; border: 2px solid #b4bed4; font-weight: 800; }
+        .announcement-filter:hover { border-color: #b3873a; background: #fffdf8; }
+        .announcement-filter.active { color: #fff; background: #202945; border-color: #202945; }
+        .announcement-card { background: #fff; border: 2px solid #b4bed4; box-shadow: 0 8px 22px rgba(32,41,69,.14), 0 2px 5px rgba(32,41,69,.08); }
+        .announcement-card:hover { border-color: #b3873a; box-shadow: 0 14px 32px rgba(32,41,69,.22), 0 3px 8px rgba(32,41,69,.10); }
+        .announcement-card-category { color: #7a5513; font-weight: 900; }
+        .announcement-tag { color: #2a3553; background: #eef1f9; border: 1.5px solid #b4bed4; font-weight: 900; }
+        .announcement-card h3 { color: #141d38; font-weight: 850; }
+        .announcement-card-description { color: #44506a; font-weight: 500; }
+        .announcement-card-footer { border-top: 2px solid #d5dbe9; }
+        .announcement-card-meta { color: #44506a; font-weight: 700; }
+        .announcement-pinned { color: #7a5513; font-weight: 800; }
+        .announcement-empty { color: #2a3553; background: #fff; border: 2px dashed #8e9bb9; font-weight: 700; }
+        .announcement-upcoming { background: #fff; border: 2px solid #b4bed4; box-shadow: 0 8px 22px rgba(32,41,69,.14), 0 2px 5px rgba(32,41,69,.08); }
+        .announcement-upcoming-header { color: #fff; background: #2f3f6c; border-bottom: 3px solid #c19a52; }
+        .announcement-upcoming-header h3 { color: #fff; font-weight: 850; }
+        .announcement-upcoming-header p { color: #e8ecf7; font-weight: 600; }
+        .announcement-event { border-bottom: 1.5px solid #c5cde0; }
+        .announcement-event:hover { background: #fff9ec; }
+        .announcement-event-date { color: #5a3f0c; background: #fdf1d6; border: 1.5px solid #c9a35a; }
+        .announcement-event-info h4 { color: #141d38; font-weight: 800; }
+        .announcement-event-info p { color: #44506a; font-weight: 600; }
+        .announcement-event-type { color: #7a5513; font-weight: 800; }
+        .announcement-side-note { background: #fff9ec; border: 2px solid #d9bf86; border-left: 6px solid #b3873a; box-shadow: 0 6px 18px rgba(32,41,69,.10); }
+        .announcement-side-note h4 { color: #141d38; font-weight: 800; }
+        .announcement-side-note p { color: #44506a; font-weight: 500; }
+        .announcement-image-banner { background: #2a3860; border: 2px solid #4a5d92; box-shadow: 0 10px 28px rgba(32,41,69,.22); }
+        .announcement-image-banner img { opacity: .35; }
+        .announcement-image-banner::after { background: linear-gradient(90deg, #2a3860 0%, rgba(42,56,96,.82) 55%, rgba(42,56,96,.3)); }
+        .announcement-banner-content h3 { color: #fff; font-weight: 850; }
+        .announcement-banner-content p { color: #eef1fa; font-weight: 500; }
+        .announcement-footer { color: #44506a; border-top: 2px solid #c5cde0; font-weight: 600; }
+        .preview-overlay { background: rgba(15,22,42,.74); }
+        .preview-modal { background: #fff; border: 2px solid #b3873a; box-shadow: 0 25px 80px rgba(0,0,0,.35); }
+        .preview-icon { color: #6b4a0f; background: #fdf1d6; border: 1.5px solid #d9bf86; }
+        .preview-modal h2 { color: #141d38; font-weight: 900; }
+        .preview-modal p { color: #44506a; font-weight: 500; }
+        .preview-warning { color: #5a3f0c; background: #fff4dc; border: 1.5px solid #d9bf86; font-weight: 700; }
+        .preview-ok { color: #fff; background: #202945; border: 2px solid #202945; font-weight: 900; }
+        .preview-ok:hover { background: #7a5513; border-color: #7a5513; }
+
+        /* ---- UI UPGRADE - FONT + GOLD FOCUS RING ---- */
+        .announcement-page, .announcement-page * { font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif; }
+        .announcement-page button { font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif; }
+        .announcement-page button:focus-visible,
+          .announcement-page a:focus-visible,
+          .announcement-page [role="button"]:focus-visible,
+          .announcement-page [tabindex]:not([tabindex="-1"]):focus-visible,
+          .announcement-page summary:focus-visible,
+          .announcement-page input:focus,
+          .announcement-page input:focus-visible,
+          .announcement-page select:focus,
+          .announcement-page select:focus-visible,
+          .announcement-page textarea:focus,
+          .announcement-page textarea:focus-visible { outline: 3px solid #b8862b; outline-offset: 3px; }
+        .announcement-page input::placeholder { color: #5b6783; opacity: 1; font-weight: 500; }
+
+        /* ---- UI UPGRADE - POPUPS (bigger, only above 900px) ---- */
+        @media (min-width: 901px) {
+
+          .preview-overlay { animation: uiUpgradeFade .22s ease-out both; }
+          .preview-modal {
+            width: min(900px, 92vw);
+            max-width: 900px;
+            max-height: 88vh;
+            overflow-y: auto;
+            padding: 0 60px 52px;
+            border-radius: 27px;
+            animation: uiUpgradePop .3s cubic-bezier(.2,.8,.2,1) both;
+          }
+          .preview-icon { margin: 48px auto 24px; }
+          .preview-modal h2 { margin: 0 -60px 22px; padding: 0 60px 24px; font-size: 36px; border-bottom: 2px solid #d9bf86; }
+          .preview-modal p { font-size: 20px; line-height: 1.8; }
+          .preview-warning { font-size: 17px; padding: 18px 20px; }
+          .preview-ok { max-width: 420px; margin-left: auto; margin-right: auto; display: block; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .announcement-page, .announcement-page * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
         }
       `}</style>
 

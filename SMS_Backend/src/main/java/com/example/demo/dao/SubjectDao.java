@@ -18,7 +18,9 @@ public interface SubjectDao {
      * @return the saved subject
      */
     Subject save(Subject subject);
-
+    
+    
+    boolean reactivate(Subject subject);
     /**
      * Finds a subject using its unique identifier.
      *
