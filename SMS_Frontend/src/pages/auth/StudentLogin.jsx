@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -81,7 +80,7 @@ export default function StudentLogin() {
   return (
     <main className="sl-page">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400..900&display=swap');
 
        
 .sl-page {
@@ -836,6 +835,193 @@ export default function StudentLogin() {
             animation-iteration-count: 1 !important;
             transition-duration: .01ms !important;
           }
+        }
+
+        /* ============================================================
+           UI UPGRADE  (brighter colours, sharper text, 150% desktop scale)
+           Everything below overrides the rules above. Delete this block
+           to get back to the original look.
+           ============================================================ */
+        .sl-page {
+          --ui-navy:#202945;
+          --ui-navy-lift:#2b3a66;
+          --ui-gold:#c19a52;
+          --ui-gold-ink:#8a6218;
+          --ui-gold-pale:#f0dba8;
+          --ui-head:#141d38;
+          --ui-body:#44506a;
+          --ui-line:#cfc09b;
+          --ui-cream:#f8f2e4;
+          --ui-paper:#fffdf8;
+          --ui-red:#a3151f;
+          --ui-green:#17683a;
+          color:var(--ui-body);
+        }
+        .sl-page,
+        .sl-page *,
+        .sl-page *::before,
+        .sl-page *::after {
+          font-family:'Inter','Segoe UI',Roboto,Arial,sans-serif !important;
+        }
+        .sl-page button, .sl-page input, .sl-page select, .sl-page textarea {
+          font-family:'Inter','Segoe UI',Roboto,Arial,sans-serif !important;
+        }
+        /* gold focus ring on every link / button / input wrapper */
+        .sl-page a:focus-visible,
+        .sl-page button:focus-visible {
+          outline:3px solid var(--ui-gold);
+          outline-offset:3px;
+          box-shadow:0 0 0 7px rgba(193,154,82,.25);
+        }
+        .sl-page input:focus-visible { outline:none; }
+
+        /* ---- colours, weights, borders (all screen sizes) ---- */
+        .sl-page .sl-shell { background:var(--ui-paper); }
+        .sl-page .sl-form-panel {
+          background-color:var(--ui-paper);
+          background-image:radial-gradient(rgba(32,41,69,.07) 1px, transparent 1px);
+        }
+        .sl-page .sl-back { color:var(--ui-navy); font-weight:800; }
+        .sl-page .sl-back:hover { color:var(--ui-head); }
+        .sl-page .sl-mobile-brand { color:var(--ui-head); font-weight:850; }
+        .sl-page .sl-brand-icon { background:var(--ui-navy); color:var(--ui-gold-pale); }
+        .sl-page .sl-kicker { color:var(--ui-gold-ink); font-weight:900; }
+        .sl-page .sl-kicker::before { background:var(--ui-gold); }
+        .sl-page .sl-heading { color:var(--ui-head); font-weight:850; }
+        .sl-page .sl-heading span { color:var(--ui-gold-ink); }
+        .sl-page .sl-subtitle { color:var(--ui-body); font-weight:500; }
+        .sl-page .sl-label { color:var(--ui-head); font-weight:800; }
+        .sl-page .sl-input-wrap { border:2px solid var(--ui-gold); background:#fff; color:var(--ui-body); }
+        .sl-page .sl-input-wrap:focus-within {
+          border-color:var(--ui-gold); background:#fff;
+          outline:3px solid var(--ui-gold); outline-offset:2px;
+          box-shadow:0 0 0 7px rgba(193,154,82,.25);
+        }
+        .sl-page .sl-input-wrap input { color:var(--ui-head); font-weight:600; }
+        .sl-page .sl-input-wrap input::placeholder { color:#5f6b85; font-weight:500; opacity:1; }
+        .sl-page .sl-password-toggle { color:var(--ui-body); }
+        .sl-page .sl-password-toggle:hover:not(:disabled) { background:#f3ead3; color:var(--ui-head); }
+        .sl-page .sl-error { border:2px solid #7d0f17; background:var(--ui-red); color:#fff; font-weight:700; }
+        .sl-page .sl-submit { background:var(--ui-navy); border:2px solid var(--ui-navy); color:#fff; font-weight:800; box-shadow:0 8px 20px rgba(32,41,69,.22); }
+        .sl-page .sl-submit:hover:not(:disabled) { background:var(--ui-navy-lift); box-shadow:0 14px 28px rgba(32,41,69,.3); }
+        .sl-page .sl-submit:disabled { opacity:.75; }
+        .sl-page .sl-security { border:1.5px solid #d9c28c; background:#fff6df; color:var(--ui-body); font-weight:500; }
+        .sl-page .sl-security strong { color:var(--ui-head); font-weight:800; }
+        .sl-page .sl-security-icon { background:#f3e2b4; color:var(--ui-gold-ink); }
+        .sl-page .sl-help { color:var(--ui-body); font-weight:600; }
+        .sl-page .sl-help a { color:var(--ui-gold-ink); font-weight:800; text-decoration:underline; text-underline-offset:3px; }
+        .sl-page .sl-copyright { color:var(--ui-body); font-weight:600; }
+
+        .sl-page .sl-visual-panel { background:#26335f; }
+        .sl-page .sl-visual-panel::before {
+          background:
+            linear-gradient(155deg, rgba(46,62,110,.88) 4%, rgba(38,51,95,.82) 43%, rgba(32,41,69,.94) 100%),
+            url("https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=85") center / cover;
+        }
+        .sl-page .sl-visual-brand { color:#fff; font-weight:800; }
+        .sl-page .sl-visual-brand .sl-brand-icon { border:1.5px solid rgba(240,219,168,.7); background:rgba(240,219,168,.18); color:var(--ui-gold-pale); }
+        .sl-page .sl-visual-eyebrow { color:var(--ui-gold-pale); font-weight:900; }
+        .sl-page .sl-visual-eyebrow svg { color:var(--ui-gold-pale); }
+        .sl-page .sl-visual-title { color:#fff; font-weight:850; }
+        .sl-page .sl-visual-title span { color:var(--ui-gold-pale); }
+        .sl-page .sl-visual-description { color:#e8edf8; font-weight:500; }
+        .sl-page .sl-photo-card { border:1.5px solid rgba(240,219,168,.55); box-shadow:0 20px 45px rgba(10,18,38,.3); }
+        .sl-page .sl-photo-card img { opacity:.85; }
+        .sl-page .sl-photo-caption strong { color:#fff; font-weight:800; }
+        .sl-page .sl-photo-caption span { color:#e1e7f5; font-weight:500; }
+        .sl-page .sl-photo-caption-icon { border:1.5px solid rgba(240,219,168,.6); background:rgba(240,219,168,.2); color:var(--ui-gold-pale); }
+        .sl-page .sl-visual-footer { color:#e1e7f5; font-weight:600; }
+        .sl-page .sl-visual-footer svg { color:var(--ui-gold-pale); }
+        .sl-page .sl-decoration { border-color:rgba(240,219,168,.3); }
+
+        /* ---- tablet and up: visible page background, shell border, stronger shadow ---- */
+        @media (min-width:721px) {
+          .sl-page {
+            background:
+              radial-gradient(circle at 8% 14%, rgba(193,154,82,.3), transparent 28%),
+              radial-gradient(circle at 91% 82%, rgba(43,58,102,.18), transparent 30%),
+              var(--ui-cream);
+          }
+          .sl-page .sl-shell {
+            border:2px solid var(--ui-line);
+            box-shadow:0 34px 90px rgba(32,41,69,.26), 0 8px 24px rgba(32,41,69,.14);
+          }
+        }
+
+        /* ---- 150% SCALE: desktop only ---- */
+        @media (min-width:901px) {
+          .sl-page { padding:36px; font-size:16px; }
+          /* 30% / 70% split, image panel on the left, only the right (form) side scrolls.
+             To put the image back on the right, delete the "order:-1" line and swap the two column sizes. */
+          .sl-page .sl-shell {
+            max-width:1740px; height:calc(100vh - 72px); min-height:520px;
+            border-radius:40px;
+            grid-template-columns:minmax(400px,3fr) minmax(0,7fr);
+          }
+          .sl-page .sl-visual-panel { order:-1; padding:54px 45px 42px; overflow-x:hidden; overflow-y:auto; scrollbar-width:thin; }
+          .sl-page .sl-form-panel { padding:54px clamp(40px,5vw,96px) 38px; overflow-x:hidden; overflow-y:auto; }
+
+          .sl-page .sl-back {
+            gap:12px; padding:12px 22px; font-size:18px;
+            border:1.5px solid var(--ui-line); border-radius:15px; background:#fff;
+          }
+          .sl-page .sl-back svg { width:24px; height:24px; }
+          .sl-page .sl-brand-icon { width:65px; height:65px; border-radius:20px; }
+          .sl-page .sl-brand-icon svg { width:33px; height:33px; }
+          .sl-page .sl-form-content { max-width:620px; padding:60px 0 45px; }
+          .sl-page .sl-kicker { gap:12px; margin-bottom:22px; font-size:16px; letter-spacing:2.4px; }
+          .sl-page .sl-kicker::before { width:35px; height:3px; }
+          .sl-page .sl-heading { font-size:clamp(44px,3.4vw,60px); line-height:1.18; letter-spacing:-1.8px; }
+          .sl-page .sl-subtitle { max-width:none; margin:21px 0 42px; font-size:20px; line-height:1.75; }
+          .sl-page .sl-form { gap:15px; }
+          .sl-page .sl-label { margin-top:10px; font-size:18px; }
+          .sl-page .sl-input-wrap { min-height:80px; gap:18px; padding:0 22px; border-radius:18px; }
+          .sl-page .sl-input-wrap svg { width:27px; height:27px; }
+          .sl-page .sl-input-wrap input { height:76px; font-size:20px; }
+          .sl-page .sl-password-toggle { width:48px; height:48px; border-radius:12px; }
+          .sl-page .sl-error { gap:14px; margin-top:8px; padding:18px 21px; border-radius:15px; font-size:17px; line-height:1.6; }
+          .sl-page .sl-error svg { width:26px; height:26px; }
+          .sl-page .sl-submit { min-height:81px; margin-top:21px; padding:20px 30px; gap:18px; border-radius:18px; font-size:20px; }
+          .sl-page .sl-submit svg { width:27px; height:27px; }
+          .sl-page .sl-spinner { width:26px; height:26px; border-width:3px; }
+          .sl-page .sl-security { gap:15px; margin-top:35px; padding:20px 21px; border-radius:17px; font-size:17px; line-height:1.6; }
+          .sl-page .sl-security-icon { width:45px; height:45px; border-radius:14px; }
+          .sl-page .sl-security-icon svg { width:26px; height:26px; }
+          .sl-page .sl-help { margin-top:32px; font-size:17px; line-height:1.8; }
+          .sl-page .sl-copyright { padding-top:30px; font-size:16px; }
+
+          .sl-page .sl-visual-top { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; }
+          .sl-page .sl-visual-brand { gap:18px; font-size:16px; letter-spacing:1.2px; }
+          .sl-page .sl-visual-brand .sl-brand-icon { width:69px; height:69px; }
+          .sl-page .sl-visual-brand .sl-brand-icon svg { width:36px; height:36px; }
+          .sl-page .sl-visual-copy { max-width:none; margin-top:48px; }
+          .sl-page .sl-visual-eyebrow { gap:14px; margin-bottom:27px; font-size:16px; letter-spacing:2.4px; }
+          .sl-page .sl-visual-eyebrow svg { width:23px; height:23px; }
+          .sl-page .sl-visual-title { font-size:clamp(40px,3.4vw,64px); line-height:1.13; letter-spacing:-2px; }
+          .sl-page .sl-visual-description { max-width:none; margin-top:27px; font-size:20px; line-height:1.75; }
+          .sl-page .sl-photo-card { flex:1 1 150px; min-height:150px; max-height:420px; margin-top:39px; border-radius:25px; }
+          .sl-page .sl-photo-overlay { padding:27px; }
+          .sl-page .sl-photo-caption { gap:18px; }
+          .sl-page .sl-photo-caption-icon { width:63px; height:63px; border-radius:18px; }
+          .sl-page .sl-photo-caption-icon svg { width:32px; height:32px; }
+          .sl-page .sl-photo-caption strong { font-size:20px; }
+          .sl-page .sl-photo-caption span { margin-top:6px; font-size:16px; }
+          .sl-page .sl-visual-footer { gap:18px; flex-wrap:wrap; margin-top:30px; font-size:16px; }
+          .sl-page .sl-visual-footer span { gap:10px; }
+          .sl-page .sl-visual-footer svg { width:22px; height:22px; }
+          .sl-page .sl-decoration-one { width:390px; height:390px; }
+          .sl-page .sl-decoration-two { width:510px; height:510px; }
+        }
+
+        /* ---- desktop but short screen (e.g. 1366x768 laptop): tighten the image panel ---- */
+        @media (min-width:901px) and (max-height:860px) {
+          .sl-page .sl-visual-panel { padding:36px 40px 30px; }
+          .sl-page .sl-visual-copy { margin-top:28px; }
+          .sl-page .sl-visual-title { font-size:clamp(36px,3vw,50px); }
+          .sl-page .sl-visual-description { margin-top:16px; font-size:17px; line-height:1.65; }
+          .sl-page .sl-photo-card { margin-top:22px; min-height:120px; }
+          .sl-page .sl-visual-footer { margin-top:18px; }
+          .sl-page .sl-form-content { padding:36px 0 30px; }
         }
       `}</style>
 

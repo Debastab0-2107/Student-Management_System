@@ -1581,6 +1581,674 @@ function LandingPage() {
             gap: 12px;
           }
         }
+
+        /* =====================================================
+           UI UPGRADE  (styling only - appended last so it wins)
+           Sizes: see "150% SCALE" block (screens > 900px only).
+           ===================================================== */
+
+        @keyframes uiUpgradePop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+        @keyframes uiUpgradeFade { from { opacity: 0; } to { opacity: 1; } }
+
+        /* ---- UI UPGRADE - 150% SCALE (only above 900px) ---- */
+        @media (min-width: 901px) {
+                  .rp-container {
+                    width: min(1740px, calc(100% - 72px));
+                  }
+                  .rp-utility {
+                    min-height: 54px;
+                    font-size: 16px;
+                  }
+                  .rp-utility-inner {
+                    gap: 24px;
+                  }
+                  .rp-utility-left,
+                .rp-utility-right {
+                    gap: 12px;
+                  }
+                  .rp-utility-dot {
+                    width: 9px;
+                    height: 9px;
+                  }
+                  .rp-navbar {
+                    border-bottom-width: 1.5px;
+                  }
+                  .rp-nav-inner {
+                    min-height: 123px;
+                    gap: 39px;
+                  }
+                  .rp-brand {
+                    gap: 18px;
+                  }
+                  .rp-brand-mark {
+                    width: 70.5px;
+                    height: 70.5px;
+                    border-radius: 19.5px 19.5px 19.5px 6px;
+                  }
+                  .rp-brand-mark svg {
+                    width: 37.5px;
+                    height: 37.5px;
+                  }
+                  .rp-brand-copy {
+                    gap: 6px;
+                  }
+                  .rp-brand-name {
+                    font-size: 24px;
+                  }
+                  .rp-brand-subtitle {
+                    font-size: 15px;
+                  }
+                  .rp-nav-links {
+                    gap: 46.5px;
+                  }
+                  .rp-nav-link {
+                    padding: 12px 0;
+                    font-size: 20px;
+                  }
+                  .rp-nav-cta {
+                    gap: 13.5px;
+                    padding: 18px 25.5px;
+                    border-width: 1.5px;
+                    border-radius: 7.5px;
+                    font-size: 18px;
+                  }
+                  .rp-nav-cta:hover {
+                    transform: translateY(-1.5px);
+                  }
+                  .rp-nav-cta svg {
+                    width: 22.5px;
+                    height: 22.5px;
+                  }
+                  .rp-menu-toggle {
+                    width: 63px;
+                    height: 63px;
+                    border-width: 1.5px;
+                    border-radius: 7.5px;
+                  }
+                  .rp-menu-toggle svg {
+                    width: 31.5px;
+                    height: 31.5px;
+                  }
+                  .rp-hero {
+                    padding: 105px 0 114px;
+                  }
+                  .rp-hero::before {
+                    background-size: 22.5px 22.5px;
+                  }
+                  .rp-hero-grid {
+                    grid-template-columns: minmax(0, 1.08fr) minmax(510px, 0.78fr);
+                    gap: 108px;
+                  }
+                  .rp-hero-copy {
+                    max-width: 930px;
+                  }
+                  .rp-eyebrow {
+                    gap: 13.5px;
+                    margin-bottom: 34.5px;
+                    font-size: 16px;
+                  }
+                  .rp-eyebrow-icon {
+                    width: 40.5px;
+                    height: 40.5px;
+                    border-width: 1.5px;
+                  }
+                  .rp-eyebrow-icon svg {
+                    width: 21px;
+                    height: 21px;
+                  }
+                  .rp-hero h1 {
+                    max-width: 960px;
+                    font-size: clamp(64px, 7.95vw, 102px);
+                  }
+                  .rp-hero-description {
+                    max-width: 795px;
+                    margin: 37.5px 0 0;
+                    font-size: 22px;
+                  }
+                  .rp-hero-actions {
+                    gap: 19.5px;
+                    margin-top: 45px;
+                  }
+                  .rp-button-primary,
+                .rp-button-secondary {
+                    min-height: 73.5px;
+                    gap: 15px;
+                    padding: 0 28.5px;
+                    border-radius: 7.5px;
+                    font-size: 18px;
+                  }
+                  .rp-button-primary {
+                    border-width: 1.5px;
+                  }
+                  .rp-button-primary:hover {
+                    transform: translateY(-3px);
+                  }
+                  .rp-button-secondary {
+                    border-width: 1.5px;
+                  }
+                  .rp-button-secondary:hover {
+                    transform: translateY(-3px);
+                  }
+                  .rp-button-primary svg,
+                .rp-button-secondary svg {
+                    width: 24px;
+                    height: 24px;
+                  }
+                  .rp-hero-note {
+                    gap: 13.5px;
+                    margin-top: 40.5px;
+                    font-size: 16px;
+                  }
+                  .rp-hero-note svg {
+                    width: 24px;
+                    height: 24px;
+                  }
+                  .rp-login-panel {
+                    padding: 42px;
+                    border-width: 1.5px;
+                    border-radius: 15px;
+                    box-shadow: 0 30px 97.5px rgba(25, 29, 53, 0.1);
+                  }
+                  .rp-login-panel::before {
+                    top: -10.5px;
+                    left: 39px;
+                    width: 87px;
+                    height: 6px;
+                    border-radius: 7.5px;
+                  }
+                  .rp-panel-heading {
+                    gap: 22.5px;
+                    margin-bottom: 33px;
+                  }
+                  .rp-panel-heading h2 {
+                    font-size: 32px;
+                  }
+                  .rp-panel-heading p {
+                    margin: 10.5px 0 0;
+                    font-size: 18px;
+                  }
+                  .rp-panel-heading-icon {
+                    width: 61.5px;
+                    height: 61.5px;
+                    border-radius: 13.5px;
+                  }
+                  .rp-panel-heading-icon svg {
+                    width: 30px;
+                    height: 30px;
+                  }
+                  .rp-role-list {
+                    gap: 13.5px;
+                  }
+                  .rp-role-link {
+                    gap: 19.5px;
+                    padding: 19.5px 18px;
+                    border-width: 1.5px;
+                    border-radius: 9px;
+                  }
+                  .rp-role-link:hover {
+                    transform: translateX(4.5px);
+                  }
+                  .rp-role-icon {
+                    width: 61.5px;
+                    height: 61.5px;
+                    border-radius: 9px;
+                  }
+                  .rp-role-icon svg {
+                    width: 30px;
+                    height: 30px;
+                  }
+                  .rp-role-title {
+                    font-size: 18px;
+                  }
+                  .rp-role-description {
+                    margin-top: 6px;
+                    font-size: 15px;
+                  }
+                  .rp-role-arrow {
+                    width: 39px;
+                    height: 39px;
+                  }
+                  .rp-role-arrow svg {
+                    width: 24px;
+                    height: 24px;
+                  }
+                  .rp-panel-footer {
+                    gap: 10.5px;
+                    margin-top: 27px;
+                    padding-top: 22.5px;
+                    border-top-width: 1.5px;
+                    font-size: 15px;
+                  }
+                  .rp-panel-footer svg {
+                    width: 21px;
+                    height: 21px;
+                  }
+                  .rp-highlight {
+                    gap: 22.5px;
+                    min-height: 165px;
+                    padding: 34.5px 42px;
+                    border-right-width: 1.5px;
+                  }
+                  .rp-highlight-icon {
+                    width: 64.5px;
+                    height: 64.5px;
+                    border-width: 1.5px;
+                    border-radius: 10.5px;
+                  }
+                  .rp-highlight-icon svg {
+                    width: 30px;
+                    height: 30px;
+                  }
+                  .rp-highlight-copy strong {
+                    font-size: 18px;
+                  }
+                  .rp-highlight-copy span {
+                    margin-top: 7.5px;
+                    font-size: 15px;
+                  }
+                  .rp-section {
+                    padding: 132px 0;
+                  }
+                  .rp-section-label {
+                    gap: 15px;
+                    margin-bottom: 25.5px;
+                    font-size: 15px;
+                  }
+                  .rp-label-line {
+                    width: 42px;
+                    height: 3px;
+                  }
+                  .rp-section-heading {
+                    font-size: clamp(45px, 5.55vw, 64px);
+                  }
+                  .rp-section-description {
+                    max-width: 840px;
+                    margin: 25.5px 0 0;
+                    font-size: 20px;
+                  }
+                  .rp-intro-grid {
+                    gap: 127.5px;
+                  }
+                  .rp-intro-copy {
+                    max-width: 750px;
+                  }
+                  .rp-intro-copy .rp-button-primary {
+                    margin-top: 39px;
+                  }
+                  .rp-intro-image {
+                    min-height: 615px;
+                    border-radius: 12px;
+                  }
+                  .rp-campus-image {
+                    height: 615px;
+                  }
+                  .rp-image-caption {
+                    right: 33px;
+                    bottom: 33px;
+                    left: 33px;
+                    gap: 22.5px;
+                  }
+                  .rp-image-caption small {
+                    margin-bottom: 10.5px;
+                    font-size: 15px;
+                  }
+                  .rp-image-caption strong {
+                    font-size: 28px;
+                  }
+                  .rp-caption-dot {
+                    width: 63px;
+                    height: 63px;
+                    border-width: 1.5px;
+                  }
+                  .rp-caption-dot svg {
+                    width: 28.5px;
+                    height: 28.5px;
+                  }
+                  .rp-section-header {
+                    gap: 45px;
+                    margin-bottom: 54px;
+                  }
+                  .rp-section-header .rp-section-description {
+                    max-width: 585px;
+                    margin-bottom: 4.5px;
+                  }
+                  .rp-service-grid {
+                    gap: 27px;
+                  }
+                  .rp-service-card {
+                    min-height: 367.5px;
+                    padding: 42px;
+                    border-width: 1.5px;
+                    border-radius: 10.5px;
+                  }
+                  .rp-service-card:hover {
+                    transform: translateY(-7.5px);
+                    box-shadow: 0 21px 45px rgba(25, 29, 53, 0.06);
+                  }
+                  .rp-service-number {
+                    top: 30px;
+                    right: 33px;
+                    font-size: 42px;
+                  }
+                  .rp-service-icon {
+                    width: 72px;
+                    height: 72px;
+                    margin-bottom: 36px;
+                    border-radius: 12px;
+                  }
+                  .rp-service-icon svg {
+                    width: 33px;
+                    height: 33px;
+                  }
+                  .rp-service-card h3 {
+                    font-size: 24px;
+                  }
+                  .rp-service-card p {
+                    margin: 18px 0 0;
+                    font-size: 18px;
+                  }
+                  .rp-how-grid {
+                    gap: 120px;
+                  }
+                  .rp-how-intro {
+                    max-width: 555px;
+                  }
+                  .rp-step-list {
+                    border-top-width: 1.5px;
+                  }
+                  .rp-step {
+                    grid-template-columns: 72px minmax(0, 1fr) 37.5px;
+                    gap: 30px;
+                    padding: 34.5px 0;
+                    border-bottom-width: 1.5px;
+                  }
+                  .rp-step-number {
+                    font-size: 18px;
+                  }
+                  .rp-step h3 {
+                    font-size: 21px;
+                  }
+                  .rp-step p {
+                    margin: 9px 0 0;
+                    font-size: 18px;
+                  }
+                  .rp-step-check svg {
+                    width: 28.5px;
+                    height: 28.5px;
+                  }
+                  .rp-portals-section {
+                    padding: 120px 0 132px;
+                  }
+                  .rp-portals-header {
+                    max-width: 900px;
+                    margin: 0 auto 58.5px;
+                  }
+                  .rp-portal-grid {
+                    gap: 22.5px;
+                  }
+                  .rp-portal-card {
+                    min-height: 333px;
+                    padding: 34.5px 31.5px;
+                    border-width: 1.5px;
+                    border-radius: 10.5px;
+                  }
+                  .rp-portal-card:hover {
+                    transform: translateY(-6px);
+                    box-shadow: 0 18px 42px rgba(25, 29, 53, 0.06);
+                  }
+                  .rp-portal-top {
+                    gap: 15px;
+                    margin-bottom: 33px;
+                  }
+                  .rp-portal-icon {
+                    width: 64.5px;
+                    height: 64.5px;
+                    border-radius: 10.5px;
+                  }
+                  .rp-portal-icon svg {
+                    width: 31.5px;
+                    height: 31.5px;
+                  }
+                  .rp-portal-number {
+                    font-size: 15px;
+                  }
+                  .rp-portal-card h3 {
+                    font-size: 21px;
+                  }
+                  .rp-portal-card p {
+                    margin: 13.5px 0 28.5px;
+                    font-size: 16px;
+                  }
+                  .rp-portal-card-bottom {
+                    gap: 15px;
+                    padding-top: 18px;
+                    border-top-width: 1.5px;
+                    font-size: 15px;
+                  }
+                  .rp-portal-card-bottom svg {
+                    width: 22.5px;
+                    height: 22.5px;
+                  }
+                  .rp-portal-card:hover .rp-portal-card-bottom svg {
+                    transform: translateX(4.5px);
+                  }
+                  .rp-contact-section {
+                    padding: 0 0 123px;
+                  }
+                  .rp-contact-banner {
+                    gap: 52.5px;
+                    padding: 57px 64.5px;
+                    border-radius: 12px;
+                  }
+                  .rp-contact-banner::after {
+                    top: -120px;
+                    right: 240px;
+                    width: 390px;
+                    height: 390px;
+                    border-width: 1.5px;
+                    box-shadow: 0 0 0 52.5px rgba(234, 217, 179, 0.035),
+                    0 0 0 105px rgba(234, 217, 179, 0.025);
+                  }
+                  .rp-contact-copy {
+                    max-width: 900px;
+                  }
+                  .rp-contact-copy h2 {
+                    font-size: clamp(36px, 4.5vw, 51px);
+                  }
+                  .rp-contact-copy p {
+                    margin: 16.5px 0 0;
+                    font-size: 18px;
+                  }
+                  .rp-contact-button {
+                    gap: 15px;
+                    min-height: 70.5px;
+                    padding: 0 27px;
+                    border-width: 1.5px;
+                    border-radius: 7.5px;
+                    font-size: 18px;
+                  }
+                  .rp-contact-button:hover {
+                    transform: translateY(-3px);
+                  }
+                  .rp-contact-button svg {
+                    width: 24px;
+                    height: 24px;
+                  }
+                  .rp-footer {
+                    padding: 57px 0 34.5px;
+                  }
+                  .rp-footer-main {
+                    gap: 60px;
+                    padding-bottom: 48px;
+                  }
+                  .rp-footer-brand {
+                    max-width: 540px;
+                  }
+                  .rp-footer-brand p {
+                    max-width: 480px;
+                    margin: 25.5px 0 0;
+                    font-size: 16px;
+                  }
+                  .rp-footer-links-wrap {
+                    gap: 97.5px;
+                  }
+                  .rp-footer-column h4 {
+                    margin: 0 0 22.5px;
+                    font-size: 15px;
+                  }
+                  .rp-footer-column a {
+                    margin-top: 16.5px;
+                    font-size: 16px;
+                  }
+                  .rp-footer-bottom {
+                    gap: 30px;
+                    padding-top: 28.5px;
+                    border-top-width: 1.5px;
+                    font-size: 15px;
+                  }
+                  .rp-footer-bottom span:last-child {
+                    gap: 9px;
+                  }
+                  .rp-footer-bottom svg {
+                    width: 19.5px;
+                    height: 19.5px;
+                  }
+                  @media (max-width: 1000px) and (min-width: 901px) {
+                    .rp-hero-grid {
+                      grid-template-columns: minmax(0, 1fr) minmax(472.5px, 0.9fr);
+                      gap: 52.5px;
+                    }
+                    .rp-hero {
+                      padding: 90px 0;
+                    }
+                    .rp-login-panel {
+                      padding: 33px;
+                    }
+                    .rp-intro-grid {
+                      gap: 67.5px;
+                    }
+                    .rp-portal-card {
+                      min-height: 300px;
+                    }
+                    .rp-footer-links-wrap {
+                      gap: 52.5px;
+                    }
+                  }
+          .rp-utility svg { width: 19.5px; height: 19.5px; }
+        }
+
+        /* ---- UI UPGRADE - COLOUR, FONT, BORDERS, SHADOWS ---- */
+        .rp-page { --rp-navy: #202945; --rp-navy-dark: #27355f; --rp-navy-light: #34467c; --rp-gold: #c19a52; --rp-gold-light: #f3dca4; --rp-muted: #44506a; --rp-border: #b4bed4; --rp-background: #fcf3e0; --rp-text: #44506a; color: #44506a; font-weight: 500; background: #fff9ee; }
+        .rp-utility { background: #27355f; color: #eef1fa; font-weight: 600; }
+        .rp-utility-dot { background: #f3dca4; }
+        .rp-utility-right { color: #f3dca4; }
+        .rp-navbar { background: #fff; border-bottom: 2px solid #b4bed4; box-shadow: 0 5px 16px rgba(32,41,69,.12); }
+        .rp-brand-mark { color: #f3dca4; background: #202945; }
+        .rp-brand-name { color: #141d38; font-weight: 850; }
+        .rp-brand-subtitle { color: #44506a; font-weight: 700; }
+        .rp-nav-link { color: #2a3553 !important; font-weight: 700; }
+        .rp-nav-link:hover { color: #7a5513 !important; }
+        .rp-nav-cta { color: #fff !important; background: #202945; border: 2px solid #202945; font-weight: 800; }
+        .rp-nav-cta:hover { background: #34467c; border-color: #34467c; }
+        .rp-hero { background: radial-gradient(ellipse at 85% 10%, rgba(193,154,82,.28), transparent 33%), linear-gradient(115deg, #fff6e3 0%, #fffdf8 55%, #fbefd6 100%); border-bottom: 2px solid #ead7ac; }
+        .rp-eyebrow { color: #202945; font-weight: 900; }
+        .rp-eyebrow-icon { color: #6b4a0f; background: #fdf1d6; border: 1.5px solid #b3873a; }
+        .rp-hero h1 { color: #141d38; font-weight: 850; }
+        .rp-hero h1 em { color: #7a5513; }
+        .rp-hero-description { color: #44506a; font-weight: 500; }
+        .rp-highlights { background: #2f3f6c; border-top: 3px solid #c19a52; }
+        .rp-highlight { border-right: 1.5px solid rgba(255,255,255,.28); }
+        .rp-highlight-icon { color: #f3dca4; background: rgba(255,255,255,.12); border: 1.5px solid rgba(243,220,164,.55); }
+        .rp-highlight-copy strong { color: #fff; font-weight: 800; }
+        .rp-highlight-copy span { color: #e8ecf7; font-weight: 600; }
+        .rp-section-label { color: #7a5513; font-weight: 900; }
+        .rp-section-label-light { color: #f3dca4; }
+        .rp-section-heading { color: #141d38; font-weight: 850; }
+        .rp-section-heading em { color: #7a5513; }
+        .rp-section-description { color: #44506a; font-weight: 500; }
+        .rp-contact-section { background: #fcf3e0; }
+        .rp-contact-banner { background: linear-gradient(110deg, #2f3f6c, #3f5490); border: 2px solid #4a5d92; box-shadow: 0 14px 34px rgba(32,41,69,.26); }
+        .rp-contact-copy h2 { color: #fff; font-weight: 850; }
+        .rp-contact-copy p { color: #e8ecf7; font-weight: 500; }
+        .rp-contact-button { color: #141d38 !important; background: #f3dca4; border: 2px solid #f3dca4; font-weight: 850; }
+        .rp-contact-button:hover { background: #fff; border-color: #fff; }
+        .rp-footer { background: #27355f; border-top: 3px solid #c19a52; }
+        .rp-footer-brand .rp-brand-subtitle { color: #d5dcee; }
+        .rp-footer-brand p { color: #e8ecf7; font-weight: 500; }
+        .rp-footer-column h4 { color: #f3dca4; font-weight: 900; }
+        .rp-footer-column a { color: #e8ecf7; font-weight: 600; }
+        .rp-footer-column a:hover { color: #fff; }
+        .rp-footer-bottom { color: #d5dcee; border-top: 1.5px solid rgba(255,255,255,.3); font-weight: 600; }
+        .rp-footer-bottom svg { color: #f3dca4; }
+        .rp-button-primary, .rp-explore-button, .rp-empty-reset { }
+
+        .rp-hero-note { color: #44506a; font-weight: 600; }
+        .rp-hero-note svg { color: #7a5513; }
+        .rp-menu-toggle { color: #202945; background: #fff; border: 2px solid #b3873a; }
+        .rp-button-primary { color: #fff !important; background: #202945; border: 2px solid #202945; font-weight: 800; }
+        .rp-button-primary:hover { background: #34467c; border-color: #34467c; }
+        .rp-button-secondary { color: #202945 !important; background: #fff; border: 2px solid #b3873a; font-weight: 800; }
+        .rp-button-secondary:hover { background: #fff9ec; border-color: #8a6218; }
+        .rp-login-panel { background: #fff; border: 2px solid #b4bed4; box-shadow: 0 18px 50px rgba(32,41,69,.20), 0 3px 8px rgba(32,41,69,.10); }
+        .rp-login-panel::before { background: #c19a52; }
+        .rp-panel-heading h2 { color: #141d38; font-weight: 850; }
+        .rp-panel-heading p { color: #44506a; font-weight: 500; }
+        .rp-panel-heading-icon { color: #6b4a0f; background: #fdf1d6; border: 1.5px solid #d9bf86; }
+        .rp-role-link { background: #fff; border: 2px solid #b4bed4; }
+        .rp-role-link:hover { background: #fff9ec; border-color: #b3873a; }
+        .rp-role-icon { color: #202945; background: #e8ecf7; }
+        .rp-role-title { color: #141d38; font-weight: 800; }
+        .rp-role-description { color: #44506a; font-weight: 600; }
+        .rp-role-arrow { color: #7a5513; }
+        .rp-panel-footer { color: #44506a; border-top: 2px solid #d5dbe9; font-weight: 600; }
+        .rp-panel-footer svg { color: #7a5513; }
+        .rp-intro-image { border: 2px solid #b4bed4; box-shadow: 0 12px 30px rgba(32,41,69,.18); }
+        .rp-image-caption small { color: #f3dca4; font-weight: 900; }
+        .rp-image-caption strong { color: #fff; font-weight: 800; }
+        .rp-caption-dot { border: 1.5px solid rgba(255,255,255,.75); }
+        .rp-services-section { background: #fcf3e0; border-top: 2px solid #ead7ac; border-bottom: 2px solid #ead7ac; }
+        .rp-service-card { background: #fff; border: 2px solid #b4bed4; box-shadow: 0 8px 22px rgba(32,41,69,.14), 0 2px 5px rgba(32,41,69,.08); }
+        .rp-service-card:hover { border-color: #b3873a; box-shadow: 0 16px 34px rgba(32,41,69,.22); }
+        .rp-service-number { color: #a37a30; }
+        .rp-service-icon { color: #202945; background: #e8ecf7; border: 1.5px solid #b4bed4; }
+        .rp-service-card h3 { color: #141d38; font-weight: 850; }
+        .rp-service-card p { color: #44506a; font-weight: 500; }
+        .rp-how-section { background: #fff; }
+        .rp-step-list { border-top: 2px solid #b4bed4; }
+        .rp-step { border-bottom: 2px solid #d5dbe9; }
+        .rp-step-number { color: #7a5513; font-weight: 900; }
+        .rp-step h3 { color: #141d38; font-weight: 850; }
+        .rp-step p { color: #44506a; font-weight: 500; }
+        .rp-step-check { color: #166534; }
+        .rp-portals-section { background: #fcf3e0; border-top: 2px solid #ead7ac; }
+        .rp-portal-card { background: #fff; border: 2px solid #b4bed4; box-shadow: 0 8px 22px rgba(32,41,69,.14), 0 2px 5px rgba(32,41,69,.08); }
+        .rp-portal-card:hover { border-color: #b3873a; box-shadow: 0 16px 34px rgba(32,41,69,.22); }
+        .rp-portal-icon { color: #f3dca4; background: #202945; }
+        .rp-portal-number { color: #44506a; font-weight: 800; }
+        .rp-portal-card h3 { color: #141d38; font-weight: 850; }
+        .rp-portal-card p { color: #44506a; font-weight: 500; }
+        .rp-portal-card-bottom { color: #202945; border-top: 2px solid #d5dbe9; font-weight: 800; }
+        .rp-portal-card-bottom svg { color: #7a5513; }
+
+        /* ---- UI UPGRADE - FONT + GOLD FOCUS RING ---- */
+        .rp-page, .rp-page * { font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif; }
+        .rp-page button { font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif; }
+        .rp-page button:focus-visible,
+          .rp-page a:focus-visible,
+          .rp-page [role="button"]:focus-visible,
+          .rp-page [tabindex]:not([tabindex="-1"]):focus-visible,
+          .rp-page summary:focus-visible,
+          .rp-page input:focus,
+          .rp-page input:focus-visible,
+          .rp-page select:focus,
+          .rp-page select:focus-visible,
+          .rp-page textarea:focus,
+          .rp-page textarea:focus-visible { outline: 3px solid #b8862b; outline-offset: 3px; }
+        .rp-page input::placeholder { color: #5b6783; opacity: 1; font-weight: 500; }
+
+        @media (prefers-reduced-motion: reduce) {
+          .rp-page, .rp-page * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+        }
       `}</style>
 
       {/* Utility bar */}

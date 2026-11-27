@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../../services/api";
@@ -156,7 +155,7 @@ export default function FacultyLogin() {
   return (
     <main className="pfl-page">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400..900&display=swap');
 
         .pfl-page {
           --pfl-navy:#101b35;
@@ -668,6 +667,182 @@ export default function FacultyLogin() {
             animation:none!important;
             transition:none!important;
           }
+        }
+
+        /* ============================================================
+           UI UPGRADE  (brighter colours, sharper text, 150% desktop scale)
+           Everything below overrides the rules above. Delete this block
+           to get back to the original look.
+           ============================================================ */
+        .pfl-page {
+          --ui-navy:#202945;
+          --ui-navy-lift:#2b3a66;
+          --ui-gold:#c19a52;
+          --ui-gold-ink:#8a6218;
+          --ui-gold-pale:#f0dba8;
+          --ui-head:#141d38;
+          --ui-body:#44506a;
+          --ui-line:#cfc09b;
+          --ui-cream:#f8f2e4;
+          --ui-paper:#fffdf8;
+          --ui-red:#a3151f;
+          --ui-green:#17683a;
+          color:var(--ui-body);
+        }
+        .pfl-page,
+        .pfl-page *,
+        .pfl-page *::before,
+        .pfl-page *::after {
+          font-family:'Inter','Segoe UI',Roboto,Arial,sans-serif !important;
+        }
+        .pfl-page button, .pfl-page input, .pfl-page select, .pfl-page textarea {
+          font-family:'Inter','Segoe UI',Roboto,Arial,sans-serif !important;
+        }
+        /* gold focus ring on every link / button / input wrapper */
+        .pfl-page a:focus-visible,
+        .pfl-page button:focus-visible {
+          outline:3px solid var(--ui-gold);
+          outline-offset:3px;
+          box-shadow:0 0 0 7px rgba(193,154,82,.25);
+        }
+        .pfl-page input:focus-visible { outline:none; }
+
+        /* ---- colours, weights, borders (all screen sizes) ---- */
+        .pfl-page .pfl-shell { background:var(--ui-paper); }
+        .pfl-page .pfl-form-panel { background:var(--ui-paper); }
+        .pfl-page .pfl-back { color:var(--ui-navy); font-weight:800; }
+        .pfl-page .pfl-back:hover { color:var(--ui-head); }
+        .pfl-page .pfl-mobile-brand { color:var(--ui-head); font-weight:850; }
+        .pfl-page .pfl-brand-icon { background:var(--ui-navy); color:var(--ui-gold-pale); }
+        .pfl-page .pfl-visual-brand .pfl-brand-icon { border:1.5px solid rgba(240,219,168,.7); background:rgba(240,219,168,.18); color:var(--ui-gold-pale); }
+        .pfl-page .pfl-kicker { color:var(--ui-gold-ink); font-weight:900; }
+        .pfl-page .pfl-kicker::before { background:var(--ui-gold); }
+        .pfl-page .pfl-content h1 { color:var(--ui-head); font-weight:850; }
+        .pfl-page .pfl-content h1 span { color:var(--ui-gold-ink); }
+        .pfl-page .pfl-subtitle { color:var(--ui-body); font-weight:500; }
+        .pfl-page .pfl-form label { color:var(--ui-head); font-weight:800; }
+        .pfl-page .pfl-input { border:2px solid var(--ui-gold); background:#fff; color:var(--ui-body); }
+        .pfl-page .pfl-input:focus-within {
+          border-color:var(--ui-gold); background:#fff;
+          outline:3px solid var(--ui-gold); outline-offset:2px;
+          box-shadow:0 0 0 7px rgba(193,154,82,.25);
+        }
+        .pfl-page .pfl-input input { color:var(--ui-head); font-weight:600; }
+        .pfl-page .pfl-input input::placeholder { color:#5f6b85; font-weight:500; opacity:1; }
+        .pfl-page .pfl-eye { color:var(--ui-body); }
+        .pfl-page .pfl-eye:hover { background:#f3ead3; color:var(--ui-head); }
+        .pfl-page .pfl-submit { background:var(--ui-navy); border:2px solid var(--ui-navy); color:#fff; font-weight:800; box-shadow:0 8px 20px rgba(32,41,69,.22); }
+        .pfl-page .pfl-submit:hover:not(:disabled) { background:var(--ui-navy-lift); box-shadow:0 14px 28px rgba(32,41,69,.3); }
+        .pfl-page .pfl-submit:disabled { opacity:.75; cursor:not-allowed; }
+        .pfl-page .pfl-notice { border:2px solid #7d0f17; background:var(--ui-red); color:#fff; font-weight:700; }
+        .pfl-page .pfl-security { border:1.5px solid #d9c28c; background:#fff6df; color:var(--ui-body); font-weight:500; }
+        .pfl-page .pfl-security strong { color:var(--ui-head); font-weight:800; }
+        .pfl-page .pfl-security svg { color:var(--ui-gold-ink); }
+        .pfl-page .pfl-help { color:var(--ui-body); font-weight:600; }
+        .pfl-page .pfl-help a { color:var(--ui-gold-ink); font-weight:800; text-decoration:underline; text-underline-offset:3px; }
+        .pfl-page .pfl-copyright { color:var(--ui-body); font-weight:600; }
+
+        .pfl-page .pfl-visual { background:#26335f; }
+        .pfl-page .pfl-visual::before {
+          background:
+            linear-gradient(155deg, rgba(46,62,110,.8), rgba(32,41,69,.92)),
+            url("https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1400&q=85") center/cover;
+        }
+        .pfl-page .pfl-visual::after {
+          background:
+            linear-gradient(180deg, rgba(32,41,69,.3), rgba(32,41,69,.25) 45%, rgba(32,41,69,.82)),
+            radial-gradient(circle at 90% 15%, rgba(240,219,168,.28), transparent 32%);
+        }
+        .pfl-page .pfl-visual-brand { color:#fff; font-weight:800; }
+        .pfl-page .pfl-visual-kicker { color:var(--ui-gold-pale); font-weight:900; }
+        .pfl-page .pfl-visual-copy h2 { color:#fff; font-weight:850; }
+        .pfl-page .pfl-visual-copy h2 span { color:var(--ui-gold-pale); }
+        .pfl-page .pfl-visual-copy > p { color:#eef2fb; font-weight:500; }
+        .pfl-page .pfl-quote { border:1.5px solid rgba(240,219,168,.55); border-left:4px solid var(--ui-gold); background:rgba(32,41,69,.62); }
+        .pfl-page .pfl-quote p { color:#fff; font-weight:600; }
+        .pfl-page .pfl-quote span { color:var(--ui-gold-pale); font-weight:800; }
+        .pfl-page .pfl-visual-foot { color:#e1e7f5; font-weight:600; }
+        .pfl-page .pfl-visual-foot svg { color:var(--ui-gold-pale); }
+        .pfl-page .pfl-ring { border-color:rgba(240,219,168,.45); }
+
+        /* ---- tablet and up: visible page background, shell border, stronger shadow ---- */
+        @media (min-width:681px) {
+          .pfl-page {
+            background:
+              radial-gradient(circle at 5% 10%, rgba(193,154,82,.3), transparent 28%),
+              radial-gradient(circle at 92% 90%, rgba(43,58,102,.18), transparent 30%),
+              var(--ui-cream);
+          }
+          .pfl-page .pfl-shell {
+            border:2px solid var(--ui-line);
+            box-shadow:0 34px 90px rgba(32,41,69,.26), 0 8px 24px rgba(32,41,69,.14);
+          }
+        }
+
+        /* ---- 150% SCALE: desktop only ---- */
+        @media (min-width:901px) {
+          .pfl-page { padding:36px; font-size:16px; }
+          /* 30% / 70% split, image panel on the left, only the right (form) side scrolls.
+             To put the image back on the right, delete the "order:-1" line and swap the two column sizes. */
+          .pfl-page .pfl-shell {
+            max-width:1740px; height:calc(100vh - 72px); min-height:520px;
+            border-radius:38px;
+            grid-template-columns:minmax(400px,3fr) minmax(0,7fr);
+          }
+          .pfl-page .pfl-visual { order:-1; padding:54px 45px 42px; overflow-x:hidden; overflow-y:auto; scrollbar-width:thin; }
+          .pfl-page .pfl-form-panel { padding:54px clamp(40px,5vw,96px) 38px; overflow-x:hidden; overflow-y:auto; }
+
+          .pfl-page .pfl-back {
+            gap:12px; padding:12px 22px; font-size:18px;
+            border:1.5px solid var(--ui-line); border-radius:15px; background:#fff;
+          }
+          .pfl-page .pfl-back svg { width:24px; height:24px; }
+          .pfl-page .pfl-brand-icon { width:66px; height:66px; border-radius:20px; }
+          .pfl-page .pfl-brand-icon svg { width:33px; height:33px; }
+          .pfl-page .pfl-content { max-width:620px; padding:60px 0; }
+          .pfl-page .pfl-kicker { gap:14px; margin-bottom:22px; font-size:16px; letter-spacing:2.4px; }
+          .pfl-page .pfl-kicker::before { width:35px; height:3px; }
+          .pfl-page .pfl-content h1 { font-size:clamp(44px,3.4vw,60px); line-height:1.18; letter-spacing:-1.6px; }
+          .pfl-page .pfl-subtitle { margin:21px 0 42px; font-size:20px; line-height:1.75; }
+          .pfl-page .pfl-form { gap:15px; }
+          .pfl-page .pfl-form label { margin-top:9px; font-size:18px; }
+          .pfl-page .pfl-input { min-height:80px; gap:17px; padding:0 21px; border-radius:17px; }
+          .pfl-page .pfl-input svg { width:27px; height:27px; }
+          .pfl-page .pfl-input input { height:76px; font-size:20px; }
+          .pfl-page .pfl-eye { width:45px; height:45px; border-radius:11px; }
+          .pfl-page .pfl-submit { min-height:80px; margin-top:21px; padding:20px 27px; gap:18px; border-radius:17px; font-size:20px; }
+          .pfl-page .pfl-submit svg { width:26px; height:26px; }
+          .pfl-page .pfl-notice { gap:14px; margin-top:21px; padding:18px 21px; border-radius:15px; font-size:17px; line-height:1.6; }
+          .pfl-page .pfl-notice svg { width:26px; height:26px; }
+          .pfl-page .pfl-security { gap:15px; margin-top:33px; padding:20px; border-radius:17px; font-size:17px; line-height:1.6; }
+          .pfl-page .pfl-security svg { width:27px; height:27px; }
+          .pfl-page .pfl-help { margin-top:30px; font-size:17px; line-height:1.8; }
+          .pfl-page .pfl-copyright { padding-top:27px; font-size:16px; }
+
+          .pfl-page .pfl-visual-brand { gap:18px; font-size:16px; letter-spacing:1.2px; line-height:1.5; }
+          .pfl-page .pfl-visual-copy { max-width:none; padding:48px 0 30px; }
+          .pfl-page .pfl-visual-kicker { margin-bottom:25px; font-size:16px; letter-spacing:2.4px; }
+          .pfl-page .pfl-visual-copy h2 { font-size:clamp(40px,3.4vw,64px); line-height:1.13; letter-spacing:-1.8px; }
+          .pfl-page .pfl-visual-copy > p { max-width:none; margin-top:27px; font-size:20px; line-height:1.75; }
+          .pfl-page .pfl-quote { margin-top:39px; padding:27px 30px; border-radius:0 18px 18px 0; }
+          .pfl-page .pfl-quote p { font-size:20px; line-height:1.7; }
+          .pfl-page .pfl-quote span { margin-top:15px; font-size:16px; letter-spacing:1.2px; }
+          .pfl-page .pfl-visual-foot { gap:18px; flex-wrap:wrap; font-size:16px; }
+          .pfl-page .pfl-visual-foot span { gap:10px; }
+          .pfl-page .pfl-visual-foot svg { width:21px; height:21px; }
+          .pfl-page .pfl-ring-one { width:375px; height:375px; }
+          .pfl-page .pfl-ring-two { width:285px; height:285px; }
+        }
+
+        /* ---- desktop but short screen (e.g. 1366x768 laptop): tighten the image panel ---- */
+        @media (min-width:901px) and (max-height:860px) {
+          .pfl-page .pfl-visual { padding:36px 40px 30px; }
+          .pfl-page .pfl-visual-copy { padding:26px 0 18px; }
+          .pfl-page .pfl-visual-copy h2 { font-size:clamp(36px,3vw,50px); }
+          .pfl-page .pfl-visual-copy > p { margin-top:16px; font-size:17px; line-height:1.65; }
+          .pfl-page .pfl-quote { margin-top:22px; padding:18px 22px; }
+          .pfl-page .pfl-quote p { font-size:17px; }
+          .pfl-page .pfl-content { padding:36px 0; }
         }
       `}</style>
 
