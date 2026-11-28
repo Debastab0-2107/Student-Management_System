@@ -1,4 +1,3 @@
-
 package com.example.demo.daoimpl;
 
 import java.util.List;
@@ -22,6 +21,9 @@ public class SemesterResultDaoImpl implements SemesterResultDao {
         this.sessionFactory = sessionFactory;
     }
 
+    /*
+     * Returns the current Spring-managed Hibernate session.
+     */
     private Session currentSession() {
         return sessionFactory.getCurrentSession();
     }
@@ -59,7 +61,9 @@ public class SemesterResultDaoImpl implements SemesterResultDao {
 
     @Override
     public boolean subjectResultExists(
-            Student student, Subject subject, String semesterId) {
+            Student student,
+            Subject subject,
+            String semesterId) {
 
         Long count = currentSession()
                 .createQuery(
@@ -78,7 +82,8 @@ public class SemesterResultDaoImpl implements SemesterResultDao {
 
     @Override
     public boolean semesterResultExists(
-            Student student, String semesterId) {
+            Student student,
+            String semesterId) {
 
         Long count = currentSession()
                 .createQuery(
@@ -103,5 +108,51 @@ public class SemesterResultDaoImpl implements SemesterResultDao {
     public void saveSemesterResult(StudentSemesterResult result) {
 
         currentSession().persist(result);
+    }
+
+    /*
+     * NEW METHOD 1:
+     *
+     * Fetch all subject-wise results of a particular student.
+     *
+     * Example:
+     * MCA2026001 -> SEM1 -> MCAN-101, MCAN-102, etc.
+     */
+    @Override
+    public List<StudentSubjectResult> findSubjectResultsByStudent(
+            Student student) {
+
+        return currentSession()
+                .createQuery(
+                    "FROM StudentSubjectResult r "
+                    + "WHERE r.student.studentId = :studentId "
+                    + "ORDER BY r.semesterId ASC, "
+                    + "r.subject.subjectId ASC",
+                    StudentSubjectResult.class)
+                .setParameter("studentId", student.getStudentId())
+                .getResultList();
+    }
+
+    /*
+     * NEW METHOD 2:
+     *
+     * Fetch all semester-wise SGPA records of a particular student.
+     *
+     * Example:
+     * MCA2026001 -> SEM1 -> 8.25
+     * MCA2026001 -> SEM2 -> 8.50
+     */
+    @Override
+    public List<StudentSemesterResult> findSemesterResultsByStudent(
+            Student student) {
+
+        return currentSession()
+                .createQuery(
+                    "FROM StudentSemesterResult r "
+                    + "WHERE r.student.studentId = :studentId "
+                    + "ORDER BY r.semesterId ASC",
+                    StudentSemesterResult.class)
+                .setParameter("studentId", student.getStudentId())
+                .getResultList();
     }
 }

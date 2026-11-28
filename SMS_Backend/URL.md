@@ -116,6 +116,16 @@
 		-------------------------------------------------------
 		file(small letter)	 File	   add semester result Excel
 	
-	
-	
+##Student fetch their own result[Parambrata, 28/11/26 at 11:17 am]
+    GET    http://localhost:8080/student/results	
+    
+    need to login of any student then 
+    Authorization tab
+    - Type: Bearer Token
+    - Token: Paste the JWT token received after student login.
+
+    Headers tab
+		Key	                  |   Value
+		-------------------------------------------
+		Authorization	Bearer      YOUR_JWT_TOKEN
 

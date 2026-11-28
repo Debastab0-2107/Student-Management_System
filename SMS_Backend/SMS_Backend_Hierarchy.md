@@ -440,3 +440,14 @@
     src/main/java/com/example/demo/daoimpl/SubjectDaoImpl.java-added reactive()
     src/main/java/com/example/demo/serviceimpl/SubjectServiceImpl.java---changed the createSubject()
     src/main/java/com/example/demo/serviceimpl/SubjectServiceImpl.java---changed the importSubjectsFromExcel()
+    
+##Each student can view their own result[Parambrata , 28/11/26 at 11:04 am]
+      modification of class:---------
+      StudentController.java
+      SemesterResultService.java
+      SemesterResultServiceImpl.java
+      SemesterResultDao.java
+      SemesterResultDaoImpl.java	
+      
+      Create new class(/dto.response):--
+      StudentResultResponse.java

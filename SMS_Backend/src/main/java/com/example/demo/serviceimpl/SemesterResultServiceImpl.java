@@ -368,4 +368,180 @@ public class SemesterResultServiceImpl implements SemesterResultService {
                 .replace("SEM", "")
                 .replaceAll("\\s+", "");
     }
+    
+    /**
+     * Retrieves all semester results belonging to one student.
+     *
+     * The student is identified using the Student object.
+     *
+     * @param student Student object containing the authenticated student ID
+     * @return semester-wise subject marks and SGPA
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public Map<String, Object> getStudentResults(Student student) {
+
+        // Validate the incoming Student object.
+        if (student == null
+                || student.getStudentId() == null
+                || student.getStudentId().trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                    "Valid student information is required.");
+        }
+
+        /*
+         * First verify that the student exists in the database.
+         */
+        Student existingStudent =
+                semesterResultDao.findStudent(student);
+
+        if (existingStudent == null) {
+
+            throw new IllegalArgumentException(
+                    "Student not found: " + student.getStudentId());
+        }
+
+        /*
+         * Retrieve all subject-wise results for this student.
+         *
+         * This DAO method will be added in the next step.
+         */
+        List<StudentSubjectResult> subjectResults =
+                semesterResultDao.findSubjectResultsByStudent(existingStudent);
+
+        /*
+         * Retrieve all semester-wise SGPA records for this student.
+         *
+         * This DAO method will also be added in the next step.
+         */
+        List<StudentSemesterResult> semesterResults =
+                semesterResultDao.findSemesterResultsByStudent(existingStudent);
+
+        /*
+         * Prepare the final response.
+         * LinkedHashMap maintains the insertion order of fields.
+         */
+        Map<String, Object> response = new LinkedHashMap<>();
+
+        response.put("studentId", existingStudent.getStudentId());
+        response.put("name", existingStudent.getName());
+
+        /*
+         * This map groups subject results semester-wise.
+         *
+         * Example:
+         * SEM1 -> SGPA + subjects
+         * SEM2 -> SGPA + subjects
+         */
+        Map<String, Map<String, Object>> semesterMap =
+                new LinkedHashMap<>();
+
+        /*
+         * First add the semester records containing SGPA.
+         */
+        for (StudentSemesterResult semesterResult : semesterResults) {
+
+            String semesterId = semesterResult.getSemesterId();
+
+            Map<String, Object> semesterData =
+                    new LinkedHashMap<>();
+
+            semesterData.put("semester", semesterId);
+            semesterData.put("sgpa", semesterResult.getSgpa());
+
+            // Each semester will have its own subject list.
+            semesterData.put("subjects", new ArrayList<Map<String, Object>>());
+
+            semesterMap.put(semesterId, semesterData);
+        }
+
+        /*
+         * Now add individual subject marks to their
+         * corresponding semester.
+         */
+        for (StudentSubjectResult subjectResult : subjectResults) {
+
+            String semesterId = subjectResult.getSemesterId();
+
+            /*
+             * Normally the semester already exists because
+             * the Excel upload creates an SGPA record.
+             *
+             * This condition also safely handles a missing
+             * semester entry.
+             */
+            if (!semesterMap.containsKey(semesterId)) {
+
+                Map<String, Object> semesterData =
+                        new LinkedHashMap<>();
+
+                semesterData.put("semester", semesterId);
+                semesterData.put("sgpa", null);
+                semesterData.put("subjects", new ArrayList<Map<String, Object>>());
+
+                semesterMap.put(semesterId, semesterData);
+            }
+
+            Map<String, Object> semesterData =
+                    semesterMap.get(semesterId);
+
+            /*
+             * Get the subject list belonging to this semester.
+             */
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> subjects =
+                    (List<Map<String, Object>>) semesterData.get("subjects");
+
+            /*
+             * Prepare one subject's result.
+             */
+            Map<String, Object> subjectData =
+                    new LinkedHashMap<>();
+
+            subjectData.put(
+                    "subjectId",
+                    subjectResult.getSubject().getSubjectId());
+
+            subjectData.put(
+                    "subjectName",
+                    subjectResult.getSubject().getSubjectName());
+
+            subjectData.put(
+                    "theory",
+                    subjectResult.getTheoryMarks());
+
+            subjectData.put(
+                    "practical",
+                    subjectResult.getPracticalMarks());
+
+            subjectData.put(
+                    "ca",
+                    subjectResult.getCaMarks());
+
+            subjectData.put(
+                    "total",
+                    subjectResult.getTotalMarks());
+
+            subjectData.put(
+                    "grade",
+                    subjectResult.getGrade());
+
+            subjectData.put(
+                    "status",
+                    subjectResult.getStatus());
+
+            // Add this subject to its semester.
+            subjects.add(subjectData);
+        }
+
+        /*
+         * Convert the semester map into a list for JSON response.
+         */
+        response.put(
+                "semesterResults",
+                new ArrayList<>(semesterMap.values()));
+
+        return response;
+    }
 }
