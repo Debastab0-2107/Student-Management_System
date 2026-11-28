@@ -133,7 +133,7 @@
 	SELECT * FROM subject LIMIT 5;
 	
 ### Student table view [Priyanshu, 10/11/26, 08:00pm]
-	SELECT student_id, name, current_semester_id, is_active FROM student WHERE session_id = '2026-28' 	AND course_id = 'MCA' ORDER BY student_id;
+	SELECT student_id, name, current_semester_id, is_active FROM student WHERE session_id = '2026-28' AND course_id = 'MCA' ORDER BY student_id;
 	
 ### Entire Batch Status [Priyanshu, 10/11/26, 08:12pm]
 	SELECT    current_semester_id,    is_active,    COUNT(*) AS total_students FROM student 	WHERE 	session_id = '2026-28'  AND course_id = 'MCA' GROUP BY current_semester_id, 	is_active ORDER BY 	current_semester_id, is_active;

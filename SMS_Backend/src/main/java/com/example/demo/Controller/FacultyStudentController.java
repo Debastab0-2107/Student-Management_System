@@ -17,6 +17,8 @@ import com.example.demo.model.CAMarks;
 import com.example.demo.service.CAMarksService;
 import com.example.demo.service.FacultyStudentService;
 
+import com.example.demo.service.SemesterResultService;
+
 /**
  * Controller for faculty access to student details and CA marks.
  *
@@ -29,13 +31,16 @@ public class FacultyStudentController {
 
     private final FacultyStudentService facultyStudentService;
     private final CAMarksService caMarksService;
-
+    private final SemesterResultService semesterResultService;
+    
     public FacultyStudentController(
             FacultyStudentService facultyStudentService,
-            CAMarksService caMarksService) {
+            CAMarksService caMarksService,
+            SemesterResultService semesterResultService) {
 
         this.facultyStudentService = facultyStudentService;
         this.caMarksService = caMarksService;
+        this.semesterResultService = semesterResultService;
     }
 
     /**
@@ -108,5 +113,22 @@ public class FacultyStudentController {
         }
 
         return response;
+    }
+    
+    @GetMapping("/results")
+    public ResponseEntity<List<Map<String, Object>>> getAllResults() {
+
+        return ResponseEntity.ok(
+                semesterResultService.getAllStudentResults()
+        );
+    }
+
+    @GetMapping("/results/{studentId}")
+    public ResponseEntity<Map<String, Object>> getStudentResult(
+            @PathVariable String studentId) {
+
+        return ResponseEntity.ok(
+                semesterResultService.getStudentResultsById(studentId)
+        );
     }
 }

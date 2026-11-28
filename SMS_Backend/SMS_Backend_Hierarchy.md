@@ -451,3 +451,13 @@
       
       Create new class(/dto.response):--
       StudentResultResponse.java
+      
+### Admin & faculty update in class [Priyanshu, 28/11/26, 05:30pm]
+	SemesterResultService.java
+	SemesterResultServiceImpl.java --> normalize() method
+	SemesterResultDao.java
+	SemesterResultDaoImpl.java
+	FacultyStudentController.java
+	SemesterResultAdminController.java
+	
+	
