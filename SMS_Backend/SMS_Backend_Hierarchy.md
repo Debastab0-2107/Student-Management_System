@@ -444,3 +444,13 @@
 ### Changing for student viewing result [Debastab , 28/11/2026 at 10:10 am]
     StudentController() updated
     
+## Each student can view their own result[Parambrata , 28/11/26 at 11:04 am]
+      modification of class:---------
+      StudentController.java
+      SemesterResultService.java
+      SemesterResultServiceImpl.java
+      SemesterResultDao.java
+      SemesterResultDaoImpl.java	
+      
+      Create new class(/dto.response):--
+      StudentResultResponse.java

@@ -16,6 +16,7 @@ import com.example.demo.dto.request.ChangePasswordRequest;
 import com.example.demo.dto.request.StudentProfileUpdateRequest;
 import com.example.demo.model.Student;
 import com.example.demo.service.StudentService;
+import com.example.demo.service.SemesterResultService;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -54,11 +55,15 @@ public class StudentController {
 	 * @param studentService student service implementation
 	 */
 	private final CAMarksService caMarksService;
+	// Service responsible for retrieving the student's semester results.
+	private final SemesterResultService semesterResultService;
 
-	public StudentController(StudentService studentService, CAMarksService caMarksService) {
+	public StudentController(StudentService studentService, CAMarksService caMarksService,
+			SemesterResultService semesterResultService) {
 
 		this.studentService = studentService;
 		this.caMarksService = caMarksService;
+		this.semesterResultService = semesterResultService;
 	}
 
 	/**
@@ -306,4 +311,50 @@ public class StudentController {
 
 		return ResponseEntity.ok(response);
 	}
+	
+	/**
+	 * Returns semester-wise results of the currently logged-in student.
+	 *
+	 * Endpoint: GET /student/results
+	 *
+	 * Student ID is extracted from the authenticated JWT.
+	 * The frontend cannot send another student's ID.
+	 */
+	@GetMapping("/results")
+	public ResponseEntity<?> getMySemesterResults(Authentication authentication) {
+
+	    // Extract the logged-in student's ID from JWT.
+	    String studentId = getAuthenticatedStudentId(authentication);
+
+	    if (studentId == null) {
+	        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+	                .body(Map.of(
+	                        "message",
+	                        "Student authentication is required"));
+	    }
+
+	    try {
+
+	        /*
+	         * Create a Student object instead of passing
+	         * studentId directly to the service.
+	         */
+	        Student student = new Student();
+	        student.setStudentId(studentId);
+
+	        // Retrieve only this student's results.
+	        Map<String, Object> result =
+	                semesterResultService.getStudentResults(student);
+
+	        return ResponseEntity.ok(result);
+
+	    } catch (IllegalArgumentException e) {
+
+	        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+	                .body(Map.of("message", e.getMessage()));
+	    }
+	}
+	
+	
+	
 }

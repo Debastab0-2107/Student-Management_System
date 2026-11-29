@@ -1,15 +1,20 @@
-
 package com.example.demo.dao;
-import java.util.*;
+
+import java.util.List;
+
 import com.example.demo.model.Student;
 import com.example.demo.model.Subject;
 import com.example.demo.model.StudentSubjectResult;
 import com.example.demo.model.StudentSemesterResult;
+
 /*
- findStudent() verifies that the student exists.
-   findSubject() verifies that the subject exists.
-	saveSubjectResult() saves one subject's marks.
-	saveSemesterResult() saves the semester's SGPA.
+ * DAO responsibilities:
+ *
+ * 1. Find student and subject records.
+ * 2. Check whether results already exist.
+ * 3. Find active subjects during result upload.
+ * 4. Save subject-wise and semester-wise results.
+ * 5. Retrieve a student's previously uploaded results.
  */
 
 public interface SemesterResultDao {
@@ -19,18 +24,36 @@ public interface SemesterResultDao {
 
     // Find subject using a Subject object.
     Subject findSubject(Subject subject);
-    
-    //active student find to upload their result only
+
+    // Find active subjects for a particular course and semester.
     List<Subject> findActiveSubjects(Subject subject);
 
-    boolean subjectResultExists(Student student, Subject subject,
-                                String semesterId);
+    // Check whether a subject result already exists.
+    boolean subjectResultExists(
+            Student student,
+            Subject subject,
+            String semesterId);
 
-    boolean semesterResultExists(Student student, String semesterId);
+    // Check whether an SGPA record already exists.
+    boolean semesterResultExists(
+            Student student,
+            String semesterId);
 
     // Save one subject-wise result.
     void saveSubjectResult(StudentSubjectResult result);
 
     // Save one semester-wise SGPA result.
     void saveSemesterResult(StudentSemesterResult result);
+
+    /*
+     * NEW METHODS FOR STUDENT RESULT VIEW
+     */
+
+    // Retrieve all subject-wise results of a student.
+    List<StudentSubjectResult> findSubjectResultsByStudent(
+            Student student);
+
+    // Retrieve all semester-wise SGPA records of a student.
+    List<StudentSemesterResult> findSemesterResultsByStudent(
+            Student student);
 }
