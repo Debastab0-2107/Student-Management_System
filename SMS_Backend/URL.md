@@ -32,10 +32,6 @@
 
 - `POST http://localhost:8080/ca-marks/upload/{semesterId}`
 
-## Semester Marks Uploaded by Teacher
-
-- `GET http://localhost:8080/faculty/students/{studentId}/semester-results`
-
 ## Teacher — Student Details and Marks
 
 - `GET http://localhost:8080/faculty/students` — View student details
@@ -129,3 +125,10 @@
 		-------------------------------------------
 		Authorization	Bearer      YOUR_JWT_TOKEN
 
+### Teacher / Faculty Result view [Priyanshu, 28/11/26, 02:00pm]
+	- Individual student result: GET http://localhost:8080/faculty/results/{studentId}
+	- All students' results: GET http://localhost:8080/faculty/results
+	
+### Admin Result view [Priyanshu, 28/11/26, 04:50pm]
+	- Individual student result: GET http://localhost:8080/admin/results/{studentId}
+	- All students' results: GET http://localhost:8080/admin/results

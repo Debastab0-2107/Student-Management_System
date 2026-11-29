@@ -1,10 +1,13 @@
 
 package com.example.demo.Controller;
 
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -25,6 +28,7 @@ public class SemesterResultAdminController {
         this.semesterResultService = semesterResultService;
     }
 
+    // Upload semester results through Excel
     @PostMapping("/upload")
     public ResponseEntity<Map<String, Object>> uploadResults(
             @RequestParam("file") MultipartFile file) {
@@ -39,5 +43,24 @@ public class SemesterResultAdminController {
                         "message", "Semester results uploaded successfully.",
                         "subjectResultRecords", uploadedRecords
                 ));
+    }
+
+    // View results of all students
+    @GetMapping
+    public ResponseEntity<List<Map<String, Object>>> getAllResults() {
+
+        return ResponseEntity.ok(
+                semesterResultService.getAllStudentResults()
+        );
+    }
+
+    // View results of an individual student
+    @GetMapping("/{studentId}")
+    public ResponseEntity<Map<String, Object>> getStudentResult(
+            @PathVariable String studentId) {
+
+        return ResponseEntity.ok(
+                semesterResultService.getStudentResultsById(studentId)
+        );
     }
 }

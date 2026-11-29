@@ -358,16 +358,32 @@ public class SemesterResultServiceImpl implements SemesterResultService {
         return first.compareTo(second) == 0;
     }
 
-    private String normalizeSemester(String semester) {
 
-        if (semester == null) return "";
+	private String normalizeSemester(String semester) {
+	
+	    if (semester == null) {
+	        return "";
+	    }
+	
+	    String value = semester.trim()
+	            .toUpperCase()
+	            .replaceAll("\\s+", "");
+	
+	    if (value.matches("\\d+")) {
+	        return "SEM" + value;
+	    }
+	
+	    if (value.startsWith("SEMESTER")) {
+	        value = value.replaceFirst("SEMESTER", "SEM");
+	    }
+	
+	    if (value.matches("SEM\\d+")) {
+	        return value;
+	    }
+	
+	    return value;
+	}
 
-        return semester.trim()
-                .toUpperCase()
-                .replace("SEMESTER", "")
-                .replace("SEM", "")
-                .replaceAll("\\s+", "");
-    }
     
     /**
      * Retrieves all semester results belonging to one student.
@@ -543,5 +559,37 @@ public class SemesterResultServiceImpl implements SemesterResultService {
                 new ArrayList<>(semesterMap.values()));
 
         return response;
+    }
+    
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getAllStudentResults() {
+
+        List<Student> students =
+                semesterResultDao.findStudentsWithResults();
+
+        List<Map<String, Object>> results = new ArrayList<>();
+
+        for (Student student : students) {
+            results.add(getStudentResults(student));
+        }
+
+        return results;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<String, Object> getStudentResultsById(String studentId) {
+
+        if (studentId == null || studentId.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Valid Student ID is required.");
+        }
+
+        Student student = new Student();
+        student.setStudentId(studentId.trim());
+
+        return getStudentResults(student);
     }
 }

@@ -374,17 +374,14 @@
 	- SubjectTeacherAssignmentServiceImpl.java
 	- SubjectTeacherAssignmentController.java
 ###  Valid and Invalid both types of xlsx sheets are made then validation checking [Priyanshu, 14/11/26, 08:58pm]
-<<<<<<< HEAD
 	../TestData/~$Valid_Teacher_CA_Marks_Upload.xlsx
         ../TextData/Invalid_Teacher_CA_Marks_Upload.xlsx
         
 	
-=======
 
 
 ### NChanges done in following files for frontend value response getting [Debastab, 14/11/26, 10:00pm]
      File path : SMS_Backend/src/main/java/com/example/demo/Controller/StudentController.java-- updated  for the uni roll and uni reg
->>>>>>> origin/debastab-branch
 
 ### Problem1: a mismatched Excel teacher ID is rejected. However, it does not prove that a teacher is restricted to their assigned subjects. [Priyanshu, 16/11/26, 12:41pm] 
 	1. Modify SubjectTeacherAssignmentDao.java
@@ -454,3 +451,13 @@
       
       Create new class(/dto.response):--
       StudentResultResponse.java
+      
+### Admin & faculty update in class [Priyanshu, 28/11/26, 05:30pm]
+	SemesterResultService.java
+	SemesterResultServiceImpl.java --> normalize() method
+	SemesterResultDao.java
+	SemesterResultDaoImpl.java
+	FacultyStudentController.java
+	SemesterResultAdminController.java
+	
+	
