@@ -440,3 +440,7 @@
     src/main/java/com/example/demo/daoimpl/SubjectDaoImpl.java-added reactive()
     src/main/java/com/example/demo/serviceimpl/SubjectServiceImpl.java---changed the createSubject()
     src/main/java/com/example/demo/serviceimpl/SubjectServiceImpl.java---changed the importSubjectsFromExcel()
+    
+### Changing for student viewing result [Debastab , 28/11/2026 at 10:10 am]
+    StudentController() updated
+    

@@ -257,7 +257,7 @@
     
 	    DELETE FROM subject_teacher_assignment WHERE subject_id = 'MCA601';
 	    DELETE FROM subject WHERE subject_id = 'MCA601';[run two queries]
-	    
+	   
 	    like this delete MCA602 and 3 and run both queries just change id value
     
     
