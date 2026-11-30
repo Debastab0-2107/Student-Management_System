@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as XLSX from "xlsx";
 import api from "../../services/api";
@@ -1911,13 +1910,14 @@ function SubjectManagement() {
 
         .subject-page {
           position: fixed;
-          inset: 0;
+          --subject-top: 72px;
+          inset: var(--subject-top) 0 0 0;
           z-index: 20;
           display: grid;
           grid-template-columns: 30% 70%;
           width: 100%;
-          height: 100vh;
-          height: 100dvh;
+          height: calc(100vh - var(--subject-top));
+          height: calc(100dvh - var(--subject-top));
           max-width: none;
           min-width: 0;
           min-height: 0;
@@ -1927,6 +1927,10 @@ function SubjectManagement() {
           color: ${COLORS.ink};
           background: #f5f4f0;
           animation: none;
+        }
+
+        @media (min-width: 901px) {
+          .subject-page { --subject-top: 108px; }
         }
 
         .subject-page,

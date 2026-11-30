@@ -94,6 +94,7 @@ export default function FacultyManagement() {
   const [selectedFaculty, setSelectedFaculty] = useState(null);
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [phoneTouched, setPhoneTouched] = useState(false);
 
   const [regularUpload, setRegularUpload] = useState(null);
   const [deactivationUpload, setDeactivationUpload] = useState(null);
@@ -275,12 +276,14 @@ export default function FacultyManagement() {
   function openAddModal() {
     setEditing(false);
     setForm(EMPTY_FORM);
+    setPhoneTouched(false);
     setModalOpen(true);
     setNotice({ type: "", text: "" });
   }
 
   function openEditModal(person) {
     setEditing(true);
+    setPhoneTouched(false);
     setForm({
       teacherId: person.teacherId || "",
       name: person.name || "",
@@ -295,10 +298,29 @@ export default function FacultyManagement() {
     if (working) return;
     setModalOpen(false);
     setForm(EMPTY_FORM);
+    setPhoneTouched(false);
+  }
+
+  // Indian mobile number: exactly 10 digits, starting with 6-9
+  function getPhoneError(value) {
+    const digits = String(value || "");
+    if (!digits) return "Phone number is required.";
+    if (!/^\d+$/.test(digits)) return "Phone number must contain digits only.";
+    if (digits.length !== 10) return "Phone number must be exactly 10 digits.";
+    if (!/^[6-9]/.test(digits)) return "Phone number must start with 6, 7, 8 or 9.";
+    return "";
   }
 
   function handleFormChange(event) {
     const { name, value } = event.target;
+    if (name === "phoneNumber") {
+      // digits only, max 10 (drops spaces, +, letters; strips +91 / 0 only if pasted)
+      let digits = value.replace(/\D/g, "");
+      if (digits.length > 10 && digits.startsWith("91")) digits = digits.slice(2);
+      if (digits.length > 10 && digits.startsWith("0")) digits = digits.slice(1);
+      setForm((previous) => ({ ...previous, phoneNumber: digits.slice(0, 10) }));
+      return;
+    }
     setForm((previous) => ({ ...previous, [name]: value }));
   }
 
@@ -310,8 +332,10 @@ export default function FacultyManagement() {
       return;
     }
 
-    if (form.phoneNumber && !/^[0-9+\-\s]{7,15}$/.test(form.phoneNumber)) {
-      showNotice("error", "Please enter a valid phone number.");
+    const phoneError = getPhoneError(form.phoneNumber.trim());
+    if (phoneError) {
+      setPhoneTouched(true);
+      showNotice("error", phoneError);
       return;
     }
 
@@ -2366,11 +2390,11 @@ body {
           }
           .faculty-page {
             position: fixed;
-            inset: 0;
+            inset: 108px 0 0 0;
             z-index: 20;
             width: 100%;
-            height: 100vh;
-            height: 100dvh;
+            height: calc(100vh - 108px);
+            height: calc(100dvh - 108px);
             max-width: none;
             margin: 0;
             padding: 0;
@@ -3131,15 +3155,27 @@ body {
                 </div>
 
                 <div className="fm-field">
-                  <label htmlFor="fm-phone">Phone Number</label>
+                  <label htmlFor="fm-phone">Phone Number *</label>
                   <input
                     id="fm-phone"
                     className="fm-input"
                     name="phoneNumber"
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel"
+                    maxLength={10}
                     value={form.phoneNumber}
                     onChange={handleFormChange}
-                    placeholder="Enter phone number"
+                    onBlur={() => setPhoneTouched(true)}
+                    required
+                    aria-invalid={phoneTouched && !!getPhoneError(form.phoneNumber)}
+                    placeholder="10-digit mobile number"
                   />
+                  {phoneTouched && getPhoneError(form.phoneNumber) && (
+                    <small style={{ color: "#b3261e", fontWeight: 700, marginTop: 6, display: "block" }}>
+                      {getPhoneError(form.phoneNumber)}
+                    </small>
+                  )}
                 </div>
 
                 <div className="fm-field">

@@ -1080,7 +1080,8 @@ function StudentScaleStyles() {
     <style>{`
 /* >>> If the page overlaps or leaves a gap under your top navbar,
        change this number to your navbar height <<< */
-.sm-split, .sl-split { --sm-top: 70px; }
+.sm-split, .sl-split { --sm-top: 72px; }
+@media (min-width: 901px) { .sm-split, .sl-split { --sm-top: 108px; } }
 
 .sm-page.sm-split, .sm-page.sl-split {
   position: fixed; top: var(--sm-top); left: 0; right: 0; bottom: 0; z-index: 20;
@@ -1199,9 +1200,9 @@ function StudentScaleStyles() {
 .sm-right a.sm-operation { text-decoration: none; }
 
 /* Student table (Student List page) */
-.sl-right .sl-table-wrap { overflow: visible; overflow: clip; border: 2px solid #c6b17f; border-radius: 16px; box-shadow: 0 6px 18px rgba(88,69,34,.12); }
-.sl-right .sl-table { min-width: 0; }
-.sl-right .sl-table th { position: sticky; top: 0; z-index: 2; background: #202945; padding: 20px 22px; font-size: 14px; font-weight: 850; letter-spacing: .8px; }
+.sl-right .sl-table-wrap { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: thin; border: 2px solid #c6b17f; border-radius: 16px; box-shadow: 0 6px 18px rgba(88,69,34,.12); }
+.sl-right .sl-table { min-width: 900px; }
+.sl-right .sl-table th { white-space: nowrap; background: #202945; padding: 20px 22px; font-size: 14px; font-weight: 850; letter-spacing: .8px; }
 .sl-right .sl-table td { padding: 20px 22px; font-size: 17px; font-weight: 500; color: #1f2842; border-bottom: 1.5px solid #d9c9a3; }
 .sl-right .sl-table td strong { font-size: 17px; font-weight: 850; color: #141d38; }
 .sl-right .sl-status { padding: 8px 15px; font-size: 13px; font-weight: 900; }

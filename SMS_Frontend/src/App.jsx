@@ -12,6 +12,7 @@ import FacultyLogin from "./pages/auth/FacultyLogin";
 
 // STUDENT PAGES
 import StudentDashboard from "./pages/student/StudentDashboard";
+import StudentSemesterResults from "./pages/student/StudentSemesterResults";
 import StudentFeaturePage from "./pages/student/StudentFeaturePage";
 import StudentProfile from "./pages/student/StudentProfile";
 import ClassRoutine from "./pages/student/ClassRoutine";
@@ -36,6 +37,7 @@ import FacultyProfile from "./pages/faculty/FacultyProfile";
 import FacultyNotices from "./pages/faculty/FacultyNotices";
 import FacultyRoutine from "./pages/faculty/FacultyRoutine";
 import FacultyStudents from "./pages/faculty/FacultyStudents";
+import FacultySemesterResults from "./pages/faculty/FacultySemesterResults";
 
 export default function App() {
   return (
@@ -57,6 +59,7 @@ export default function App() {
         <Route path="routine" element={<ClassRoutine />} />
         <Route path="course-overview" element={<CourseOverview />} />
         <Route path="announcements" element={<Announcements />} />
+        <Route path="university-marks" element={<StudentSemesterResults />} />
         <Route path="notices" element={<Announcements />} />
         <Route path=":feature" element={<StudentFeaturePage />} />
       </Route>
@@ -81,6 +84,8 @@ export default function App() {
       <Route path="/faculty/permanent/notices" element={<FacultyNotices />} />
       <Route path="/faculty/permanent/routine" element={<FacultyRoutine />} />
       <Route path="/faculty/permanent/students" element={<FacultyStudents />}/>
+      <Route path="/faculty/permanent/semester-results" element={<FacultySemesterResults />} />
+
 
       {/* VISITING FACULTY */}
       <Route path="/faculty/visiting/dashboard" element={<FacultyDashboard />} />
