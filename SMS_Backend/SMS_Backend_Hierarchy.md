@@ -460,4 +460,23 @@
 	FacultyStudentController.java
 	SemesterResultAdminController.java
 	
+### Course name should be added + drop-down choice of course name in Studnet's result view [Priyanshu, 01/12/26, 02:30am]
+### What should change in each view? 
+	User role	Course selection		Backend behaviour
+	Student		No manual selection		Automatically use the logged-in student's course
+	Faculty		MCA / BCA dropdown		Display results belonging to selected course
+	Admin		MCA / BCA dropdown		Display results belonging to selected course, or all courses	
 	
+### Class changes [Priyanshu, 01/12/26, 02:50am]
+	No.	Class								Modification
+	1	SemesterResultDao.java				Accept courseId in student retrieval
+	2	SemesterResultDaoImpl.java			HQL course filtering
+	3	SemesterResultService.java			Add course-filtered method parameters
+	4	SemesterResultServiceImpl.java		Filter results and include courseId in response
+	5	FacultyStudentController.java		Accept courseId query parameter
+	6	SemesterResultAdminController.java	Accept courseId query parameter
+
+### Individual testing of Result view [Priyanshu, 01/12/26, 03:00 - 03:30am]
+	1. Student -- ok
+	2. Faculty --  
+	3. Admin -- 

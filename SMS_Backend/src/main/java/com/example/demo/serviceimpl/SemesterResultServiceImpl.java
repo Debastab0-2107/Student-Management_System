@@ -442,6 +442,7 @@ public class SemesterResultServiceImpl implements SemesterResultService {
 
         response.put("studentId", existingStudent.getStudentId());
         response.put("name", existingStudent.getName());
+        response.put("courseId", existingStudent.getCourseId());
 
         /*
          * This map groups subject results semester-wise.
@@ -562,34 +563,50 @@ public class SemesterResultServiceImpl implements SemesterResultService {
     }
     
     
+    /* Retrieves results for all students, optionally filtered by course. */
     @Override
     @Transactional(readOnly = true)
-    public List<Map<String, Object>> getAllStudentResults() {
+    public List<Map<String, Object>> getAllStudentResults(String courseId) {
 
+        String normalizedCourseId = normalizeCourseId(courseId);
         List<Student> students =
-                semesterResultDao.findStudentsWithResults();
+                semesterResultDao.findStudentsWithResults(normalizedCourseId);
 
         List<Map<String, Object>> results = new ArrayList<>();
-
         for (Student student : students) {
             results.add(getStudentResults(student));
         }
-
         return results;
     }
 
+    /* Retrieves one student's result and verifies course when supplied. */
     @Override
     @Transactional(readOnly = true)
-    public Map<String, Object> getStudentResultsById(String studentId) {
+    public Map<String, Object> getStudentResultsById(
+            String studentId, String courseId) {
 
         if (studentId == null || studentId.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Valid Student ID is required.");
+            throw new IllegalArgumentException("Valid Student ID is required.");
         }
 
         Student student = new Student();
         student.setStudentId(studentId.trim());
+        Map<String, Object> result = getStudentResults(student);
 
-        return getStudentResults(student);
+        String normalizedCourseId = normalizeCourseId(courseId);
+        if (normalizedCourseId != null
+                && !normalizedCourseId.equalsIgnoreCase(
+                        String.valueOf(result.get("courseId")))) {
+            throw new IllegalArgumentException(
+                    "Student does not belong to course: " + normalizedCourseId);
+        }
+        return result;
+    }
+
+    private String normalizeCourseId(String courseId) {
+        if (courseId == null || courseId.trim().isEmpty()) {
+            return null;
+        }
+        return courseId.trim().toUpperCase();
     }
 }

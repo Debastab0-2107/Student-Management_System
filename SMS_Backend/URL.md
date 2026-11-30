@@ -132,3 +132,16 @@
 ### Admin Result view [Priyanshu, 28/11/26, 04:50pm]
 	- Individual student result: GET http://localhost:8080/admin/results/{studentId}
 	- All students' results: GET http://localhost:8080/admin/results
+	
+### Teacher view with the filter of particular course name [Priyanshu, 01/12/26, 03:15pm]
+	GET http://localhost:8080/faculty/results?courseId=MCA
+	GET	http://localhost:8080/faculty/results?courseId=BCA
+	
+### Admin view with the filter of particular course name [Priyanshu, 01/12/26, 03:20pm]
+	GET http://localhost:8080/admin/results?courseId=MCA	
+	GET http://localhost:8080/admin/results?courseId=BCA	
+	
+	
+	
+	
+	

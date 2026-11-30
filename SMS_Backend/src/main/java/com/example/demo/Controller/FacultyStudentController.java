@@ -10,6 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.dto.response.FacultyStudentResponse;
@@ -116,19 +117,17 @@ public class FacultyStudentController {
     }
     
     @GetMapping("/results")
-    public ResponseEntity<List<Map<String, Object>>> getAllResults() {
-
+    public ResponseEntity<List<Map<String, Object>>> getAllResults(
+            @RequestParam(required = false) String courseId) {
         return ResponseEntity.ok(
-                semesterResultService.getAllStudentResults()
-        );
+                semesterResultService.getAllStudentResults(courseId));
     }
 
     @GetMapping("/results/{studentId}")
     public ResponseEntity<Map<String, Object>> getStudentResult(
-            @PathVariable String studentId) {
-
+            @PathVariable String studentId,
+            @RequestParam(required = false) String courseId) {
         return ResponseEntity.ok(
-                semesterResultService.getStudentResultsById(studentId)
-        );
+                semesterResultService.getStudentResultsById(studentId, courseId));
     }
 }
