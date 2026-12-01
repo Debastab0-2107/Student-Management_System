@@ -423,8 +423,8 @@ public class AdminController {
      * information are deliberately excluded.
      */
 
-@GetMapping("/students")
-public ResponseEntity<?> getAllStudents() {
+	@GetMapping("/students")
+	public ResponseEntity<?> getAllStudents() {
 
     try {
 

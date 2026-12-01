@@ -478,5 +478,18 @@
 
 ### Individual testing of Result view [Priyanshu, 01/12/26, 03:00 - 03:30am]
 	1. Student -- ok
-	2. Faculty --  
-	3. Admin -- 
+	2. Faculty -- ok 
+	3. Admin -- ok
+	
+### CourseId/course name showed in CA-Marks view also [Priyanshu, 01/12/26, 11:10am - 12:10pm]
+	1. add AdminCAMarksController.java
+	2. update StudentController.java
+	3. update AdminController.java
+	4. update FacultyCAMarksController.java
+	5. update CAMarksDao.java
+    6. update CAMarksDaoImpl.java
+    7. update CAMarksService.java
+    8. update CAMarksServiceImpl.java
+	
+	
+	

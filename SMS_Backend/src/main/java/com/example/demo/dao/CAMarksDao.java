@@ -38,4 +38,9 @@ public interface CAMarksDao {
      * Retrieves CA records belonging to a semester.
      */
     List<CAMarks> findBySemesterId(String semesterId);
+
+    List<CAMarks> findBySemesterIdAndCourseId(
+            String semesterId,
+            String courseId
+    );
 }
