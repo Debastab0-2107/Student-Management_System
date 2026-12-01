@@ -58,7 +58,7 @@ public interface SemesterResultDao {
             Student student);
     
  // Retrieve all students who have semester results.
-    List<Student> findStudentsWithResults();
+    List<Student> findStudentsWithResults(String courseId);
     
     
     

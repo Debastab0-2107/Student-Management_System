@@ -47,20 +47,18 @@ public class SemesterResultAdminController {
 
     // View results of all students
     @GetMapping
-    public ResponseEntity<List<Map<String, Object>>> getAllResults() {
-
+    public ResponseEntity<List<Map<String, Object>>> getAllResults(
+            @RequestParam(required = false) String courseId) {
         return ResponseEntity.ok(
-                semesterResultService.getAllStudentResults()
-        );
+                semesterResultService.getAllStudentResults(courseId));
     }
 
-    // View results of an individual student
+    // View one student's result; optional courseId is checked against the student.
     @GetMapping("/{studentId}")
     public ResponseEntity<Map<String, Object>> getStudentResult(
-            @PathVariable String studentId) {
-
+            @PathVariable String studentId,
+            @RequestParam(required = false) String courseId) {
         return ResponseEntity.ok(
-                semesterResultService.getStudentResultsById(studentId)
-        );
+                semesterResultService.getStudentResultsById(studentId, courseId));
     }
 }

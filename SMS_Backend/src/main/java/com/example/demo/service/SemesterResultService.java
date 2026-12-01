@@ -22,9 +22,9 @@ public interface SemesterResultService {
     Map<String, Object> getStudentResults(Student student);
 
  // Retrieve results of all students.
-    List<Map<String, Object>> getAllStudentResults();
+    List<Map<String, Object>> getAllStudentResults(String courseId);
 
     // Retrieve results of one student using Student ID.
-    Map<String, Object> getStudentResultsById(String studentId);
+    Map<String, Object> getStudentResultsById(String studentId, String courseId);
 
 }

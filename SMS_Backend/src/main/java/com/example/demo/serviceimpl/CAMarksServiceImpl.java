@@ -181,4 +181,20 @@ public class CAMarksServiceImpl implements CAMarksService {
 
         return caMarksDao.findBySemesterId(semesterId);
     }
+    
+    @Override
+    public List<CAMarks> getCAMarksBySemesterIdAndCourseId(
+            String semesterId,
+            String courseId) {
+
+        if (semesterId == null || semesterId.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Semester ID is required");
+        }
+
+        return caMarksDao.findBySemesterIdAndCourseId(
+                semesterId,
+                courseId
+        );
+    }
 }

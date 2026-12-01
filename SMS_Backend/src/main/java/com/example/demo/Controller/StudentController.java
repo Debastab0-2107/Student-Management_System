@@ -276,41 +276,58 @@ public class StudentController {
 
 	    return response;
 	}
+
 	/**
 	 * Returns CA marks for the currently authenticated student.
 	 *
 	 * Endpoint: GET /student/ca-marks
 	 *
-	 * The student ID is extracted from the authenticated JWT. The client cannot
-	 * specify another student's ID.
+	 * Student ID is extracted from JWT.
+	 * Course ID is retrieved from the Student table.
 	 */
 	@GetMapping("/ca-marks")
 	public ResponseEntity<?> getMyCAMarks(Authentication authentication) {
-
-		String studentId = getAuthenticatedStudentId(authentication);
-
-		if (studentId == null) {
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-					.body(Map.of("message", "Student authentication is required"));
-		}
-
-		List<CAMarks> marks = caMarksService.getCAMarksByStudentId(studentId);
-
-		List<Map<String, Object>> response = new ArrayList<>();
-
-		for (CAMarks mark : marks) {
-			Map<String, Object> item = new LinkedHashMap<>();
-
-			item.put("marksId", mark.getMarksId());
-			item.put("subjectId", mark.getSubjectId());
-			item.put("totalMarks", mark.getTotalMarks());
-			item.put("sem", mark.getSem());
-
-			response.add(item);
-		}
-
-		return ResponseEntity.ok(response);
+	
+	    String studentId = getAuthenticatedStudentId(authentication);
+	
+	    if (studentId == null) {
+	        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+	                .body(Map.of(
+	                        "message",
+	                        "Student authentication is required"));
+	    }
+	
+	    // Fetch the authenticated student's details.
+	    Student student = studentService.findByStudentId(studentId);
+	
+	    if (student == null) {
+	        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+	                .body(Map.of("message", "Student not found"));
+	    }
+	
+	    // Retrieve only this student's CA marks.
+	    List<CAMarks> marks =
+	            caMarksService.getCAMarksByStudentId(studentId);
+	
+	    List<Map<String, Object>> response = new ArrayList<>();
+	
+	    for (CAMarks mark : marks) {
+	
+	        Map<String, Object> item = new LinkedHashMap<>();
+	
+	        item.put("marksId", mark.getMarksId());
+	        item.put("studentId", student.getStudentId());
+	        item.put("courseId", student.getCourseId());
+	        item.put("subjectId", mark.getSubjectId());
+	        item.put("totalMarks", mark.getTotalMarks());
+	        item.put("sem", mark.getSem());
+	
+	        response.add(item);
+	    }
+	
+	    return ResponseEntity.ok(response);
 	}
+
 	
 	/**
 	 * Returns semester-wise results of the currently logged-in student.

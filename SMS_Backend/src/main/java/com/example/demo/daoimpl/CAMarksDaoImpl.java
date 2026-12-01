@@ -196,4 +196,34 @@ public class CAMarksDaoImpl implements CAMarksDao {
                     .getResultList();
         }
     }
+    
+    @Override
+    public List<CAMarks> findBySemesterIdAndCourseId(
+            String semesterId,
+            String courseId) {
+
+        String hql = """
+                SELECT c
+                FROM CAMarks c, Student s
+                WHERE c.studentId = s.studentId
+                AND c.sem = :semesterId
+                """;
+
+        boolean filterByCourse =
+                courseId != null && !courseId.isBlank();
+
+        if (filterByCourse) {
+            hql += " AND s.courseId = :courseId";
+        }
+
+        var query = sessionFactory.getCurrentSession()
+                .createQuery(hql, CAMarks.class)
+                .setParameter("semesterId", semesterId);
+
+        if (filterByCourse) {
+            query.setParameter("courseId", courseId.trim());
+        }
+
+        return query.getResultList();
+    }
 }

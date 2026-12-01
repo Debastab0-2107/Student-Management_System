@@ -38,4 +38,9 @@ public interface CAMarksService {
      * Retrieves CA records belonging to one semester.
      */
     List<CAMarks> getCAMarksBySemesterId(String semesterId);
+
+    List<CAMarks> getCAMarksBySemesterIdAndCourseId(
+            String semesterId,
+            String courseId
+    );
 }
