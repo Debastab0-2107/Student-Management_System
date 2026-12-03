@@ -101,7 +101,7 @@ export default function StudentCAResult() {
         err?.response?.data?.message ||
           (status === 401
             ? "Your session has expired. Please sign in again."
-            : "Unable to load your CA marks. Please refresh and try again.")
+            : "Unable to load your Internal marks. Please refresh and try again.")
       );
       setProfile(null);
       setMarks([]);
@@ -137,7 +137,7 @@ export default function StudentCAResult() {
   }, [semesterKeys, selectedSemester]);
 
   const subjectRows = useMemo(() => {
-    // Subject API uses keys such as "1", while CA marks use values such as "SEM1".
+    // Subject API uses keys such as "1", while Internal marks use values such as "SEM1".
     // Resolve the subject-list key by semester number instead of requiring exact text equality.
     const semesterCode = normaliseSemester(selectedSemester);
     const subjectSemesterKey = Object.keys(subjectsBySemester).find(
@@ -390,7 +390,7 @@ export default function StudentCAResult() {
               <ArrowLeft size={20} /> Back to dashboard
             </Link>
             <span className="sca-kicker">ACADEMIC RECORDS</span>
-            <h1 className="sca-title">CA / Internal Marks</h1>
+            <h1 className="sca-title">Internal Marks</h1>
             <p className="sca-subtitle">
               View your continuous assessment marks subject-wise and
               semester-wise.
@@ -476,12 +476,12 @@ export default function StudentCAResult() {
             <div className="sca-bar">
               <span style={{ width: `${progressPercent}%` }} />
             </div>
-            <div className="sca-stat-note">Subjects with uploaded CA marks</div>
+            <div className="sca-stat-note">Subjects with uploaded Internal marks</div>
           </div>
 
           <div className="sca-stat navy">
             <div className="sca-stat-head">
-              <div className="sca-stat-label">AVERAGE CA MARKS</div>
+              <div className="sca-stat-label">AVERAGE INTERNAL MARKS</div>
               <div className="sca-stat-icon">
                 <TrendingUp size={26} />
               </div>
@@ -547,7 +547,7 @@ export default function StudentCAResult() {
           {loading ? (
             <div className="sca-loading">
               <RefreshCw size={48} className="sca-spinner" />
-              <p>Loading your CA marks…</p>
+              <p>Loading your Internal marks…</p>
             </div>
           ) : error ? (
             <div className="sca-error">
@@ -570,7 +570,7 @@ export default function StudentCAResult() {
                     <th>Sl. No.</th>
                     <th>Subject</th>
                     <th>Subject ID</th>
-                    <th>CA Marks</th>
+                    <th>Internal Marks</th>
                     <th>Publication status</th>
                   </tr>
                 </thead>
@@ -632,7 +632,7 @@ export default function StudentCAResult() {
           )}
 
           <div className="sca-footnote">
-            A <strong>NULL</strong> mark means that the CA marks for that
+            A <strong>NULL</strong> mark means that the Internal marks for that
             subject have not been uploaded or published yet. It is not treated
             as zero. Your marks are retrieved using your authenticated student
             account.

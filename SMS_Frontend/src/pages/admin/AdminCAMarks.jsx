@@ -73,7 +73,7 @@ export default function AdminCAMarks() {
       setRecords([]);
       setError(
         err.response?.data?.message ||
-          "Unable to load CA marks. Please try again."
+          "Unable to load Internal marks. Please try again."
       );
     } finally {
       setLoading(false);
@@ -706,7 +706,7 @@ export default function AdminCAMarks() {
           <span className="ca-eyebrow">
             Academic records / Continuous assessment
           </span>
-          <h1>CA Marks Overview</h1>
+          <h1>Internal Marks Overview</h1>
           <p>
             View and monitor continuous assessment marks uploaded by faculty.
           </p>
@@ -768,7 +768,7 @@ export default function AdminCAMarks() {
           <div className="ca-filter-head">
             <h3>
               <SlidersHorizontal />
-              Filter CA records
+              Filter Internal records
             </h3>
 
             <button type="button" className="ca-reset" onClick={resetFilters}>
@@ -845,7 +845,7 @@ export default function AdminCAMarks() {
       <section className="ca-right">
         <div className="ca-right-head">
           <div>
-            <h2>Uploaded CA Marks</h2>
+            <h2>Uploaded Internal Marks</h2>
             <p>
               {filteredRecords.length} matching record(s) ·{" "}
               {semester === ALL ? "All Semesters" : semester}
@@ -866,7 +866,7 @@ export default function AdminCAMarks() {
 
           <div className="ca-table-panel">
             <div className="ca-table-heading">
-              <h3>CA marks register</h3>
+              <h3>Internal marks register</h3>
               <span>Scroll sideways to see every column</span>
             </div>
 
@@ -874,14 +874,14 @@ export default function AdminCAMarks() {
               {loading ? (
                 <div className="ca-loading">
                   <LoaderCircle className="ca-spin" size={24} />
-                  Loading CA marks...
+                  Loading Internal marks...
                 </div>
               ) : filteredRecords.length === 0 ? (
                 <div className="ca-empty">
                   {loaded ? (
                     <>
                       <ClipboardList />
-                      <strong>No CA marks found</strong>
+                      <strong>No Internal marks found</strong>
                       <p>No records match the selected semester and filters.</p>
                     </>
                   ) : (
@@ -902,7 +902,7 @@ export default function AdminCAMarks() {
                       <th>Subject ID</th>
                       <th>Teacher ID</th>
                       <th>Semester</th>
-                      <th>CA Marks / 25</th>
+                      <th>Internal Marks / 25</th>
                       <th>Upload status</th>
                     </tr>
                   </thead>

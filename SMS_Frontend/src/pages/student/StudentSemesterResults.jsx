@@ -6,11 +6,9 @@ import {
   Award,
   BookOpen,
   CheckCircle2,
-  ChevronDown,
   GraduationCap,
   Printer,
   RefreshCw,
-  ShieldCheck,
   XCircle,
 } from "lucide-react";
 import api from "../../services/api";
@@ -40,13 +38,37 @@ const displayStatus = (status) => {
 const numberOrDash = (value) =>
   value === null || value === undefined || value === "" ? "—" : value;
 
+/* ---- COURSE NAME -----------------------------------------------------------
+   The course is read from the API (result.courseId, falling back to
+   profile.courseId). Add more programmes here to show their full name;
+   unknown codes are shown as-is. If the API ever sends courseName,
+   that is used instead. */
+const COURSE_NAMES = {
+  BCA: "Bachelor of Computer Applications",
+  MCA: "Master of Computer Applications",
+  BBA: "Bachelor of Business Administration",
+  MBA: "Master of Business Administration",
+  BTECH: "Bachelor of Technology",
+  MTECH: "Master of Technology",
+  BSC: "Bachelor of Science",
+  MSC: "Master of Science",
+};
+
+const formatCourse = (courseId, courseName) => {
+  const code = String(courseId ?? "").trim();
+  const name =
+    String(courseName ?? "").trim() ||
+    COURSE_NAMES[code.toUpperCase().replace(/[^A-Z]/g, "")];
+  if (code && name) return `${code} — ${name}`;
+  return code || name || "—";
+};
+
 /* ---- FULL MARKS (display only) -------------------------------------------
-   The API does not send full marks, so these defaults are used (same as the
-   University of Calcutta sheet: Theory 50, Practical 30, CA 20 = 100).
+   The API does not send full marks, so these defaults are used
+   (Theory 50, Practical 30, CA 20 = 100).
    If your API ever sends subject.fullMarks = { theory, practical, ca, total }
    (or theoryFullMarks, practicalFullMarks, caFullMarks, totalFullMarks),
-   those values are used automatically. Change the numbers below to match
-   your MCA scheme. */
+   those values are used automatically. */
 const DEFAULT_FULL_MARKS = { theory: 50, practical: 30, ca: 20 };
 
 const hasMark = (value) => value !== null && value !== undefined && value !== "";
@@ -131,6 +153,10 @@ export default function StudentSemesterResults() {
   const totalFull = subjects.reduce((sum, subject) => sum + fullTotalOf(subject), 0);
   const studentName = result?.name || profile?.name || "Student";
   const studentId = result?.studentId || profile?.studentId;
+  const courseLabel = formatCourse(
+    result?.courseId || profile?.courseId,
+    result?.courseName || profile?.courseName
+  );
   const sgpa = activeSemester?.sgpa;
 
   const handlePrint = () => window.print();
@@ -209,10 +235,6 @@ export default function StudentSemesterResults() {
         .sr-overall { display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:950; letter-spacing:.5px; }
         .sr-overall.pass { color:var(--sr-green); }
         .sr-overall.fail { color:var(--sr-red); }
-        .sr-foot { display:flex; justify-content:space-between; gap:20px; align-items:flex-end; margin-top:32px; padding-top:16px; border-top:1px dashed #d9dee7; }
-        .sr-foot-note { max-width:430px; color:#8992a3; font-size:10px; line-height:1.6; }
-        .sr-sign { min-width:150px; text-align:center; color:#68738a; font-size:10px; font-weight:750; }
-        .sr-sign-line { height:30px; border-bottom:1px solid #aeb6c4; margin-bottom:7px; }
         .sr-empty { padding:48px 20px; text-align:center; color:#78839a; }
         .sr-empty-icon { width:54px; height:54px; margin:0 auto 13px; display:grid; place-items:center; border-radius:16px; background:#f1f3f8; color:#6d7890; }
         .sr-empty h3 { margin:0 0 7px; color:var(--sr-navy); font-size:17px; }
@@ -241,8 +263,6 @@ export default function StudentSemesterResults() {
           .sr-semester-select { width:100%; }
           .sr-summary { grid-template-columns:1fr 1fr; }
           .sr-summary-card:last-child { grid-column:1/-1; }
-          .sr-foot { align-items:stretch; flex-direction:column; }
-          .sr-sign { align-self:flex-end; }
         }
         @media print {
           @page { size:A4 portrait; margin:12mm; }
@@ -259,7 +279,6 @@ export default function StudentSemesterResults() {
           .sr-table th { background:#e9edf4 !important; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
           .sr-table th, .sr-table td { padding:8px 6px !important; font-size:9px !important; }
           .sr-grade, .sr-summary-card.highlight, .sr-remarks { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
-          .sr-foot { margin-top:24px !important; }
           a { color:inherit !important; text-decoration:none !important; }
         }
 
@@ -384,11 +403,6 @@ export default function StudentSemesterResults() {
           .sr-overall svg { width: calc(17px * var(--sr-s)); height: calc(17px * var(--sr-s)); }
           .sr-overall.pass { background: var(--sr-green); color: #fff; }
           .sr-overall.fail { background: var(--sr-red); color: #fff; }
-          .sr-foot { margin-top: calc(32px * var(--sr-s)); padding-top: calc(16px * var(--sr-s)); border-top: 2px dashed var(--sr-line); }
-          .sr-foot-note { color: var(--sr-ink); font-size: calc(10px * var(--sr-s)); font-weight: 600; max-width: calc(430px * var(--sr-s)); }
-          .sr-foot-note strong { color: var(--sr-head); font-weight: 800; }
-          .sr-sign { color: var(--sr-ink); font-size: calc(10px * var(--sr-s)); font-weight: 800; min-width: calc(150px * var(--sr-s)); }
-          .sr-sign-line { border-bottom: 2px solid var(--sr-ink); }
 
           .sr-empty { padding: calc(48px * var(--sr-s)) calc(20px * var(--sr-s)); color: var(--sr-ink); }
           .sr-empty-icon { background: var(--sr-gold-light); border: 2px solid var(--sr-gold); color: var(--sr-gold-dark); }
@@ -461,6 +475,56 @@ export default function StudentSemesterResults() {
           .semester-results-page .sr-subject-code { font-size: 14px !important; font-weight: 900 !important; color: #000 !important; }
           .semester-results-page .sr-subject-name { font-size: 10.5px !important; font-weight: 800 !important; color: #111 !important; margin-top: 3px !important; }
         }
+
+        /* ---- ONE-PAGE PRINT (A4) : compact sizes so the sheet fits one page ---- */
+        @media print {
+          @page { size: A4 portrait; margin: 7mm; }
+          html, body { margin: 0 !important; padding: 0 !important; }
+          .semester-results-page { font-size: 10px !important; }
+          .sr-sheet { border: 1px solid #555 !important; break-inside: avoid; }
+
+          .sr-sheet-head { padding: 8px 14px 7px !important; }
+          .sr-brand { gap: 9px !important; }
+          .sr-seal { width: 34px !important; height: 34px !important; flex: 0 0 34px !important; border-width: 1.5px !important; }
+          .sr-seal svg { width: 19px !important; height: 19px !important; }
+          .sr-institution { font-size: 17px !important; letter-spacing: .8px !important; }
+          .sr-document-title { margin-top: 5px !important; }
+          .sr-document-title h2 { font-size: 12.5px !important; letter-spacing: 1.4px !important; }
+          .sr-gold-rule { margin-top: 6px !important; height: 2px !important; }
+
+          .sr-sheet-body { padding: 9px 12px 10px !important; }
+
+          .sr-student-grid { margin-bottom: 8px !important; border: 1px solid #888 !important; border-radius: 4px !important; }
+          .sr-student-field { padding: 4px 8px !important; border-color: #aaa !important; }
+          .sr-field-label { font-size: 7px !important; margin-bottom: 1px !important; color: #444 !important; }
+          .sr-field-value,
+          .semester-results-page .sr-student-field:nth-child(5) .sr-field-value { font-size: 10px !important; line-height: 1.25 !important; color: #000 !important; }
+
+          .sr-section-title { margin: 0 0 5px !important; font-size: 10.5px !important; }
+          .sr-section-title svg { width: 12px !important; height: 12px !important; }
+          .sr-print-semester { font-size: 10.5px !important; }
+
+          .sr-table-wrap { border: 1px solid #333 !important; border-radius: 0 !important; overflow: visible !important; }
+          .sr-table th, .sr-table td { padding: 2px 6px !important; font-size: 9px !important; line-height: 1.2 !important; }
+          .sr-table th { font-size: 8px !important; padding: 4px 6px !important; }
+          .semester-results-page .sr-component { font-size: 9px !important; }
+          .semester-results-page .sr-subject-code { font-size: 11px !important; line-height: 1.15 !important; }
+          .semester-results-page .sr-subject-name { font-size: 8px !important; line-height: 1.2 !important; margin-top: 1px !important; }
+          .sr-total-row td { border-bottom: 1.5px solid #000 !important; }
+          .sr-grade { padding: 1px 5px !important; font-size: 9px !important; border-radius: 3px !important; }
+          .sr-status { font-size: 8px !important; }
+          .sr-table tfoot td { font-size: 9.5px !important; padding: 4px 6px !important; }
+
+          .sr-summary { gap: 6px !important; margin-top: 7px !important; grid-template-columns: 1fr 1fr 1fr !important; }
+          .sr-summary-card { padding: 5px 9px !important; border: 1px solid #888 !important; border-radius: 4px !important; box-shadow: none !important; }
+          .sr-summary-label { font-size: 7px !important; color: #444 !important; }
+          .sr-summary-value { margin-top: 1px !important; font-size: 14px !important; }
+          .sr-summary-value.small { font-size: 12px !important; }
+
+          .sr-remarks { margin-top: 6px !important; padding: 5px 9px !important; border: 1px solid #888 !important; border-radius: 4px !important; }
+          .sr-remarks-label { font-size: 8.5px !important; }
+          .sr-overall { font-size: 10px !important; }
+        }
         /* ============== END UI UPGRADE ============== */
       `}</style>
 
@@ -504,12 +568,10 @@ export default function StudentSemesterResults() {
                 <div className="sr-seal"><GraduationCap size={31} /></div>
                 <div>
                   <div className="sr-institution">DPP Institute of Technology</div>
-                  <div className="sr-department">Department of Master of Computer Applications</div>
                 </div>
               </div>
               <div className="sr-document-title">
-                <h2>SEMESTER GRADE SHEET</h2>
-                <p>MASTER OF COMPUTER APPLICATIONS · ACADEMIC RESULT</p>
+                <h2>SEMESTER  MARKSHEET</h2>
               </div>
               <div className="sr-gold-rule" />
             </header>
@@ -534,7 +596,7 @@ export default function StudentSemesterResults() {
                 </div>
                 <div className="sr-student-field">
                   <span className="sr-field-label">Course</span>
-                  <span className="sr-field-value">MCA — Master of Computer Applications</span>
+                  <span className="sr-field-value">{courseLabel}</span>
                 </div>
                 <div className="sr-student-field">
                   <span className="sr-field-label">Admission Session</span>
@@ -658,20 +720,10 @@ export default function StudentSemesterResults() {
                 <span className="sr-remarks-label">SEMESTER RESULT / REMARKS</span>
                 <span className={`sr-overall ${semesterPassed ? "pass" : "fail"}`}>
                   {semesterPassed ? <CheckCircle2 size={17} /> : <XCircle size={17} />}
-                  {semesterPassed ? "PASSED" : "NOT PASSED"}
+                  {semesterPassed ? "CLEARED" : "NOT CLEARED"}
                 </span>
               </div>
 
-              <footer className="sr-foot">
-                <div className="sr-foot-note">
-                  <strong>Abbreviations:</strong> CA — Continuous Assessment. P — Passed. F — Not Passed.
-                  <br />This is a computer-generated student result statement retrieved from the institution's academic records.
-                </div>
-                <div className="sr-sign">
-                  <div className="sr-sign-line" />
-                  Authorized Signatory
-                </div>
-              </footer>
             </div>
           </section>
         )}
