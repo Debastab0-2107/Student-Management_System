@@ -9,7 +9,8 @@ import {
   ChevronsLeft, ChevronsRight, SlidersHorizontal, ArrowLeft,
   ShieldCheck, Clock3, FileUp, Eye,
   UserRound, CalendarDays, Phone, Mail, GraduationCap as GraduationCapIcon,
-  BookOpen, IdCard, Shield, User
+  BookOpen, IdCard, Shield, User,
+  ClipboardList
 } from "lucide-react";
 
 const COLORS = {
@@ -1537,6 +1538,36 @@ export default function StudentManagement() {
               </div>
             </button>
 
+
+
+<Link
+  className="sm-operation"
+  to="/admin/semester-results"
+  onClick={() => setNotice({ type: "", text: "" })}
+>
+  <div className="sm-operation-icon">
+    <GraduationCap size={25} />
+  </div>
+
+  <div className="sm-operation-content">
+    <h3>View Semester Results</h3>
+
+    <p>
+      View university semester results of all students.
+      Filter by MCA or BCA, search student records,
+      inspect subject-wise marks and print individual results.
+    </p>
+
+    <div className="sm-operation-meta">
+      <span>RESULT MANAGEMENT</span>
+
+      <span className="sm-operation-arrow">
+        View results →
+      </span>
+    </div>
+  </div>
+</Link>
+
             <button
               className="sm-operation"
               onClick={() => { setNotice({ type: "", text: "" }); setSemesterModal("promotion"); }}
@@ -1579,6 +1610,35 @@ export default function StudentManagement() {
 
                   <span className="sm-operation-arrow">
                     View records →
+                  </span>
+                </div>
+              </div>
+            </Link>
+
+            {/* NEW: INTERNAL MARKS (CA MARKS) */}
+            <Link
+              className="sm-operation"
+              to="/admin/ca-marks"
+              onClick={() => setNotice({ type: "", text: "" })}
+            >
+              <div className="sm-operation-icon">
+                <ClipboardList size={25} />
+              </div>
+
+              <div className="sm-operation-content">
+                <h3>Internal Marks</h3>
+
+                <p>
+                  View continuous assessment (CA) marks uploaded by faculty.
+                  Filter by semester and course, and search by student,
+                  subject or teacher ID.
+                </p>
+
+                <div className="sm-operation-meta">
+                  <span>CONTINUOUS ASSESSMENT</span>
+
+                  <span className="sm-operation-arrow">
+                    View marks →
                   </span>
                 </div>
               </div>

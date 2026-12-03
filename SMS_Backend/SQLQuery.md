@@ -261,3 +261,13 @@
 	    like this delete MCA602 and 3 and run both queries just change id value
     
     
+## Update the ca table : Debastab 2nd dec:
+     ALTER TABLE ca_marks
+     MODIFY COLUMN ca_no INT NOT NULL DEFAULT 1;
+    ====================     
+     USE mca_student_management;
+
+    ALTER TABLE ca_marks
+    ADD CONSTRAINT uq_ca_student_subject_sem
+    UNIQUE (student_id, subject_id, sem);
+    

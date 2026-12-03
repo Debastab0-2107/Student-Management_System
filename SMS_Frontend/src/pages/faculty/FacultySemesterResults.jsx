@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -21,6 +22,7 @@ import api from "../../services/api";
 
 const failed = (status) => {
   const value = String(status ?? "").trim().toUpperCase();
+
   return (
     value === "F" ||
     value.startsWith("F(") ||
@@ -35,6 +37,7 @@ const text = (value) =>
 
 const semesterLabel = (value) => {
   const match = String(value ?? "").match(/(\d+)/);
+
   return match
     ? `Semester ${match[1]}`
     : `Semester ${value ?? ""}`;
@@ -43,24 +46,51 @@ const semesterLabel = (value) => {
 export default function FacultySemesterResults() {
   const [records, setRecords] = useState([]);
   const [query, setQuery] = useState("");
+
+  // ALL is the default selection.
+  const [selectedCourse, setSelectedCourse] = useState("ALL");
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
   const [selected, setSelected] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
+
   const [semester, setSemester] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+
   const tableScrollRef = useRef(null);
 
-  // ================= LOAD ALL STUDENT RESULTS =================
+  // ================= API CONFIGURATION =================
+
+  // ALL: no courseId parameter.
+  // MCA/BCA: send the selected courseId parameter.
+  const getCourseConfig = useCallback(() => {
+    if (selectedCourse === "ALL") {
+      return {};
+    }
+
+    return {
+      params: {
+        courseId: selectedCourse,
+      },
+    };
+  }, [selectedCourse]);
+
+  // ================= LOAD STUDENT RESULTS =================
 
   const loadAll = useCallback(async () => {
     setLoading(true);
     setError("");
 
     try {
-      const response = await api.get("/faculty/results");
+      const response = await api.get(
+        "/faculty/results",
+        getCourseConfig()
+      );
+
       const data = response?.data;
 
       setRecords(
@@ -86,9 +116,10 @@ export default function FacultySemesterResults() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [getCourseConfig]);
 
   useEffect(() => {
+    setPage(1);
     loadAll();
   }, [loadAll]);
 
@@ -97,7 +128,9 @@ export default function FacultySemesterResults() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
 
-    if (!q) return records;
+    if (!q) {
+      return records;
+    }
 
     return records.filter((r) =>
       [r.studentId, r.name].some((value) =>
@@ -106,17 +139,29 @@ export default function FacultySemesterResults() {
     );
   }, [records, query]);
 
-  // ================= PAGINATION (display only) =================
+  // ================= PAGINATION =================
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filtered.length / pageSize)
+  );
+
   const currentPage = Math.min(page, totalPages);
   const pageStart = (currentPage - 1) * pageSize;
-  const pagedRecords = filtered.slice(pageStart, pageStart + pageSize);
+
+  const pagedRecords = filtered.slice(
+    pageStart,
+    pageStart + pageSize
+  );
 
   const pageNumbers = (() => {
     if (totalPages <= 7) {
-      return Array.from({ length: totalPages }, (_, i) => i + 1);
+      return Array.from(
+        { length: totalPages },
+        (_, i) => i + 1
+      );
     }
+
     const wanted = new Set([
       1,
       totalPages,
@@ -124,20 +169,38 @@ export default function FacultySemesterResults() {
       currentPage,
       currentPage + 1,
     ]);
+
     const nums = [...wanted]
       .filter((n) => n >= 1 && n <= totalPages)
       .sort((a, b) => a - b);
+
     const out = [];
+
     nums.forEach((n, i) => {
-      if (i > 0 && n - nums[i - 1] > 1) out.push("…");
+      if (i > 0 && n - nums[i - 1] > 1) {
+        out.push("…");
+      }
+
       out.push(n);
     });
+
     return out;
   })();
 
   useEffect(() => {
-    if (tableScrollRef.current) tableScrollRef.current.scrollTop = 0;
+    if (tableScrollRef.current) {
+      tableScrollRef.current.scrollTop = 0;
+    }
   }, [currentPage, pageSize, query]);
+
+  // ================= CLOSE POPUP =================
+
+  const closePopup = () => {
+    setSelected(null);
+    setDetailError("");
+    setDetailLoading(false);
+    setSemester("");
+  };
 
   // ================= OPEN INDIVIDUAL RESULT =================
 
@@ -149,10 +212,23 @@ export default function FacultySemesterResults() {
 
     try {
       const response = await api.get(
-        `/faculty/results/${encodeURIComponent(student.studentId)}`
+        `/faculty/results/${encodeURIComponent(student.studentId)}`,
+        getCourseConfig()
       );
 
-      setSelected(response?.data || null);
+      const resultData = response?.data || null;
+
+      // Preserve course information from the directory record
+      // if the individual-result API does not return courseId.
+      setSelected(
+        resultData
+          ? {
+              ...resultData,
+              courseId:
+                resultData.courseId || student.courseId || "",
+            }
+          : null
+      );
     } catch (err) {
       setDetailError(
         err?.response?.data?.message ||
@@ -185,7 +261,8 @@ export default function FacultySemesterResults() {
   const passed = subjects.length > 0 && failedCount === 0;
 
   const total = subjects.reduce(
-    (sum, subject) => sum + (Number(subject.total) || 0),
+    (sum, subject) =>
+      sum + (Number(subject.total) || 0),
     0
   );
 
@@ -193,12 +270,28 @@ export default function FacultySemesterResults() {
   const universityRoll = selected?.universityRollNo;
   const registrationNo = selected?.universityRegistrationNo;
 
-  // ================= CLOSE POPUP =================
+  // ================= COURSE / DEPARTMENT LABEL =================
 
-  const closePopup = () => {
-    setSelected(null);
-    setDetailError("");
-    setDetailLoading(false);
+  const displayedCourse =
+    selected?.courseId ||
+    (selectedCourse === "ALL" ? "" : selectedCourse);
+
+  const displayedDepartment =
+    displayedCourse === "BCA"
+      ? "Bachelor of Computer Applications"
+      : displayedCourse === "MCA"
+        ? "Master of Computer Applications"
+        : "Computer Applications";
+
+  // ================= HANDLE COURSE CHANGE =================
+
+  const handleCourseChange = (event) => {
+    const course = event.target.value;
+
+    setSelectedCourse(course);
+    setPage(1);
+    setQuery("");
+    closePopup();
   };
 
   return (
@@ -228,8 +321,6 @@ export default function FacultySemesterResults() {
           max-width: 1180px;
           margin: auto;
         }
-
-        /* ================= TOP NAVIGATION ================= */
 
         .fr-top {
           display: flex;
@@ -280,7 +371,7 @@ export default function FacultySemesterResults() {
           cursor: not-allowed;
         }
 
-        /* ================= COLLEGE HEADING ON MAIN PAGE ================= */
+        /* ================= COLLEGE HEADER ================= */
 
         .fr-college-heading {
           position: relative;
@@ -328,8 +419,6 @@ export default function FacultySemesterResults() {
           margin: 13px auto 0;
           background: var(--gold);
         }
-
-        /* ================= PAGE TITLE ================= */
 
         .fr-title {
           margin: 0;
@@ -435,6 +524,45 @@ export default function FacultySemesterResults() {
           background: transparent;
           color: var(--ink);
           font-size: 12px;
+        }
+
+        .fr-course-filter {
+          display: flex;
+          flex-direction: column;
+          gap: 9px;
+          width: 100%;
+        }
+
+        .fr-course-filter span {
+          color: #202945;
+          font-size: 15px;
+          font-weight: 900;
+          letter-spacing: .4px;
+        }
+
+        .fr-course-filter select {
+          width: 100%;
+          min-height: 52px;
+          padding: 12px 15px;
+          border: 2px solid #c19a52;
+          border-radius: 11px;
+          outline: none;
+          background: #fff;
+          color: #202945;
+          font-family: inherit;
+          font-size: 16px;
+          font-weight: 850;
+          cursor: pointer;
+        }
+
+        .fr-course-filter select:focus {
+          border-color: #8b672c;
+          box-shadow: 0 0 0 4px #c19a5228;
+        }
+
+        .fr-course-filter select option {
+          font-size: 25px;
+          font-weight: 700;
         }
 
         .fr-table-wrap {
@@ -585,7 +713,7 @@ export default function FacultySemesterResults() {
           padding: 20px;
         }
 
-        /* ================= PRINTABLE COLLEGE MARKSHEET ================= */
+        /* ================= PRINTABLE MARKSHEET ================= */
 
         .fr-print-sheet {
           padding: 20px;
@@ -934,7 +1062,7 @@ export default function FacultySemesterResults() {
           }
         }
 
-        /* ================= A4 PORTRAIT PRINT ================= */
+        /* ================= PRINT ================= */
 
         @media print {
           @page {
@@ -1099,9 +1227,6 @@ export default function FacultySemesterResults() {
         }
 
         /* ================= UI UPGRADE ================= */
-        /* Part A (colour, clarity, fonts, borders, focus, background) applies at every
-           screen width. Part B (150% scale) applies only above 900px wide.
-           To resize everything on desktop change ONE number: --fr-s (1.5 = 150%). */
 
         @keyframes fr-fade {
           from { opacity: 0; }
@@ -1109,11 +1234,16 @@ export default function FacultySemesterResults() {
         }
 
         @keyframes fr-pop {
-          from { opacity: 0; transform: scale(0.94) translateY(14px); }
-          to { opacity: 1; transform: none; }
+          from {
+            opacity: 0;
+            transform: scale(0.94) translateY(14px);
+          }
+          to {
+            opacity: 1;
+            transform: none;
+          }
         }
 
-        /* ---------- PART A : colour & clarity (screen only, not print) ---------- */
         @media screen {
           .faculty-results-page {
             --fr-s: 1.5;
@@ -1127,13 +1257,16 @@ export default function FacultySemesterResults() {
             --line: #b4bdd0;
             --green: #1b6b45;
             --red: #a3222f;
+
             color: var(--ink);
             font-weight: 500;
+
             background:
               radial-gradient(circle at 6% 0%, rgba(193,154,82,.28), transparent 32%),
               radial-gradient(circle at 100% 18%, rgba(47,59,99,.13), transparent 36%),
               radial-gradient(rgba(32,41,69,.07) 1px, transparent 1px),
               linear-gradient(180deg, #fcf6e9 0%, #f4ecda 55%, #eee5d0 100%);
+
             background-size: auto, auto, 22px 22px, auto;
           }
 
@@ -1144,19 +1277,31 @@ export default function FacultySemesterResults() {
             font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
           }
 
-          /* top bar */
-          .fr-back { color: var(--head); font-weight: 800; }
-          .fr-back:hover { color: var(--gold-dark); }
-          .fr-refresh, .fr-print {
+          .fr-back {
+            color: var(--head);
+            font-weight: 800;
+          }
+
+          .fr-back:hover {
+            color: var(--gold-dark);
+          }
+
+          .fr-refresh,
+          .fr-print {
             border: 2px solid var(--gold);
             background: #fff;
             color: var(--head);
             font-weight: 800;
             box-shadow: 0 4px 12px rgba(32,41,69,.14);
           }
-          .fr-refresh:hover, .fr-print:hover { background: #fff3d9; border-color: var(--gold); box-shadow: 0 8px 20px rgba(32,41,69,.2); }
 
-          /* college heading */
+          .fr-refresh:hover,
+          .fr-print:hover {
+            background: #fff3d9;
+            border-color: var(--gold);
+            box-shadow: 0 8px 20px rgba(32,41,69,.2);
+          }
+
           .fr-college-heading {
             background: #fff;
             border: 2px solid var(--line);
@@ -1164,86 +1309,350 @@ export default function FacultySemesterResults() {
             border-bottom: 4px solid var(--gold);
             box-shadow: 0 12px 30px rgba(32,41,69,.16);
           }
-          .fr-college-heading h1 { color: var(--navy); font-weight: 900; }
-          .fr-college-heading h2 { color: var(--head); font-weight: 800; }
-          .fr-college-heading p { color: var(--gold-dark); font-weight: 900; }
-          .fr-college-divider { background: var(--gold); }
 
-          .fr-title { color: var(--head); font-weight: 850; }
-          .fr-sub { color: var(--ink); font-weight: 600; }
+          .fr-college-heading h1 {
+            color: var(--navy);
+            font-weight: 900;
+          }
 
-          /* stat cards */
-          .fr-stat { background: #fff; border: 2px solid var(--line); box-shadow: 0 8px 20px rgba(32,41,69,.12); }
-          .fr-stat-icon { background: #fbf1dc; border: 1.5px solid var(--gold); color: var(--gold-dark); }
-          .fr-stat strong { color: var(--head); font-weight: 900; }
-          .fr-stat small { color: var(--ink); font-weight: 800; }
+          .fr-college-heading h2 {
+            color: var(--head);
+            font-weight: 800;
+          }
 
-          /* directory */
-          .fr-list { background: #fff; border: 2px solid var(--line); box-shadow: 0 14px 34px rgba(32,41,69,.16); }
-          .fr-list-head { background: #fffaf0; border-bottom: 2px solid var(--line); }
-          .fr-list-head h2 { color: var(--head); font-weight: 850; }
-          .fr-search { background: #fff; border: 2px solid var(--gold); color: var(--ink); }
-          .fr-search input { color: var(--head); font-weight: 600; }
-          .fr-search input::placeholder { color: #5b667f; opacity: 1; }
-          .fr-table th { background: #e7ebf5; color: var(--head); font-weight: 900; border-bottom: 2px solid var(--line); }
-          .fr-table td { color: var(--ink); font-weight: 600; border-top: 1.5px solid #cdd4e2; }
-          .fr-table tbody tr:hover { background: #fff6e2; }
-          .fr-id { color: var(--head) !important; font-weight: 900; }
-          .fr-view { background: var(--navy); color: #fff; font-weight: 800; box-shadow: 0 4px 10px rgba(32,41,69,.25); }
-          .fr-view:hover { background: #3b4977; }
-          .fr-empty { color: var(--ink); font-weight: 600; }
-          .fr-error { background: #fff0f1; border: 2px solid #d99aa1; color: #8a1f2b; font-weight: 700; }
+          .fr-college-heading p {
+            color: var(--gold-dark);
+            font-weight: 900;
+          }
 
-          /* popup */
-          .fr-overlay { background: rgba(16,26,49,.72); animation: fr-fade .22s ease-out both; }
+          .fr-college-divider {
+            background: var(--gold);
+          }
+
+          .fr-title {
+            color: var(--head);
+            font-weight: 850;
+          }
+
+          .fr-sub {
+            color: var(--ink);
+            font-weight: 600;
+          }
+
+          .fr-stat {
+            background: #fff;
+            border: 2px solid var(--line);
+            box-shadow: 0 8px 20px rgba(32,41,69,.12);
+          }
+
+          .fr-stat-icon {
+            background: #fbf1dc;
+            border: 1.5px solid var(--gold);
+            color: var(--gold-dark);
+          }
+
+          .fr-stat strong {
+            color: var(--head);
+            font-weight: 900;
+          }
+
+          .fr-stat small {
+            color: var(--ink);
+            font-weight: 800;
+          }
+
+          .fr-list {
+            background: #fff;
+            border: 2px solid var(--line);
+            box-shadow: 0 14px 34px rgba(32,41,69,.16);
+          }
+
+          .fr-list-head {
+            background: #fffaf0;
+            border-bottom: 2px solid var(--line);
+          }
+
+          .fr-list-head h2 {
+            color: var(--head);
+            font-weight: 850;
+          }
+
+          .fr-search {
+            background: #fff;
+            border: 2px solid var(--gold);
+            color: var(--ink);
+          }
+
+          .fr-search input {
+            color: var(--head);
+            font-weight: 600;
+          }
+
+          .fr-search input::placeholder {
+            color: #5b667f;
+            opacity: 1;
+          }
+
+          .fr-table th {
+            background: #e7ebf5;
+            color: var(--head);
+            font-weight: 900;
+            border-bottom: 2px solid var(--line);
+          }
+
+          .fr-table td {
+            color: var(--ink);
+            font-weight: 600;
+            border-top: 1.5px solid #cdd4e2;
+          }
+
+          .fr-table tbody tr:hover {
+            background: #fff6e2;
+          }
+
+          .fr-id {
+            color: var(--head) !important;
+            font-weight: 900;
+          }
+
+          .fr-view {
+            background: var(--navy);
+            color: #fff;
+            font-weight: 800;
+            box-shadow: 0 4px 10px rgba(32,41,69,.25);
+          }
+
+          .fr-view:hover {
+            background: #3b4977;
+          }
+
+          .fr-empty {
+            color: var(--ink);
+            font-weight: 600;
+          }
+
+          .fr-error {
+            background: #fff0f1;
+            border: 2px solid #d99aa1;
+            color: #8a1f2b;
+            font-weight: 700;
+          }
+
+          .fr-overlay {
+            background: rgba(16,26,49,.72);
+            animation: fr-fade .22s ease-out both;
+          }
+
           .fr-modal {
             background: #fbf6ea;
             border: 2px solid var(--navy);
             box-shadow: 0 30px 90px rgba(16,26,49,.5);
             animation: fr-pop .28s cubic-bezier(.2,.8,.2,1) both;
           }
-          .fr-modal-head { background: linear-gradient(110deg, #2b3762, #3b4977); border-bottom: 3px solid var(--gold); }
-          .fr-modal-head h2 { color: #fff; font-weight: 850; }
-          .fr-modal-head p { color: #f1f4fb; font-weight: 600; }
-          .fr-close { border: 2px solid rgba(255,255,255,.65); background: rgba(255,255,255,.14); }
-          .fr-close:hover { background: rgba(255,255,255,.3); }
-          .fr-student-strip { background: #fff; border: 2px solid var(--line); box-shadow: 0 6px 16px rgba(32,41,69,.1); }
-          .fr-student-strip small { color: var(--ink); font-weight: 900; }
-          .fr-student-strip strong { color: var(--head); font-weight: 800; }
-          .fr-result-controls > strong { color: var(--head) !important; font-weight: 850; }
-          .fr-select { background: #fff; border: 2px solid var(--gold); color: var(--head); font-weight: 800; }
 
-          /* marksheet */
-          .fr-print-sheet { background: #fff; border: 2px solid var(--line); color: var(--head); box-shadow: 0 10px 26px rgba(32,41,69,.14); }
-          .fr-print-college { background: #fffaf0; border: 2px solid var(--navy); border-bottom: 4px double var(--gold); }
-          .fr-print-college h1 { color: var(--navy); font-weight: 900; }
-          .fr-print-college h2 { color: var(--head); font-weight: 800; }
-          .fr-print-college p { color: var(--gold-dark); font-weight: 900; }
-          .fr-print-title { background: #e7ebf5; border: 2px solid var(--line); color: var(--head); font-weight: 900; }
-          .fr-print-student-details { border-top: 1.5px solid #8e98aa; border-left: 1.5px solid #8e98aa; }
-          .fr-print-detail { border-right: 1.5px solid #8e98aa; border-bottom: 1.5px solid #8e98aa; background: #fff; }
-          .fr-print-detail small { color: var(--ink); font-weight: 900; }
-          .fr-print-detail strong { color: var(--head); font-weight: 800; }
-          .fr-print-semester { color: var(--head); font-weight: 900; }
-          .fr-result-table { border: 1.5px solid #8e98aa; }
-          .fr-result-table th { background: #2b3762; color: #fff; border: 1.5px solid #8e98aa; font-weight: 900; }
-          .fr-result-table td { color: var(--head); font-weight: 600; border: 1.5px solid #b4bdd0; }
-          .fr-result-table tbody tr:nth-child(even) { background: #f4f6fb; }
-          .fr-result-table .subject-name { color: var(--head); font-weight: 800; }
-          .fr-result-table .subject-code { color: var(--head); font-weight: 900; }
-          .fr-grade { border: 1.5px solid var(--gold); background: #fbf1dc; color: var(--gold-dark); font-weight: 900; }
-          .fr-status { padding: 3px 9px; border-radius: 999px; color: #fff; font-weight: 900; }
-          .fr-status.pass { background: var(--green); color: #fff; }
-          .fr-status.fail { background: var(--red); color: #fff; }
-          .fr-summary div { background: #fff; border: 2px solid var(--line); box-shadow: 0 6px 16px rgba(32,41,69,.1); }
-          .fr-summary small { color: var(--ink); font-weight: 900; }
-          .fr-summary strong { color: var(--head); font-weight: 900; }
-          .fr-summary .result-pass { color: var(--green); }
-          .fr-summary .result-fail { color: var(--red); }
-          .fr-print-footer p { color: var(--ink); font-weight: 600; }
-          .fr-signature { border-top: 2px solid var(--ink); color: var(--head); font-weight: 800; }
+          .fr-modal-head {
+            background: linear-gradient(110deg, #2b3762, #3b4977);
+            border-bottom: 3px solid var(--gold);
+          }
 
-          /* visible gold focus ring */
+          .fr-modal-head h2 {
+            color: #fff;
+            font-weight: 850;
+          }
+
+          .fr-modal-head p {
+            color: #f1f4fb;
+            font-weight: 600;
+          }
+
+          .fr-close {
+            border: 2px solid rgba(255,255,255,.65);
+            background: rgba(255,255,255,.14);
+          }
+
+          .fr-close:hover {
+            background: rgba(255,255,255,.3);
+          }
+
+          .fr-student-strip {
+            background: #fff;
+            border: 2px solid var(--line);
+            box-shadow: 0 6px 16px rgba(32,41,69,.1);
+          }
+
+          .fr-student-strip small {
+            color: var(--ink);
+            font-weight: 900;
+          }
+
+          .fr-student-strip strong {
+            color: var(--head);
+            font-weight: 800;
+          }
+
+          .fr-result-controls > strong {
+            color: var(--head) !important;
+            font-weight: 850;
+          }
+
+          .fr-select {
+            background: #fff;
+            border: 2px solid var(--gold);
+            color: var(--head);
+            font-weight: 800;
+          }
+
+          .fr-print-sheet {
+            background: #fff;
+            border: 2px solid var(--line);
+            color: var(--head);
+            box-shadow: 0 10px 26px rgba(32,41,69,.14);
+          }
+
+          .fr-print-college {
+            background: #fffaf0;
+            border: 2px solid var(--navy);
+            border-bottom: 4px double var(--gold);
+          }
+
+          .fr-print-college h1 {
+            color: var(--navy);
+            font-weight: 900;
+          }
+
+          .fr-print-college h2 {
+            color: var(--head);
+            font-weight: 800;
+          }
+
+          .fr-print-college p {
+            color: var(--gold-dark);
+            font-weight: 900;
+          }
+
+          .fr-print-title {
+            background: #e7ebf5;
+            border: 2px solid var(--line);
+            color: var(--head);
+            font-weight: 900;
+          }
+
+          .fr-print-student-details {
+            border-top: 1.5px solid #8e98aa;
+            border-left: 1.5px solid #8e98aa;
+          }
+
+          .fr-print-detail {
+            border-right: 1.5px solid #8e98aa;
+            border-bottom: 1.5px solid #8e98aa;
+            background: #fff;
+          }
+
+          .fr-print-detail small {
+            color: var(--ink);
+            font-weight: 900;
+          }
+
+          .fr-print-detail strong {
+            color: var(--head);
+            font-weight: 800;
+          }
+
+          .fr-print-semester {
+            color: var(--head);
+            font-weight: 900;
+          }
+
+          .fr-result-table {
+            border: 1.5px solid #8e98aa;
+          }
+
+          .fr-result-table th {
+            background: #2b3762;
+            color: #fff;
+            border: 1.5px solid #8e98aa;
+            font-weight: 900;
+          }
+
+          .fr-result-table td {
+            color: var(--head);
+            font-weight: 600;
+            border: 1.5px solid #b4bdd0;
+          }
+
+          .fr-result-table tbody tr:nth-child(even) {
+            background: #f4f6fb;
+          }
+
+          .fr-result-table .subject-name {
+            color: var(--head);
+            font-weight: 800;
+          }
+
+          .fr-result-table .subject-code {
+            color: var(--head);
+            font-weight: 900;
+          }
+
+          .fr-grade {
+            border: 1.5px solid var(--gold);
+            background: #fbf1dc;
+            color: var(--gold-dark);
+            font-weight: 900;
+          }
+
+          .fr-status {
+            padding: 3px 9px;
+            border-radius: 999px;
+            color: #fff;
+            font-weight: 900;
+          }
+
+          .fr-status.pass {
+            background: var(--green);
+            color: #fff;
+          }
+
+          .fr-status.fail {
+            background: var(--red);
+            color: #fff;
+          }
+
+          .fr-summary div {
+            background: #fff;
+            border: 2px solid var(--line);
+            box-shadow: 0 6px 16px rgba(32,41,69,.1);
+          }
+
+          .fr-summary small {
+            color: var(--ink);
+            font-weight: 900;
+          }
+
+          .fr-summary strong {
+            color: var(--head);
+            font-weight: 900;
+          }
+
+          .fr-summary .result-pass {
+            color: var(--green);
+          }
+
+          .fr-summary .result-fail {
+            color: var(--red);
+          }
+
+          .fr-print-footer p {
+            color: var(--ink);
+            font-weight: 600;
+          }
+
+          .fr-signature {
+            border-top: 2px solid var(--ink);
+            color: var(--head);
+            font-weight: 800;
+          }
+
           .faculty-results-page a:focus-visible,
           .faculty-results-page button:focus-visible,
           .faculty-results-page select:focus-visible,
@@ -1253,120 +1662,451 @@ export default function FacultySemesterResults() {
             outline: 3px solid var(--gold);
             outline-offset: 2px;
           }
-          .fr-search input:focus-visible { outline: none; }
-          .fr-search:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; border-color: var(--gold); box-shadow: none; }
+
+          .fr-search input:focus-visible {
+            outline: none;
+          }
+
+          .fr-search:focus-within {
+            outline: 3px solid var(--gold);
+            outline-offset: 2px;
+            border-color: var(--gold);
+            box-shadow: none;
+          }
         }
 
-        /* ---------- PART B : 150% scale (desktop only, not print) ---------- */
+        /* ================= COURSE FILTER FONT UPGRADE ================= */
+
+        @media screen {
+          .fr-course-filter span {
+            font-size: 1px !important;
+            font-weight: 900 !important;
+            color: #202945 !important;
+          }
+
+          .fr-course-filter select {
+            min-height: 52px !important;
+            padding: 12px 15px !important;
+            font-size: 16px !important;
+            font-weight: 850 !important;
+            border: 2px solid #c19a52 !important;
+            border-radius: 11px !important;
+            color: #202945 !important;
+            background: #fff !important;
+          }
+
+          .fr-course-filter select option {
+            font-size: 15px;
+            font-weight: 700;
+          }
+        }
+
+        /* ================= DESKTOP SCALE ================= */
+
         @media screen and (min-width: 901px) {
-          .faculty-results-page { padding: calc(28px * var(--fr-s)); }
-          .fr-shell { max-width: calc(1180px * var(--fr-s)); }
+          .faculty-results-page {
+            padding: calc(28px * var(--fr-s));
+          }
 
-          /* top bar */
-          .fr-top { gap: calc(12px * var(--fr-s)); margin-bottom: calc(22px * var(--fr-s)); }
-          .fr-back { gap: calc(8px * var(--fr-s)); font-size: calc(13px * var(--fr-s)); }
-          .fr-back svg { width: calc(17px * var(--fr-s)); height: calc(17px * var(--fr-s)); }
-          .fr-refresh, .fr-print { gap: calc(8px * var(--fr-s)); padding: calc(10px * var(--fr-s)) calc(14px * var(--fr-s)); border-radius: calc(10px * var(--fr-s)); font-size: calc(13px * var(--fr-s)); }
-          .fr-refresh svg, .fr-print svg { width: calc(15px * var(--fr-s)); height: calc(15px * var(--fr-s)); }
+          .fr-shell {
+            max-width: calc(1180px * var(--fr-s));
+          }
 
-          /* college heading + title */
-          .fr-college-heading { margin-bottom: calc(24px * var(--fr-s)); padding: calc(23px * var(--fr-s)) calc(18px * var(--fr-s)) calc(20px * var(--fr-s)); border-radius: calc(13px * var(--fr-s)); }
-          .fr-college-heading h1 { font-size: calc(25px * var(--fr-s)); letter-spacing: calc(1px * var(--fr-s)); }
-          .fr-college-heading h2 { margin-top: calc(7px * var(--fr-s)); font-size: calc(15px * var(--fr-s)); }
-          .fr-college-heading p { margin-top: calc(10px * var(--fr-s)); font-size: calc(11px * var(--fr-s)); letter-spacing: calc(2px * var(--fr-s)); }
-          .fr-college-divider { width: calc(75px * var(--fr-s)); height: 3px; margin-top: calc(13px * var(--fr-s)); }
-          .fr-title { font-size: calc(27px * var(--fr-s)); }
-          .fr-sub { margin: calc(6px * var(--fr-s)) 0 calc(22px * var(--fr-s)); font-size: calc(13px * var(--fr-s)); }
+          .fr-top {
+            gap: calc(12px * var(--fr-s));
+            margin-bottom: calc(22px * var(--fr-s));
+          }
 
-          /* stat cards */
-          .fr-stats { gap: calc(13px * var(--fr-s)); margin-bottom: calc(18px * var(--fr-s)); }
-          .fr-stat { gap: calc(12px * var(--fr-s)); padding: calc(17px * var(--fr-s)); border-radius: calc(13px * var(--fr-s)); }
-          .fr-stat-icon { width: calc(42px * var(--fr-s)); height: calc(42px * var(--fr-s)); border-radius: calc(12px * var(--fr-s)); }
-          .fr-stat-icon svg { width: calc(20px * var(--fr-s)); height: calc(20px * var(--fr-s)); }
-          .fr-stat strong { font-size: calc(20px * var(--fr-s)); }
-          .fr-stat small { font-size: calc(10px * var(--fr-s)); }
+          .fr-back {
+            gap: calc(8px * var(--fr-s));
+            font-size: calc(13px * var(--fr-s));
+          }
 
-          /* directory */
-          .fr-list { border-radius: calc(16px * var(--fr-s)); }
-          .fr-list-head { gap: calc(12px * var(--fr-s)); padding: calc(18px * var(--fr-s)) calc(20px * var(--fr-s)); }
-          .fr-list-head h2 { font-size: calc(15px * var(--fr-s)); }
-          .fr-search { gap: calc(8px * var(--fr-s)); max-width: calc(330px * var(--fr-s)); padding: calc(10px * var(--fr-s)) calc(12px * var(--fr-s)); border-radius: calc(10px * var(--fr-s)); }
-          .fr-search svg { width: calc(16px * var(--fr-s)); height: calc(16px * var(--fr-s)); }
-          .fr-search input { font-size: calc(12px * var(--fr-s)); }
-          .fr-table { min-width: calc(550px * var(--fr-s)); }
-          .fr-table th { padding: calc(13px * var(--fr-s)) calc(17px * var(--fr-s)); font-size: calc(9px * var(--fr-s)); }
-          .fr-table td { padding: calc(14px * var(--fr-s)) calc(17px * var(--fr-s)); font-size: calc(12px * var(--fr-s)); }
-          .fr-view { gap: calc(6px * var(--fr-s)); padding: calc(8px * var(--fr-s)) calc(11px * var(--fr-s)); border-radius: calc(8px * var(--fr-s)); font-size: calc(10px * var(--fr-s)); }
-          .fr-view svg { width: calc(14px * var(--fr-s)); height: calc(14px * var(--fr-s)); }
-          .fr-empty { gap: calc(10px * var(--fr-s)); padding: calc(42px * var(--fr-s)) calc(15px * var(--fr-s)); font-size: calc(12px * var(--fr-s)); }
-          .fr-empty svg { width: calc(22px * var(--fr-s)); height: calc(22px * var(--fr-s)); }
-          .fr-error { gap: calc(9px * var(--fr-s)); padding: calc(14px * var(--fr-s)); border-radius: calc(11px * var(--fr-s)); font-size: calc(12px * var(--fr-s)); }
-          .fr-error svg { width: calc(17px * var(--fr-s)); height: calc(17px * var(--fr-s)); flex-shrink: 0; }
+          .fr-back svg {
+            width: calc(17px * var(--fr-s));
+            height: calc(17px * var(--fr-s));
+          }
 
-          /* popup (bigger, own scroll, fade + scale open) */
-          .fr-overlay { padding: calc(20px * var(--fr-s)); }
-          .fr-modal { width: min(1200px, 100%); max-height: 92vh; overflow-y: auto; border-radius: calc(17px * var(--fr-s)); }
-          .fr-modal-head { gap: calc(12px * var(--fr-s)); padding: calc(18px * var(--fr-s)) calc(22px * var(--fr-s)); }
-          .fr-modal-head h2 { font-size: calc(17px * var(--fr-s)); }
-          .fr-modal-head p { margin-top: calc(5px * var(--fr-s)); font-size: calc(11px * var(--fr-s)); }
-          .fr-close { padding: calc(8px * var(--fr-s)); border-radius: calc(9px * var(--fr-s)); }
-          .fr-close svg { width: calc(18px * var(--fr-s)); height: calc(18px * var(--fr-s)); }
-          .fr-result-body { padding: calc(20px * var(--fr-s)); }
-          .fr-student-strip { gap: calc(12px * var(--fr-s)); padding: calc(15px * var(--fr-s)); border-radius: calc(12px * var(--fr-s)); margin-bottom: calc(17px * var(--fr-s)); }
-          .fr-student-strip small { margin-bottom: calc(4px * var(--fr-s)); font-size: calc(9px * var(--fr-s)); }
-          .fr-student-strip strong { font-size: calc(12px * var(--fr-s)); }
-          .fr-result-controls { gap: calc(12px * var(--fr-s)); margin: calc(15px * var(--fr-s)) 0; }
-          .fr-result-controls > strong { font-size: calc(13px * var(--fr-s)) !important; }
-          .fr-select { padding: calc(9px * var(--fr-s)) calc(12px * var(--fr-s)); border-radius: calc(9px * var(--fr-s)); font-size: calc(12px * var(--fr-s)); }
+          .fr-refresh,
+          .fr-print {
+            gap: calc(8px * var(--fr-s));
+            padding: calc(10px * var(--fr-s)) calc(14px * var(--fr-s));
+            border-radius: calc(10px * var(--fr-s));
+            font-size: calc(13px * var(--fr-s));
+          }
 
-          /* marksheet inside popup */
-          .fr-print-sheet { padding: calc(20px * var(--fr-s)); border-radius: calc(10px * var(--fr-s)); }
-          .fr-print-college { padding: calc(15px * var(--fr-s)) calc(10px * var(--fr-s)) calc(13px * var(--fr-s)); }
-          .fr-print-college h1 { font-size: calc(21px * var(--fr-s)); letter-spacing: calc(.7px * var(--fr-s)); }
-          .fr-print-college h2 { margin-top: calc(7px * var(--fr-s)); font-size: calc(13px * var(--fr-s)); }
-          .fr-print-college p { margin-top: calc(10px * var(--fr-s)); font-size: calc(10px * var(--fr-s)); letter-spacing: calc(1.5px * var(--fr-s)); }
-          .fr-print-title { margin: calc(15px * var(--fr-s)) 0; padding: calc(10px * var(--fr-s)); font-size: calc(14px * var(--fr-s)); }
-          .fr-print-student-details { margin-bottom: calc(17px * var(--fr-s)); }
-          .fr-print-detail { min-height: calc(48px * var(--fr-s)); padding: calc(8px * var(--fr-s)) calc(10px * var(--fr-s)); }
-          .fr-print-detail small { margin-bottom: calc(5px * var(--fr-s)); font-size: calc(8px * var(--fr-s)); }
-          .fr-print-detail strong { font-size: calc(11px * var(--fr-s)); }
-          .fr-print-semester { margin-bottom: calc(9px * var(--fr-s)); font-size: calc(12px * var(--fr-s)); }
-          .fr-result-table th { padding: calc(10px * var(--fr-s)) calc(5px * var(--fr-s)); font-size: calc(9px * var(--fr-s)); }
-          .fr-result-table td { padding: calc(10px * var(--fr-s)) calc(5px * var(--fr-s)); font-size: max(16px, calc(10px * var(--fr-s))); }
-          .fr-grade { padding: calc(4px * var(--fr-s)) calc(6px * var(--fr-s)); border-radius: calc(5px * var(--fr-s)); }
-          .fr-status { gap: calc(4px * var(--fr-s)); padding: calc(3px * var(--fr-s)) calc(9px * var(--fr-s)); font-size: calc(9px * var(--fr-s)); }
-          .fr-status svg { width: calc(12px * var(--fr-s)); height: calc(12px * var(--fr-s)); }
-          .fr-summary { gap: calc(9px * var(--fr-s)); margin-top: calc(15px * var(--fr-s)); }
-          .fr-summary div { min-height: calc(70px * var(--fr-s)); padding: calc(12px * var(--fr-s)); }
-          .fr-summary small { font-size: calc(8px * var(--fr-s)); }
-          .fr-summary strong { margin-top: calc(7px * var(--fr-s)); font-size: calc(18px * var(--fr-s)); }
-          .fr-summary .result-pass, .fr-summary .result-fail { font-size: calc(13px * var(--fr-s)); }
-          .fr-print-footer { gap: calc(20px * var(--fr-s)); margin-top: calc(45px * var(--fr-s)); padding-top: calc(12px * var(--fr-s)); }
-          .fr-print-footer p { font-size: calc(9px * var(--fr-s)); }
-          .fr-signature { width: calc(170px * var(--fr-s)); padding-top: calc(7px * var(--fr-s)); font-size: calc(9px * var(--fr-s)); }
+          .fr-refresh svg,
+          .fr-print svg {
+            width: calc(15px * var(--fr-s));
+            height: calc(15px * var(--fr-s));
+          }
+
+          .fr-college-heading {
+            margin-bottom: calc(24px * var(--fr-s));
+            padding: calc(23px * var(--fr-s)) calc(18px * var(--fr-s)) calc(20px * var(--fr-s));
+            border-radius: calc(13px * var(--fr-s));
+          }
+
+          .fr-college-heading h1 {
+            font-size: calc(25px * var(--fr-s));
+            letter-spacing: calc(1px * var(--fr-s));
+          }
+
+          .fr-college-heading h2 {
+            margin-top: calc(7px * var(--fr-s));
+            font-size: calc(15px * var(--fr-s));
+          }
+
+          .fr-college-heading p {
+            margin-top: calc(10px * var(--fr-s));
+            font-size: calc(11px * var(--fr-s));
+            letter-spacing: calc(2px * var(--fr-s));
+          }
+
+          .fr-title {
+            font-size: calc(27px * var(--fr-s));
+          }
+
+          .fr-sub {
+            margin: calc(6px * var(--fr-s)) 0 calc(22px * var(--fr-s));
+            font-size: calc(13px * var(--fr-s));
+          }
+
+          .fr-stats {
+            gap: calc(13px * var(--fr-s));
+            margin-bottom: calc(18px * var(--fr-s));
+          }
+
+          .fr-stat {
+            gap: calc(12px * var(--fr-s));
+            padding: calc(17px * var(--fr-s));
+            border-radius: calc(13px * var(--fr-s));
+          }
+
+          .fr-stat-icon {
+            width: calc(42px * var(--fr-s));
+            height: calc(42px * var(--fr-s));
+            border-radius: calc(12px * var(--fr-s));
+          }
+
+          .fr-stat-icon svg {
+            width: calc(20px * var(--fr-s));
+            height: calc(20px * var(--fr-s));
+          }
+
+          .fr-stat strong {
+            font-size: calc(20px * var(--fr-s));
+          }
+
+          .fr-stat small {
+            font-size: calc(10px * var(--fr-s));
+          }
+
+          .fr-list {
+            border-radius: calc(16px * var(--fr-s));
+          }
+
+          .fr-list-head {
+            gap: calc(12px * var(--fr-s));
+            padding: calc(18px * var(--fr-s)) calc(20px * var(--fr-s));
+          }
+
+          .fr-list-head h2 {
+            font-size: calc(15px * var(--fr-s));
+          }
+
+          .fr-search {
+            gap: calc(8px * var(--fr-s));
+            max-width: calc(330px * var(--fr-s));
+            padding: calc(10px * var(--fr-s)) calc(12px * var(--fr-s));
+            border-radius: calc(10px * var(--fr-s));
+          }
+
+          .fr-search svg {
+            width: calc(16px * var(--fr-s));
+            height: calc(16px * var(--fr-s));
+          }
+
+          .fr-search input {
+            font-size: calc(12px * var(--fr-s));
+          }
+
+          .fr-table {
+            min-width: calc(550px * var(--fr-s));
+          }
+
+          .fr-table th {
+            padding: calc(13px * var(--fr-s)) calc(17px * var(--fr-s));
+            font-size: calc(9px * var(--fr-s));
+          }
+
+          .fr-table td {
+            padding: calc(14px * var(--fr-s)) calc(17px * var(--fr-s));
+            font-size: calc(12px * var(--fr-s));
+          }
+
+          .fr-view {
+            gap: calc(6px * var(--fr-s));
+            padding: calc(8px * var(--fr-s)) calc(11px * var(--fr-s));
+            border-radius: calc(8px * var(--fr-s));
+            font-size: calc(10px * var(--fr-s));
+          }
+
+          .fr-view svg {
+            width: calc(14px * var(--fr-s));
+            height: calc(14px * var(--fr-s));
+          }
+
+          .fr-empty {
+            gap: calc(10px * var(--fr-s));
+            padding: calc(42px * var(--fr-s)) calc(15px * var(--fr-s));
+            font-size: calc(12px * var(--fr-s));
+          }
+
+          .fr-empty svg {
+            width: calc(22px * var(--fr-s));
+            height: calc(22px * var(--fr-s));
+          }
+
+          .fr-error {
+            gap: calc(9px * var(--fr-s));
+            padding: calc(14px * var(--fr-s));
+            border-radius: calc(11px * var(--fr-s));
+            font-size: calc(12px * var(--fr-s));
+          }
+
+          .fr-error svg {
+            width: calc(17px * var(--fr-s));
+            height: calc(17px * var(--fr-s));
+            flex-shrink: 0;
+          }
+
+          .fr-overlay {
+            padding: calc(20px * var(--fr-s));
+          }
+
+          .fr-modal {
+            width: min(1200px, 100%);
+            max-height: 92vh;
+            overflow-y: auto;
+            border-radius: calc(17px * var(--fr-s));
+          }
+
+          .fr-modal-head {
+            gap: calc(12px * var(--fr-s));
+            padding: calc(18px * var(--fr-s)) calc(22px * var(--fr-s));
+          }
+
+          .fr-modal-head h2 {
+            font-size: calc(17px * var(--fr-s));
+          }
+
+          .fr-modal-head p {
+            margin-top: calc(5px * var(--fr-s));
+            font-size: calc(11px * var(--fr-s));
+          }
+
+          .fr-close {
+            padding: calc(8px * var(--fr-s));
+            border-radius: calc(9px * var(--fr-s));
+          }
+
+          .fr-close svg {
+            width: calc(18px * var(--fr-s));
+            height: calc(18px * var(--fr-s));
+          }
+
+          .fr-result-body {
+            padding: calc(20px * var(--fr-s));
+          }
+
+          .fr-student-strip {
+            gap: calc(12px * var(--fr-s));
+            padding: calc(15px * var(--fr-s));
+            border-radius: calc(12px * var(--fr-s));
+            margin-bottom: calc(17px * var(--fr-s));
+          }
+
+          .fr-student-strip small {
+            margin-bottom: calc(4px * var(--fr-s));
+            font-size: calc(9px * var(--fr-s));
+          }
+
+          .fr-student-strip strong {
+            font-size: calc(12px * var(--fr-s));
+          }
+
+          .fr-result-controls {
+            gap: calc(12px * var(--fr-s));
+            margin: calc(15px * var(--fr-s)) 0;
+          }
+
+          .fr-result-controls > strong {
+            font-size: calc(13px * var(--fr-s)) !important;
+          }
+
+          .fr-select {
+            padding: calc(9px * var(--fr-s)) calc(12px * var(--fr-s));
+            border-radius: calc(9px * var(--fr-s));
+            font-size: calc(12px * var(--fr-s));
+          }
+
+          .fr-print-sheet {
+            padding: calc(20px * var(--fr-s));
+            border-radius: calc(10px * var(--fr-s));
+          }
+
+          .fr-print-college {
+            padding: calc(15px * var(--fr-s)) calc(10px * var(--fr-s)) calc(13px * var(--fr-s));
+          }
+
+          .fr-print-college h1 {
+            font-size: calc(21px * var(--fr-s));
+            letter-spacing: calc(.7px * var(--fr-s));
+          }
+
+          .fr-print-college h2 {
+            margin-top: calc(7px * var(--fr-s));
+            font-size: calc(13px * var(--fr-s));
+          }
+
+          .fr-print-college p {
+            margin-top: calc(10px * var(--fr-s));
+            font-size: calc(10px * var(--fr-s));
+            letter-spacing: calc(1.5px * var(--fr-s));
+          }
+
+          .fr-print-title {
+            margin: calc(15px * var(--fr-s)) 0;
+            padding: calc(10px * var(--fr-s));
+            font-size: calc(14px * var(--fr-s));
+          }
+
+          .fr-print-student-details {
+            margin-bottom: calc(17px * var(--fr-s));
+          }
+
+          .fr-print-detail {
+            min-height: calc(48px * var(--fr-s));
+            padding: calc(8px * var(--fr-s)) calc(10px * var(--fr-s));
+          }
+
+          .fr-print-detail small {
+            margin-bottom: calc(5px * var(--fr-s));
+            font-size: calc(8px * var(--fr-s));
+          }
+
+          .fr-print-detail strong {
+            font-size: calc(11px * var(--fr-s));
+          }
+
+          .fr-print-semester {
+            margin-bottom: calc(9px * var(--fr-s));
+            font-size: calc(12px * var(--fr-s));
+          }
+
+          .fr-result-table th {
+            padding: calc(10px * var(--fr-s)) calc(5px * var(--fr-s));
+            font-size: calc(9px * var(--fr-s));
+          }
+
+          .fr-result-table td {
+            padding: calc(10px * var(--fr-s)) calc(5px * var(--fr-s));
+            font-size: max(16px, calc(10px * var(--fr-s)));
+          }
+
+          .fr-grade {
+            padding: calc(4px * var(--fr-s)) calc(6px * var(--fr-s));
+            border-radius: calc(5px * var(--fr-s));
+          }
+
+          .fr-status {
+            gap: calc(4px * var(--fr-s));
+            padding: calc(3px * var(--fr-s)) calc(9px * var(--fr-s));
+            font-size: calc(9px * var(--fr-s));
+          }
+
+          .fr-status svg {
+            width: calc(12px * var(--fr-s));
+            height: calc(12px * var(--fr-s));
+          }
+
+          .fr-summary {
+            gap: calc(9px * var(--fr-s));
+            margin-top: calc(15px * var(--fr-s));
+          }
+
+          .fr-summary div {
+            min-height: calc(70px * var(--fr-s));
+            padding: calc(12px * var(--fr-s));
+          }
+
+          .fr-summary small {
+            font-size: calc(8px * var(--fr-s));
+          }
+
+          .fr-summary strong {
+            margin-top: calc(7px * var(--fr-s));
+            font-size: calc(18px * var(--fr-s));
+          }
+
+          .fr-summary .result-pass,
+          .fr-summary .result-fail {
+            font-size: calc(13px * var(--fr-s));
+          }
+
+          .fr-print-footer {
+            gap: calc(20px * var(--fr-s));
+            margin-top: calc(45px * var(--fr-s));
+            padding-top: calc(12px * var(--fr-s));
+          }
+
+          .fr-print-footer p {
+            font-size: calc(9px * var(--fr-s));
+          }
+
+          .fr-signature {
+            width: calc(170px * var(--fr-s));
+            padding-top: calc(7px * var(--fr-s));
+            font-size: calc(9px * var(--fr-s));
+          }
+
+          .fr-course-filter span {
+            font-size: calc(15px * var(--fr-s)) !important;
+          }
+
+          .fr-course-filter select {
+            font-size: calc(16px * var(--fr-s)) !important;
+            min-height: calc(52px * var(--fr-s)) !important;
+          }
         }
 
-        @media (prefers-reduced-motion: reduce) {
-          .fr-overlay, .fr-modal { animation: none !important; }
-        }
-
-        /* ================= UI UPGRADE 2 : split layout, pagination, gradient background ================= */
-        /* Desktop: page is locked to the screen height, LEFT 30% stays fixed, only the RIGHT 70% scrolls.
-           --fr-h = page height. If your dashboard already has a top bar, use e.g. calc(100vh - 64px). */
+        /* ================= ANIMATION AND BACKGROUND ================= */
 
         @keyframes fr-gradient {
           0% { background-position: 0% 50%; }
           50% { background-position: 100% 50%; }
           100% { background-position: 0% 50%; }
         }
+
         @keyframes fr-float-a {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          50% { transform: translate(70px, 45px) scale(1.12); }
+          0%, 100% {
+            transform: translate(0, 0) scale(1);
+          }
+          50% {
+            transform: translate(70px, 45px) scale(1.12);
+          }
         }
+
         @keyframes fr-float-b {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          50% { transform: translate(-80px, -55px) scale(1.1); }
+          0%, 100% {
+            transform: translate(0, 0) scale(1);
+          }
+          50% {
+            transform: translate(-80px, -55px) scale(1.1);
+          }
         }
+
         @keyframes fr-shine {
           0% { transform: translateX(-130%); }
           60%, 100% { transform: translateX(380%); }
@@ -1377,10 +2117,18 @@ export default function FacultySemesterResults() {
             --fr-h: 100vh;
             position: relative;
             overflow-x: hidden;
-            background: linear-gradient(135deg, #fdf7ea 0%, #f3e6c8 26%, #e3e9f7 55%, #fbefd6 80%, #f6efe0 100%);
+            background: linear-gradient(
+              135deg,
+              #fdf7ea 0%,
+              #f3e6c8 26%,
+              #e3e9f7 55%,
+              #fbefd6 80%,
+              #f6efe0 100%
+            );
             background-size: 300% 300%;
             animation: fr-gradient 22s ease infinite;
           }
+
           .faculty-results-page::before,
           .faculty-results-page::after {
             content: "";
@@ -1390,19 +2138,40 @@ export default function FacultySemesterResults() {
             pointer-events: none;
             z-index: 0;
           }
+
           .faculty-results-page::before {
-            width: 560px; height: 560px; top: -170px; left: -150px;
-            background: radial-gradient(circle, rgba(193,154,82,.6), transparent 68%);
+            width: 560px;
+            height: 560px;
+            top: -170px;
+            left: -150px;
+            background: radial-gradient(
+              circle,
+              rgba(193,154,82,.6),
+              transparent 68%
+            );
             animation: fr-float-a 16s ease-in-out infinite;
           }
+
           .faculty-results-page::after {
-            width: 640px; height: 640px; bottom: -210px; right: -170px;
-            background: radial-gradient(circle, rgba(47,59,99,.4), transparent 68%);
+            width: 640px;
+            height: 640px;
+            bottom: -210px;
+            right: -170px;
+            background: radial-gradient(
+              circle,
+              rgba(47,59,99,.4),
+              transparent 68%
+            );
             animation: fr-float-b 19s ease-in-out infinite;
           }
-          .fr-shell { position: relative; z-index: 1; }
 
-          /* ---- full-width header: name left, dashboard right ---- */
+          .fr-shell {
+            position: relative;
+            z-index: 1;
+          }
+
+          /* College header */
+
           .fr-college-heading {
             position: relative;
             overflow: hidden;
@@ -1411,24 +2180,56 @@ export default function FacultySemesterResults() {
             justify-content: space-between;
             gap: 16px;
             text-align: left;
-            background: linear-gradient(110deg, #222d52 0%, #2f3b63 55%, #3b4977 100%);
+            background: linear-gradient(
+              110deg,
+              #222d52 0%,
+              #2f3b63 55%,
+              #3b4977 100%
+            );
             border: 2px solid var(--navy);
             border-bottom: 4px solid var(--gold);
             box-shadow: 0 14px 34px rgba(32,41,69,.32);
           }
+
           .fr-college-heading::after {
             content: "";
             position: absolute;
-            top: 0; bottom: 0; left: 0;
+            top: 0;
+            bottom: 0;
+            left: 0;
             width: 22%;
-            background: linear-gradient(100deg, transparent, rgba(255,255,255,.15), transparent);
+            background: linear-gradient(
+              100deg,
+              transparent,
+              rgba(255,255,255,.15),
+              transparent
+            );
             animation: fr-shine 9s ease-in-out infinite;
             pointer-events: none;
           }
-          .fr-college-text { position: relative; z-index: 1; min-width: 0; }
-          .fr-college-heading h1 { margin: 0; color: #fff; text-align: left; }
-          .fr-college-heading h2 { color: #f3e4c0; text-align: left; }
-          .fr-college-heading p { color: #e6c880; text-align: left; }
+
+          .fr-college-text {
+            position: relative;
+            z-index: 1;
+            min-width: 0;
+          }
+
+          .fr-college-heading h1 {
+            margin: 0;
+            color: #fff;
+            text-align: left;
+          }
+
+          .fr-college-heading h2 {
+            color: #f3e4c0;
+            text-align: left;
+          }
+
+          .fr-college-heading p {
+            color: #e6c880;
+            text-align: left;
+          }
+
           .fr-college-heading .fr-back {
             position: relative;
             z-index: 1;
@@ -1442,10 +2243,21 @@ export default function FacultySemesterResults() {
             box-shadow: 0 6px 16px rgba(0,0,0,.28);
             transition: transform .2s ease, background .2s ease;
           }
-          .fr-college-heading .fr-back:hover { background: #fff3d9; color: var(--head); transform: translateY(-2px); }
 
-          /* ---- split layout ---- */
-          .fr-split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); gap: 20px; }
+          .fr-college-heading .fr-back:hover {
+            background: #fff3d9;
+            color: var(--head);
+            transform: translateY(-2px);
+          }
+
+          /* Split layout */
+
+          .fr-split {
+            display: grid;
+            grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+            gap: 20px;
+          }
+
           .fr-side {
             display: flex;
             flex-direction: column;
@@ -1457,31 +2269,122 @@ export default function FacultySemesterResults() {
             border-radius: 18px;
             box-shadow: 0 16px 38px rgba(32,41,69,.18);
           }
-          .fr-side .fr-title { margin: 0; }
-          .fr-side .fr-sub { margin: 6px 0 0; }
-          .fr-side .fr-stats { grid-template-columns: 1fr; gap: 12px; margin: 0; }
-          .fr-side .fr-search { max-width: none; }
-          .fr-side .fr-error { margin: 0 !important; }
-          .fr-side .fr-refresh { width: 100%; background: var(--navy); border-color: var(--navy); color: #fff; }
-          .fr-side .fr-refresh:hover { background: #3b4977; border-color: var(--gold); }
-          .fr-side .fr-stat { transition: transform .2s ease, box-shadow .2s ease; }
-          .fr-side .fr-stat:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(32,41,69,.2); }
 
-          /* ---- right list panel ---- */
-          .fr-list { display: flex; flex-direction: column; min-height: 0; }
-          .fr-list-head { flex: 0 0 auto; }
-          .fr-count { flex-shrink: 0; padding: 5px 14px; border: 1.5px solid var(--gold); border-radius: 999px; background: #fbf1dc; color: var(--gold-dark); font-weight: 900; white-space: nowrap; }
-          .fr-list > .fr-empty { flex: 1; }
-          .fr-table-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--gold) #efe6d2; }
-          .fr-table-wrap::-webkit-scrollbar { width: 10px; height: 10px; }
-          .fr-table-wrap::-webkit-scrollbar-track { background: #efe6d2; }
-          .fr-table-wrap::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 8px; border: 2px solid #efe6d2; }
-          .fr-table thead th { position: sticky; top: 0; z-index: 2; box-shadow: 0 2px 0 var(--line); border-bottom: 0; }
-          .fr-table tbody tr:nth-child(even) { background: #faf7ef; }
-          .fr-table tbody tr:hover { background: #fff1d1; }
-          .fr-table tbody tr:hover td:first-child { box-shadow: inset 5px 0 0 var(--gold); }
+          .fr-side .fr-title {
+            margin: 0;
+          }
 
-          /* ---- pagination ---- */
+          .fr-side .fr-sub {
+            margin: 6px 0 0;
+          }
+
+          .fr-side .fr-stats {
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin: 0;
+          }
+
+          .fr-side .fr-search {
+            max-width: none;
+          }
+
+          .fr-side .fr-error {
+            margin: 0 !important;
+          }
+
+          .fr-side .fr-refresh {
+            width: 100%;
+            background: var(--navy);
+            border-color: var(--navy);
+            color: #fff;
+          }
+
+          .fr-side .fr-refresh:hover {
+            background: #3b4977;
+            border-color: var(--gold);
+          }
+
+          .fr-side .fr-stat {
+            transition: transform .2s ease, box-shadow .2s ease;
+          }
+
+          .fr-side .fr-stat:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(32,41,69,.2);
+          }
+
+          /* Right list panel */
+
+          .fr-list {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+          }
+
+          .fr-list-head {
+            flex: 0 0 auto;
+          }
+
+          .fr-count {
+            flex-shrink: 0;
+            padding: 5px 14px;
+            border: 1.5px solid var(--gold);
+            border-radius: 999px;
+            background: #fbf1dc;
+            color: var(--gold-dark);
+            font-weight: 900;
+            white-space: nowrap;
+          }
+
+          .fr-list > .fr-empty {
+            flex: 1;
+          }
+
+          .fr-table-wrap {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--gold) #efe6d2;
+          }
+
+          .fr-table-wrap::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+          }
+
+          .fr-table-wrap::-webkit-scrollbar-track {
+            background: #efe6d2;
+          }
+
+          .fr-table-wrap::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 8px;
+            border: 2px solid #efe6d2;
+          }
+
+          .fr-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            box-shadow: 0 2px 0 var(--line);
+            border-bottom: 0;
+          }
+
+          .fr-table tbody tr:nth-child(even) {
+            background: #faf7ef;
+          }
+
+          .fr-table tbody tr:hover {
+            background: #fff1d1;
+          }
+
+          .fr-table tbody tr:hover td:first-child {
+            box-shadow: inset 5px 0 0 var(--gold);
+          }
+
+          /* Pagination */
+
           .fr-pager {
             flex: 0 0 auto;
             display: flex;
@@ -1493,8 +2396,18 @@ export default function FacultySemesterResults() {
             background: #fffaf0;
             border-top: 2px solid var(--line);
           }
-          .fr-pager-info { color: var(--ink); font-weight: 700; }
-          .fr-pager-controls { display: flex; align-items: center; gap: 6px; }
+
+          .fr-pager-info {
+            color: var(--ink);
+            font-weight: 700;
+          }
+
+          .fr-pager-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+          }
+
           .fr-page-btn {
             display: inline-grid;
             place-items: center;
@@ -1509,78 +2422,259 @@ export default function FacultySemesterResults() {
             cursor: pointer;
             transition: all .18s ease;
           }
-          .fr-page-btn:hover:not(:disabled):not(.active) { border-color: var(--gold); background: #fff3d9; transform: translateY(-1px); }
-          .fr-page-btn.active { background: var(--navy); border-color: var(--navy); color: #fff; box-shadow: 0 6px 14px rgba(32,41,69,.3); }
-          .fr-page-btn:disabled { opacity: .45; cursor: not-allowed; }
-          .fr-page-dots { padding: 0 4px; color: var(--ink); font-weight: 800; }
-          .fr-rows { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 700; }
-          .fr-rows .fr-select { padding: 6px 10px; }
+
+          .fr-page-btn:hover:not(:disabled):not(.active) {
+            border-color: var(--gold);
+            background: #fff3d9;
+            transform: translateY(-1px);
+          }
+
+          .fr-page-btn.active {
+            background: var(--navy);
+            border-color: var(--navy);
+            color: #fff;
+            box-shadow: 0 6px 14px rgba(32,41,69,.3);
+          }
+
+          .fr-page-btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+          }
+
+          .fr-page-dots {
+            padding: 0 4px;
+            color: var(--ink);
+            font-weight: 800;
+          }
+
+          .fr-rows {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--ink);
+            font-weight: 700;
+          }
+
+          .fr-rows .fr-select {
+            padding: 6px 10px;
+          }
         }
 
-        /* ---- phones / tablets: stack and scroll normally ---- */
+        /* Tablets and phones */
+
         @media screen and (max-width: 900px) {
-          .fr-college-heading { flex-wrap: wrap; align-items: flex-start; }
-          .fr-split { display: flex; flex-direction: column; gap: 16px; }
-          .fr-table-wrap { overflow-x: auto; }
-          .fr-pager { justify-content: center; }
+          .fr-college-heading {
+            flex-wrap: wrap;
+            align-items: flex-start;
+          }
+
+          .fr-split {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+          }
+
+          .fr-table-wrap {
+            overflow-x: auto;
+          }
+
+          .fr-pager {
+            justify-content: center;
+          }
         }
 
-        /* ---- desktop: lock page to screen, only the right 70% scrolls, 150% scale ---- */
+        /* Desktop: fixed page, scrollable right panel */
+
         @media screen and (min-width: 901px) {
-          @supports (height: 100dvh) { .faculty-results-page { --fr-h: 100dvh; } }
+          @supports (height: 100dvh) {
+            .faculty-results-page {
+              --fr-h: 100dvh;
+            }
+          }
 
-          .faculty-results-page { height: var(--fr-h); padding: calc(16px * var(--fr-s)); overflow: hidden; }
-          .fr-shell { height: 100%; max-width: none; display: flex; flex-direction: column; min-height: 0; }
+          .faculty-results-page {
+            height: var(--fr-h);
+            padding: calc(16px * var(--fr-s));
+            overflow: hidden;
+          }
 
-          .fr-college-heading { flex: 0 0 auto; margin-bottom: calc(14px * var(--fr-s)); padding: calc(14px * var(--fr-s)) calc(22px * var(--fr-s)); border-radius: calc(14px * var(--fr-s)); gap: calc(16px * var(--fr-s)); }
-          .fr-college-heading h1 { font-size: calc(22px * var(--fr-s)); }
-          .fr-college-heading h2 { margin-top: calc(4px * var(--fr-s)); font-size: calc(13px * var(--fr-s)); }
-          .fr-college-heading p { margin-top: calc(6px * var(--fr-s)); font-size: calc(10px * var(--fr-s)); }
-          .fr-college-heading .fr-back { padding: calc(10px * var(--fr-s)) calc(16px * var(--fr-s)); border-radius: calc(12px * var(--fr-s)); font-size: calc(13px * var(--fr-s)); }
+          .fr-shell {
+            height: 100%;
+            max-width: none;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+          }
 
-          .fr-split { flex: 1 1 auto; min-height: 0; gap: calc(16px * var(--fr-s)); }
-          .fr-side { min-height: 0; overflow-y: auto; gap: calc(12px * var(--fr-s)); padding: calc(16px * var(--fr-s)); border-radius: calc(18px * var(--fr-s)); scrollbar-width: thin; }
-          .fr-side .fr-title { font-size: calc(24px * var(--fr-s)); }
-          .fr-side .fr-sub { margin-top: calc(4px * var(--fr-s)); font-size: calc(12px * var(--fr-s)); }
-          .fr-side .fr-stats { gap: calc(10px * var(--fr-s)); }
-          .fr-side .fr-stat { padding: calc(11px * var(--fr-s)) calc(14px * var(--fr-s)); }
-          .fr-side .fr-stat-icon { width: calc(36px * var(--fr-s)); height: calc(36px * var(--fr-s)); }
-          .fr-side .fr-stat-icon svg { width: calc(18px * var(--fr-s)); height: calc(18px * var(--fr-s)); }
-          .fr-side .fr-stat strong { font-size: calc(19px * var(--fr-s)); }
-          .fr-side .fr-stat small { font-size: calc(9.5px * var(--fr-s)); }
-          .fr-side .fr-search { padding: calc(10px * var(--fr-s)) calc(12px * var(--fr-s)); }
-          .fr-side .fr-refresh { padding: calc(10px * var(--fr-s)) calc(14px * var(--fr-s)); }
+          .fr-college-heading {
+            flex: 0 0 auto;
+            margin-bottom: calc(14px * var(--fr-s));
+            padding: calc(14px * var(--fr-s)) calc(22px * var(--fr-s));
+            border-radius: calc(14px * var(--fr-s));
+            gap: calc(16px * var(--fr-s));
+          }
 
-          .fr-list { height: 100%; border-radius: calc(18px * var(--fr-s)); }
-          .fr-list-head { padding: calc(14px * var(--fr-s)) calc(18px * var(--fr-s)); }
-          .fr-count { padding: calc(4px * var(--fr-s)) calc(12px * var(--fr-s)); font-size: calc(10.5px * var(--fr-s)); }
-          .fr-table th { padding: calc(11px * var(--fr-s)) calc(16px * var(--fr-s)); }
-          .fr-table td { padding: calc(11px * var(--fr-s)) calc(16px * var(--fr-s)); }
+          .fr-college-heading h1 {
+            font-size: calc(22px * var(--fr-s));
+          }
 
-          .fr-pager { padding: calc(10px * var(--fr-s)) calc(16px * var(--fr-s)); gap: calc(10px * var(--fr-s)); }
-          .fr-pager-info { font-size: calc(11px * var(--fr-s)); }
-          .fr-pager-controls { gap: calc(5px * var(--fr-s)); }
-          .fr-page-btn { min-width: calc(28px * var(--fr-s)); height: calc(28px * var(--fr-s)); padding: 0 calc(8px * var(--fr-s)); border-radius: calc(9px * var(--fr-s)); font-size: calc(11px * var(--fr-s)); }
-          .fr-page-btn svg { width: calc(15px * var(--fr-s)); height: calc(15px * var(--fr-s)); }
-          .fr-page-dots { font-size: calc(11px * var(--fr-s)); }
-          .fr-rows { gap: calc(8px * var(--fr-s)); font-size: calc(11px * var(--fr-s)); }
-          .fr-rows .fr-select { padding: calc(5px * var(--fr-s)) calc(9px * var(--fr-s)); font-size: calc(11px * var(--fr-s)); }
+          .fr-college-heading h2 {
+            margin-top: calc(4px * var(--fr-s));
+            font-size: calc(13px * var(--fr-s));
+          }
+
+          .fr-college-heading p {
+            margin-top: calc(6px * var(--fr-s));
+            font-size: calc(10px * var(--fr-s));
+          }
+
+          .fr-college-heading .fr-back {
+            padding: calc(10px * var(--fr-s)) calc(16px * var(--fr-s));
+            border-radius: calc(12px * var(--fr-s));
+            font-size: calc(13px * var(--fr-s));
+          }
+
+          .fr-split {
+            flex: 1 1 auto;
+            min-height: 0;
+            gap: calc(16px * var(--fr-s));
+          }
+
+          .fr-side {
+            min-height: 0;
+            overflow-y: auto;
+            gap: calc(12px * var(--fr-s));
+            padding: calc(16px * var(--fr-s));
+            border-radius: calc(18px * var(--fr-s));
+            scrollbar-width: thin;
+          }
+
+          .fr-side .fr-title {
+            font-size: calc(24px * var(--fr-s));
+          }
+
+          .fr-side .fr-sub {
+            margin-top: calc(4px * var(--fr-s));
+            font-size: calc(12px * var(--fr-s));
+          }
+
+          .fr-side .fr-stats {
+            gap: calc(10px * var(--fr-s));
+          }
+
+          .fr-side .fr-stat {
+            padding: calc(11px * var(--fr-s)) calc(14px * var(--fr-s));
+          }
+
+          .fr-side .fr-stat-icon {
+            width: calc(36px * var(--fr-s));
+            height: calc(36px * var(--fr-s));
+          }
+
+          .fr-side .fr-stat-icon svg {
+            width: calc(18px * var(--fr-s));
+            height: calc(18px * var(--fr-s));
+          }
+
+          .fr-side .fr-stat strong {
+            font-size: calc(19px * var(--fr-s));
+          }
+
+          .fr-side .fr-stat small {
+            font-size: calc(9.5px * var(--fr-s));
+          }
+
+          .fr-side .fr-search {
+            padding: calc(10px * var(--fr-s)) calc(12px * var(--fr-s));
+          }
+
+          .fr-side .fr-refresh {
+            padding: calc(10px * var(--fr-s)) calc(14px * var(--fr-s));
+          }
+
+          .fr-list {
+            height: 100%;
+            border-radius: calc(18px * var(--fr-s));
+          }
+
+          .fr-list-head {
+            padding: calc(14px * var(--fr-s)) calc(18px * var(--fr-s));
+          }
+
+          .fr-count {
+            padding: calc(4px * var(--fr-s)) calc(12px * var(--fr-s));
+            font-size: calc(10.5px * var(--fr-s));
+          }
+
+          .fr-table th {
+            padding: calc(11px * var(--fr-s)) calc(16px * var(--fr-s));
+          }
+
+          .fr-table td {
+            padding: calc(11px * var(--fr-s)) calc(16px * var(--fr-s));
+          }
+
+          .fr-pager {
+            padding: calc(10px * var(--fr-s)) calc(16px * var(--fr-s));
+            gap: calc(10px * var(--fr-s));
+          }
+
+          .fr-pager-info {
+            font-size: calc(11px * var(--fr-s));
+          }
+
+          .fr-pager-controls {
+            gap: calc(5px * var(--fr-s));
+          }
+
+          .fr-page-btn {
+            min-width: calc(28px * var(--fr-s));
+            height: calc(28px * var(--fr-s));
+            padding: 0 calc(8px * var(--fr-s));
+            border-radius: calc(9px * var(--fr-s));
+            font-size: calc(11px * var(--fr-s));
+          }
+
+          .fr-page-btn svg {
+            width: calc(15px * var(--fr-s));
+            height: calc(15px * var(--fr-s));
+          }
+
+          .fr-page-dots {
+            font-size: calc(11px * var(--fr-s));
+          }
+
+          .fr-rows {
+            gap: calc(8px * var(--fr-s));
+            font-size: calc(11px * var(--fr-s));
+          }
+
+          .fr-rows .fr-select {
+            padding: calc(5px * var(--fr-s)) calc(9px * var(--fr-s));
+            font-size: calc(11px * var(--fr-s));
+          }
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .faculty-results-page, .faculty-results-page::before, .faculty-results-page::after, .fr-college-heading::after { animation: none !important; }
+          .fr-overlay,
+          .fr-modal,
+          .faculty-results-page,
+          .faculty-results-page::before,
+          .faculty-results-page::after,
+          .fr-college-heading::after {
+            animation: none !important;
+          }
         }
-        /* ============== END UI UPGRADE ============== */
       `}</style>
 
       <div className="fr-shell">
 
-        {/* ================= FULL-WIDTH COLLEGE HEADER (name left, dashboard right) ================= */}
+        {/* ================= COLLEGE HEADER ================= */}
 
         <header className="fr-college-heading">
           <div className="fr-college-text">
             <h1>Techno Main Salt Lake</h1>
-            <h2>Department of Master of Computer Applications</h2>
+            <h2>Department of Computer Applications</h2>
             <p>Student Academic Results Portal</p>
           </div>
 
@@ -1597,7 +2691,7 @@ export default function FacultySemesterResults() {
 
         <div className="fr-split">
 
-          {/* ---------- LEFT 30% : title, stats, search, refresh ---------- */}
+          {/* ---------- LEFT PANEL ---------- */}
 
           <aside className="fr-side">
             <div>
@@ -1607,6 +2701,8 @@ export default function FacultySemesterResults() {
                 View academic results of students in your department.
               </p>
             </div>
+
+            {/* STATISTICS */}
 
             <div className="fr-stats">
               <div className="fr-stat">
@@ -1640,7 +2736,8 @@ export default function FacultySemesterResults() {
                   <strong>
                     {records.reduce(
                       (count, record) =>
-                        count + (record.semesterResults?.length || 0),
+                        count +
+                        (record.semesterResults?.length || 0),
                       0
                     )}
                   </strong>
@@ -1650,12 +2747,37 @@ export default function FacultySemesterResults() {
               </div>
             </div>
 
+            {/* ================= COURSE FILTER ================= */}
+
+            <label className="fr-course-filter">
+              <span>Filter Student Results By Course</span>
+
+              <select
+                value={selectedCourse}
+                onChange={handleCourseChange}
+              >
+                <option value="ALL">ALL — All Courses</option>
+
+                <option value="MCA">
+                  MCA — Master of Computer Applications
+                </option>
+
+                <option value="BCA">
+                  BCA — Bachelor of Computer Applications
+                </option>
+              </select>
+            </label>
+
+            {/* ERROR */}
+
             {error && (
               <div className="fr-error">
                 <AlertCircle size={17} />
                 {error}
               </div>
             )}
+
+            {/* SEARCH */}
 
             <label className="fr-search">
               <Search size={16} />
@@ -1670,6 +2792,8 @@ export default function FacultySemesterResults() {
               />
             </label>
 
+            {/* REFRESH */}
+
             <button
               className="fr-refresh"
               onClick={loadAll}
@@ -1680,12 +2804,15 @@ export default function FacultySemesterResults() {
             </button>
           </aside>
 
-          {/* ---------- RIGHT 70% : directory (only this side scrolls) ---------- */}
+          {/* ---------- RIGHT PANEL ---------- */}
 
           <section className="fr-list">
             <div className="fr-list-head">
               <h2>Student Result Directory</h2>
-              <span className="fr-count">{filtered.length} students</span>
+
+              <span className="fr-count">
+                {filtered.length} students
+              </span>
             </div>
 
             {loading ? (
@@ -1699,7 +2826,10 @@ export default function FacultySemesterResults() {
               </div>
             ) : (
               <>
-                <div className="fr-table-wrap" ref={tableScrollRef}>
+                <div
+                  className="fr-table-wrap"
+                  ref={tableScrollRef}
+                >
                   <table className="fr-table">
                     <thead>
                       <tr>
@@ -1740,11 +2870,16 @@ export default function FacultySemesterResults() {
                   </table>
                 </div>
 
-                {/* ---------- PAGINATION ---------- */}
+                {/* ================= PAGINATION ================= */}
 
-                <nav className="fr-pager" aria-label="Pagination">
+                <nav
+                  className="fr-pager"
+                  aria-label="Pagination"
+                >
                   <span className="fr-pager-info">
-                    Showing {pageStart + 1}–{pageStart + pagedRecords.length} of {filtered.length}
+                    Showing {pageStart + 1}–
+                    {pageStart + pagedRecords.length} of{" "}
+                    {filtered.length}
                   </span>
 
                   <div className="fr-pager-controls">
@@ -1759,13 +2894,22 @@ export default function FacultySemesterResults() {
 
                     {pageNumbers.map((n, i) =>
                       n === "…" ? (
-                        <span key={`dots-${i}`} className="fr-page-dots">…</span>
+                        <span
+                          key={`dots-${i}`}
+                          className="fr-page-dots"
+                        >
+                          …
+                        </span>
                       ) : (
                         <button
                           key={n}
-                          className={`fr-page-btn ${n === currentPage ? "active" : ""}`}
+                          className={`fr-page-btn ${
+                            n === currentPage ? "active" : ""
+                          }`}
                           onClick={() => setPage(n)}
-                          aria-current={n === currentPage ? "page" : undefined}
+                          aria-current={
+                            n === currentPage ? "page" : undefined
+                          }
                           aria-label={`Page ${n}`}
                         >
                           {n}
@@ -1785,6 +2929,7 @@ export default function FacultySemesterResults() {
 
                   <label className="fr-rows">
                     Rows per page
+
                     <select
                       className="fr-select"
                       value={pageSize}
@@ -1794,7 +2939,9 @@ export default function FacultySemesterResults() {
                       }}
                     >
                       {[5, 10, 20, 50].map((n) => (
-                        <option key={n} value={n}>{n}</option>
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
                       ))}
                     </select>
                   </label>
@@ -1821,6 +2968,7 @@ export default function FacultySemesterResults() {
             role="dialog"
             aria-modal="true"
           >
+
             {/* POPUP HEADER */}
 
             <header className="fr-modal-head">
@@ -1923,13 +3071,13 @@ export default function FacultySemesterResults() {
                 {activeSemester ? (
                   <div className="fr-print-sheet">
 
-                    {/* COLLEGE HEADING ON PRINTED MARKSHEET */}
+                    {/* COLLEGE HEADING */}
 
                     <div className="fr-print-college">
                       <h1>Techno Main Salt Lake</h1>
 
                       <h2>
-                        Department of Master of Computer Applications
+                        Department of {displayedDepartment}
                       </h2>
 
                       <p>Official Academic Result</p>
@@ -1971,14 +3119,15 @@ export default function FacultySemesterResults() {
 
                       <div className="fr-print-detail">
                         <small>Department</small>
-                        <strong>Master of Computer Applications</strong>
+                        <strong>{displayedDepartment}</strong>
                       </div>
                     </div>
 
                     {/* SUBJECT TABLE */}
 
                     <h3 className="fr-print-semester">
-                      {semesterLabel(activeSemester.semester)} — Subject-wise Marks
+                      {semesterLabel(activeSemester.semester)}
+                      {" "}— Subject-wise Marks
                     </h3>
 
                     <div className="fr-table-wrap">

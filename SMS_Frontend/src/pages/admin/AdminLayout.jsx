@@ -33,7 +33,7 @@ const NAV_ITEMS = [
     icon: Users,
   },
   {
-    label: "Add Subject",
+    label: "Subject Section",
     path: "/admin/subjects",
     icon: BookPlus,
   },

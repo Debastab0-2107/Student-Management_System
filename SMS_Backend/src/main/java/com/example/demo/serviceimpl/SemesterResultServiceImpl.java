@@ -142,7 +142,11 @@ public class SemesterResultServiceImpl implements SemesterResultService {
          */
         Subject subjectFilter = new Subject();
         subjectFilter.setCourseId(student.getCourseId());
-        subjectFilter.setSemesterId(semesterId);
+
+        // Convert SEM1 to 1 only for the subject database lookup.
+        String subjectSemesterId = semesterId.replaceFirst("^SEM", "");
+
+        subjectFilter.setSemesterId(subjectSemesterId);
 
         List<Subject> expectedSubjects =
                 semesterResultDao.findActiveSubjects(subjectFilter);

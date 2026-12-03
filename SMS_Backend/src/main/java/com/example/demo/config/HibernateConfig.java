@@ -1,3 +1,4 @@
+
 package com.example.demo.config;
 
 import java.util.Properties;
@@ -25,7 +26,7 @@ public class HibernateConfig {
     /**
      * Builds the Hibernate SessionFactory using the configured DataSource.
      */
-	@Bean
+    @Bean
     public SessionFactory sessionFactory(DataSource dataSource) {
 
         Properties properties = new Properties();
@@ -55,10 +56,14 @@ public class HibernateConfig {
         configuration.addResource("Student.hbm.xml");
         configuration.addResource("Subject.hbm.xml");
         configuration.addResource("Marks.hbm.xml");
+
+        // Corrected CA Marks mapping filename.
         configuration.addResource("CAMarks.hbm.xml");
+
         configuration.addResource("SubjectTeacherAssignment.hbm.xml");
         configuration.addResource("AdminCredentials.hbm.xml");
-        //for student marks upload by excel sheet
+
+        // For student marks upload by Excel sheet.
         configuration.addResource("StudentSubjectResult.hbm.xml");
         configuration.addResource("StudentSemesterResult.hbm.xml");
 
@@ -68,11 +73,10 @@ public class HibernateConfig {
     /**
      * Creates the Spring transaction manager for JDBC operations.
      */
-	 @Bean
-	    public PlatformTransactionManager transactionManager(
-	            SessionFactory sessionFactory) {
+    @Bean
+    public PlatformTransactionManager transactionManager(
+            SessionFactory sessionFactory) {
 
-	        return new HibernateTransactionManager(sessionFactory);
-	    }
+        return new HibernateTransactionManager(sessionFactory);
+    }
 }
-

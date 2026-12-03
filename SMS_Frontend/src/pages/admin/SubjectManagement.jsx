@@ -2847,7 +2847,7 @@ function SubjectManagement() {
 .subject-detail-summary-icon svg { width: 40px; height: 40px; }
 .subject-detail-summary strong { font-size: 23px; }
 .subject-detail-summary span:not(.subject-detail-status) { font-size: 16px; margin-top: 6px; }
-.subject-detail-status { padding: 10px 14px; font-size: 13px; border-radius: 10px; }
+.subject-detail-status { padding: 10px 14px; font-size: 23px; border-radius: 10px; }
 .subject-detail-section-title { font-size: 14px; margin-top: 34px; margin-bottom: 16px; letter-spacing: 1.2px; }
 .subject-detail-grid { gap: 14px; }
 .subject-detail-field { padding: 18px 20px; border-radius: 14px; }
@@ -3025,517 +3025,649 @@ function SubjectManagement() {
 .subject-template-panel p,
 .subject-required-columns small { color: #4d556a; font-weight: 500; }
 .subject-required-columns code { color: #7a5a22; font-weight: 700; }
+
+/* ===========================================================
+   MOBILE / ANDROID POPUP FIX (details popup, teacher + subject)
+   Must stay LAST so it overrides the 150% scale-up rules
+   =========================================================== */
+
+/* Status badge was 23px on all screens, which is far too big */
+.subject-detail-status { font-size: 14px; padding: 8px 13px; }
+.subject-detail-footer-actions { display: flex; align-items: center; gap: 10px; }
+
+@media (max-width: 900px) {
+  /* Bottom sheet instead of centered card */
+  .subject-detail-overlay {
+    place-items: end center;
+    padding: 0;
+    background: #101827cc;
+  }
+
+  .subject-detail-modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    border-radius: 22px 22px 0 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    animation: subject-sheet-in .3s cubic-bezier(.2,.8,.2,1) both;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  @keyframes subject-sheet-in {
+    from { opacity: .6; transform: translateY(60px); }
+    to   { opacity: 1;  transform: translateY(0); }
+  }
+
+  /* Small drag-handle look */
+  .subject-detail-top::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 42px;
+    height: 4px;
+    margin-left: -21px;
+    border-radius: 4px;
+    background: #d8d2c2;
+  }
+
+  /* Sticky header */
+  .subject-detail-top {
+    padding: 24px 16px 14px;
+    gap: 12px;
+  }
+  .subject-detail-eyebrow { font-size: 11px; margin-bottom: 6px; letter-spacing: .8px; }
+  .subject-detail-eyebrow svg { width: 15px; height: 15px; }
+  .subject-detail-top h2 { font-size: 21px; line-height: 1.25; }
+  .subject-detail-top p { font-size: 13px; margin-top: 6px; line-height: 1.45; }
+  .subject-detail-close { width: 44px; height: 44px; border-radius: 12px; }
+  .subject-detail-close svg { width: 22px; height: 22px; }
+
+  /* Reduce side margins from 42px to 14px */
+  .subject-detail-summary,
+  .subject-detail-section-title,
+  .subject-detail-grid,
+  .subject-detail-assignment-list,
+  .subject-detail-empty {
+    margin-left: 14px;
+    margin-right: 14px;
+  }
+
+  /* Summary card: wraps nicely, badge goes below on small phones */
+  .subject-detail-summary {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px;
+    margin-top: 14px;
+    border-radius: 14px;
+  }
+  .subject-detail-summary-icon { width: 48px; height: 48px; border-radius: 13px; }
+  .subject-detail-summary-icon svg { width: 26px; height: 26px; }
+  .subject-detail-summary strong { font-size: 18px; line-height: 1.3; }
+  .subject-detail-summary span:not(.subject-detail-status) { font-size: 13px; margin-top: 3px; }
+  .subject-detail-status { font-size: 12px; padding: 6px 11px; border-radius: 8px; }
+
+  /* Section titles */
+  .subject-detail-section-title { font-size: 12px; margin-top: 20px; margin-bottom: 10px; letter-spacing: .8px; }
+
+  /* One column of info cards */
+  .subject-detail-grid,
+  .subject-detail-assignment-list { grid-template-columns: 1fr; gap: 9px; }
+  .subject-detail-field { padding: 12px 14px; border-radius: 12px; }
+  .subject-detail-field span { font-size: 11px; margin-bottom: 4px; }
+  .subject-detail-field strong { font-size: 15px; line-height: 1.45; }
+
+  /* Faculty rows in the subject popup: easy tap targets */
+  .subject-detail-assignment { padding: 12px; gap: 12px; min-height: 64px; border-radius: 12px; }
+  .subject-detail-assignment-avatar { width: 42px; height: 42px; border-radius: 11px; }
+  .subject-detail-assignment-avatar svg { width: 22px; height: 22px; }
+  .subject-detail-assignment-copy strong { font-size: 15px; }
+  .subject-detail-assignment-copy small { font-size: 12px; margin-top: 3px; }
+  .subject-detail-empty { padding: 14px; font-size: 14px; }
+
+  /* Sticky footer: full width buttons, safe for the Android gesture bar */
+  .subject-detail-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 18px;
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .subject-detail-footer > span { display: none; }
+  .subject-detail-footer-actions { flex-direction: column-reverse; width: 100%; }
+  .subject-detail-footer .subject-btn {
+    width: 100%;
+    min-height: 50px;
+    font-size: 15px;
+    border-radius: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .subject-detail-modal { max-height: 94dvh; }
+  .subject-detail-top h2 { font-size: 19px; }
+  .subject-detail-summary { padding: 12px; gap: 10px; }
+  .subject-detail-summary > div:nth-child(2) { flex: 1 1 calc(100% - 70px); }
+  .subject-detail-status { margin-left: 0; }
+}
+
+/* Teacher chips on the cards: bigger touch area on phones */
+@media (max-width: 900px) {
+  .subject-faculty-chip-button { min-height: 44px; font-size: 14px; padding: 9px 12px; }
+}
       `}</style>
 
       <div className="subject-left-panel">
-      {/* PAGE HEADER */}
+        {/* PAGE HEADER */}
 
-      <header className="subject-heading">
-        <div>
-          <p className="subject-kicker">
-            <BookOpen size={14} />
-            ACADEMIC MANAGEMENT
-          </p>
-
-          <h1>Subject &amp; Faculty</h1>
-
-          <p>
-            Manage subjects and faculty assignments from one place.
-          </p>
-        </div>
-
-        <div className="subject-heading-mark">
-          <BookOpen size={29} />
-        </div>
-      </header>
-
-      <Notice
-        notice={notice}
-        onClose={() => setNotice({ type: "", text: "" })}
-      />
-
-      {/* SUMMARY CARDS */}
-
-      <section className="subject-stats">
-        <div className="subject-stat">
-          <div className="subject-stat-icon">
-            <BookOpen size={20} />
-          </div>
+        <header className="subject-heading">
           <div>
-            <span>Total Subjects</span>
-            <strong>{subjects.length}</strong>
-          </div>
-        </div>
+            <p className="subject-kicker">
+              <BookOpen size={14} />
+              ACADEMIC MANAGEMENT
+            </p>
 
-        <div className="subject-stat">
-          <div className="subject-stat-icon">
-            <CheckCircle2 size={20} />
-          </div>
-          <div>
-            <span>Assigned Subjects</span>
-            <strong>{assignedSubjectCount}</strong>
-          </div>
-        </div>
+            <h1>Subject &amp; Faculty</h1>
 
-        <div className="subject-stat">
-          <div
-            className="subject-stat-icon"
-            style={{
-              color: COLORS.red,
-              background: "#fbefed",
-            }}
-          >
-            <AlertTriangle size={20} />
+            <p>
+              Manage subjects and faculty assignments from one place.
+            </p>
           </div>
-          <div>
-            <span>Unassigned Subjects</span>
-            <strong
+
+          <div className="subject-heading-mark">
+            <BookOpen size={29} />
+          </div>
+        </header>
+
+        <Notice
+          notice={notice}
+          onClose={() => setNotice({ type: "", text: "" })}
+        />
+
+        {/* SUMMARY CARDS */}
+
+        <section className="subject-stats">
+          <div className="subject-stat">
+            <div className="subject-stat-icon">
+              <BookOpen size={20} />
+            </div>
+            <div>
+              <span>Total Subjects</span>
+              <strong>{subjects.length}</strong>
+            </div>
+          </div>
+
+          <div className="subject-stat">
+            <div className="subject-stat-icon">
+              <CheckCircle2 size={20} />
+            </div>
+            <div>
+              <span>Assigned Subjects</span>
+              <strong>{assignedSubjectCount}</strong>
+            </div>
+          </div>
+
+          <div className="subject-stat">
+            <div
+              className="subject-stat-icon"
               style={{
-                color: unassignedSubjectCount
-                  ? COLORS.red
-                  : COLORS.navy,
+                color: COLORS.red,
+                background: "#fbefed",
               }}
             >
-              {unassignedSubjectCount}
-            </strong>
+              <AlertTriangle size={20} />
+            </div>
+            <div>
+              <span>Unassigned Subjects</span>
+              <strong
+                style={{
+                  color: unassignedSubjectCount
+                    ? COLORS.red
+                    : COLORS.navy,
+                }}
+              >
+                {unassignedSubjectCount}
+              </strong>
+            </div>
           </div>
-        </div>
 
-        <div className="subject-stat">
-          <div className="subject-stat-icon">
-            <Users size={20} />
+          <div className="subject-stat">
+            <div className="subject-stat-icon">
+              <Users size={20} />
+            </div>
+            <div>
+              <span>Active Faculty Links</span>
+              <strong>{assignments.length}</strong>
+            </div>
           </div>
-          <div>
-            <span>Active Faculty Links</span>
-            <strong>{assignments.length}</strong>
+        </section>
+
+        {/* TWO MANAGEMENT SECTIONS */}
+
+        <section className="subject-actions-shell subject-no-print">
+          <div className="subject-actions-heading">
+            <FileSpreadsheet size={17} />
+            MANAGEMENT SECTIONS
           </div>
-        </div>
-      </section>
 
-      {/* TWO MANAGEMENT SECTIONS */}
+          <div className="subject-section-grid">
+            <button
+              type="button"
+              className="subject-section-card"
+              onClick={() => openSection("subject")}
+              disabled={working}
+            >
+              <span className="subject-section-icon">
+                <BookOpen size={23} />
+              </span>
 
-      <section className="subject-actions-shell subject-no-print">
-        <div className="subject-actions-heading">
-          <FileSpreadsheet size={17} />
-          MANAGEMENT SECTIONS
-        </div>
+              <span className="subject-section-copy">
+                <strong>Subject Section</strong>
+                <small>
+                  Add new subjects, update existing details or deactivate subjects using Excel.
+                </small>
+              </span>
 
-        <div className="subject-section-grid">
-          <button
-            type="button"
-            className="subject-section-card"
-            onClick={() => openSection("subject")}
-            disabled={working}
-          >
-            <span className="subject-section-icon">
-              <BookOpen size={23} />
-            </span>
+              <ChevronRight
+                className="subject-section-arrow"
+                size={19}
+              />
+            </button>
 
-            <span className="subject-section-copy">
-              <strong>Subject Section</strong>
-              <small>
-                Add new subjects, update existing details or deactivate subjects using Excel.
-              </small>
-            </span>
+            <button
+              type="button"
+              className="subject-section-card teacher"
+              onClick={() => openSection("teacher")}
+              disabled={working}
+            >
+              <span className="subject-section-icon">
+                <Users size={23} />
+              </span>
 
-            <ChevronRight
-              className="subject-section-arrow"
-              size={19}
+              <span className="subject-section-copy">
+                <strong>Teacher Section</strong>
+                <small>
+                  Assign teachers, reassign existing teachers or remove subject-teacher links using Excel.
+                </small>
+              </span>
+
+              <ChevronRight
+                className="subject-section-arrow"
+                size={19}
+              />
+            </button>
+          </div>
+        </section>
+
+        {/* SEARCH AND FILTERS */}
+
+        <section className="subject-toolbar subject-no-print">
+          <div className="subject-toolbar-top">
+            <div className="subject-toolbar-title">
+              <SlidersHorizontal size={17} />
+              Search and Filters
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                gap: 7,
+                flexWrap: "wrap",
+              }}
+            >
+              <button
+                type="button"
+                className="subject-btn"
+                onClick={() => loadPage()}
+                disabled={loading}
+              >
+                <RefreshCw size={13} />
+                Refresh
+              </button>
+
+              <button
+                type="button"
+                className="subject-btn"
+                onClick={exportExcel}
+              >
+                <Download size={13} />
+                Export Excel
+              </button>
+
+              <button
+                type="button"
+                className="subject-btn"
+                onClick={printSubjects}
+              >
+                <Printer size={13} />
+                Print
+              </button>
+
+              <button
+                type="button"
+                className="subject-btn"
+                onClick={() => setFiltersExpanded((value) => !value)}
+              >
+                {filtersExpanded ? "Hide Filters" : "Show Filters"}
+              </button>
+            </div>
+          </div>
+
+          <div className="subject-search">
+            <Search size={16} />
+
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search by subject ID, subject name, course or semester..."
             />
-          </button>
-
-          <button
-            type="button"
-            className="subject-section-card teacher"
-            onClick={() => openSection("teacher")}
-            disabled={working}
-          >
-            <span className="subject-section-icon">
-              <Users size={23} />
-            </span>
-
-            <span className="subject-section-copy">
-              <strong>Teacher Section</strong>
-              <small>
-                Assign teachers, reassign existing teachers or remove subject-teacher links using Excel.
-              </small>
-            </span>
-
-            <ChevronRight
-              className="subject-section-arrow"
-              size={19}
-            />
-          </button>
-        </div>
-      </section>
-
-      {/* SEARCH AND FILTERS */}
-
-      <section className="subject-toolbar subject-no-print">
-        <div className="subject-toolbar-top">
-          <div className="subject-toolbar-title">
-            <SlidersHorizontal size={17} />
-            Search and Filters
           </div>
 
-          <div
-            style={{
-              display: "flex",
-              gap: 7,
-              flexWrap: "wrap",
-            }}
-          >
-            <button
-              type="button"
-              className="subject-btn"
-              onClick={() => loadPage()}
-              disabled={loading}
-            >
-              <RefreshCw size={13} />
-              Refresh
-            </button>
+          {filtersExpanded && (
+            <div className="subject-filter-grid">
+              <div className="subject-filter">
+                <label>COURSE</label>
 
-            <button
-              type="button"
-              className="subject-btn"
-              onClick={exportExcel}
-            >
-              <Download size={13} />
-              Export Excel
-            </button>
+                <select
+                  value={filters.course}
+                  onChange={(event) =>
+                    setFilters((previous) => ({
+                      ...previous,
+                      course: event.target.value,
+                    }))
+                  }
+                >
+                  <option value="ALL">All Courses</option>
 
-            <button
-              type="button"
-              className="subject-btn"
-              onClick={printSubjects}
-            >
-              <Printer size={13} />
-              Print
-            </button>
+                  {courseOptions.map((course) => (
+                    <option key={course} value={course}>
+                      {course}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <button
-              type="button"
-              className="subject-btn"
-              onClick={() => setFiltersExpanded((value) => !value)}
-            >
-              {filtersExpanded ? "Hide Filters" : "Show Filters"}
-            </button>
-          </div>
-        </div>
+              <div className="subject-filter">
+                <label>SEMESTER</label>
 
-        <div className="subject-search">
-          <Search size={16} />
+                <select
+                  value={filters.semester}
+                  onChange={(event) =>
+                    setFilters((previous) => ({
+                      ...previous,
+                      semester: event.target.value,
+                    }))
+                  }
+                >
+                  <option value="ALL">All Semesters</option>
 
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by subject ID, subject name, course or semester..."
-          />
-        </div>
+                  {semesterOptions.map((semester) => (
+                    <option key={semester} value={semester}>
+                      {semester}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-        {filtersExpanded && (
-          <div className="subject-filter-grid">
-            <div className="subject-filter">
-              <label>COURSE</label>
+              <div className="subject-filter">
+                <label>STATUS</label>
 
-              <select
-                value={filters.course}
-                onChange={(event) =>
-                  setFilters((previous) => ({
-                    ...previous,
-                    course: event.target.value,
-                  }))
-                }
+                <select
+                  value={filters.status}
+                  onChange={(event) =>
+                    setFilters((previous) => ({
+                      ...previous,
+                      status: event.target.value,
+                    }))
+                  }
+                >
+                  <option value="ALL">All Status</option>
+                  <option value="ACTIVE">Active</option>
+                  <option value="INACTIVE">Inactive</option>
+                </select>
+              </div>
+
+              <button
+                type="button"
+                className="subject-btn"
+                onClick={resetFilters}
               >
-                <option value="ALL">All Courses</option>
-
-                {courseOptions.map((course) => (
-                  <option key={course} value={course}>
-                    {course}
-                  </option>
-                ))}
-              </select>
+                <RefreshCw size={13} />
+                Reset
+              </button>
             </div>
-
-            <div className="subject-filter">
-              <label>SEMESTER</label>
-
-              <select
-                value={filters.semester}
-                onChange={(event) =>
-                  setFilters((previous) => ({
-                    ...previous,
-                    semester: event.target.value,
-                  }))
-                }
-              >
-                <option value="ALL">All Semesters</option>
-
-                {semesterOptions.map((semester) => (
-                  <option key={semester} value={semester}>
-                    {semester}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="subject-filter">
-              <label>STATUS</label>
-
-              <select
-                value={filters.status}
-                onChange={(event) =>
-                  setFilters((previous) => ({
-                    ...previous,
-                    status: event.target.value,
-                  }))
-                }
-              >
-                <option value="ALL">All Status</option>
-                <option value="ACTIVE">Active</option>
-                <option value="INACTIVE">Inactive</option>
-              </select>
-            </div>
-
-            <button
-              type="button"
-              className="subject-btn"
-              onClick={resetFilters}
-            >
-              <RefreshCw size={13} />
-              Reset
-            </button>
-          </div>
-        )}
-      </section>
+          )}
+        </section>
 
       </div>
 
       <section className="subject-right-panel">
-      {/* SUBJECT DIRECTORY HEADER - FIXED */}
+        {/* SUBJECT DIRECTORY HEADER - FIXED */}
 
-      <div className="subject-directory-head">
-        <div>
-          <h2>Subject Directory</h2>
-          <p>
-            {filteredSubjects.length} matching subject(s)
-            {" · "}
-            Red border means no active teacher assignment
-          </p>
+        <div className="subject-directory-head">
+          <div>
+            <h2>Subject Directory</h2>
+            <p>
+              {filteredSubjects.length} matching subject(s)
+              {" · "}
+              Red border means no active teacher assignment
+            </p>
+          </div>
+
+          <span className="subject-record-label">
+            SUBJECT RECORDS
+          </span>
         </div>
 
-        <span className="subject-record-label">
-          SUBJECT RECORDS
-        </span>
-      </div>
+        <div className="subject-right-content">
+          {loading ? (
+            <div className="subject-empty">
+              <LoaderCircle className="subject-spin" size={30} />
+              Loading subjects and faculty assignments...
+            </div>
+          ) : paginatedSubjects.length > 0 ? (
+            <div className="subject-card-grid">
+              {paginatedSubjects.map((subject, index) => {
+                const subjectAssignments =
+                  assignmentsBySubject.get(subject.subjectId) || [];
 
-      <div className="subject-right-content">
-      {loading ? (
-        <div className="subject-empty">
-          <LoaderCircle className="subject-spin" size={30} />
-          Loading subjects and faculty assignments...
-        </div>
-      ) : paginatedSubjects.length > 0 ? (
-        <div className="subject-card-grid">
-          {paginatedSubjects.map((subject, index) => {
-            const subjectAssignments =
-              assignmentsBySubject.get(subject.subjectId) || [];
+                const unassigned =
+                  isActive(subject) && subjectAssignments.length === 0;
 
-            const unassigned =
-              isActive(subject) && subjectAssignments.length === 0;
-
-            return (
-              <article
-                key={subject.subjectId}
-                className={[
-                  "subject-card",
-                  "subject-card-clickable",
-                  unassigned ? "unassigned" : "",
-                  !isActive(subject) ? "inactive" : "",
-                ].join(" ")}
-                role="button"
-                tabIndex={0}
-                aria-label={`View details for ${subject.subjectName || subject.subjectId}`}
-                onClick={() => setSelectedSubject(subject)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    setSelectedSubject(subject);
-                  }
-                }}
-                style={{
-                  animationDelay: `${Math.min(index * 45, 250)}ms`,
-                }}
-              >
-                <div className="subject-card-icon">
-                  <BookOpen size={25} />
-                </div>
-
-                <div className="subject-card-main">
-                  <div className="subject-card-top">
-                    <div>
-                      <h3>
-                        {subject.subjectName || "Unnamed Subject"}
-                      </h3>
-
-                      <div className="subject-card-code">
-                        {subject.subjectId || "—"}
-                      </div>
+                return (
+                  <article
+                    key={subject.subjectId}
+                    className={[
+                      "subject-card",
+                      "subject-card-clickable",
+                      unassigned ? "unassigned" : "",
+                      !isActive(subject) ? "inactive" : "",
+                    ].join(" ")}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`View details for ${subject.subjectName || subject.subjectId}`}
+                    onClick={() => setSelectedSubject(subject)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setSelectedSubject(subject);
+                      }
+                    }}
+                    style={{
+                      animationDelay: `${Math.min(index * 45, 250)}ms`,
+                    }}
+                  >
+                    <div className="subject-card-icon">
+                      <BookOpen size={25} />
                     </div>
 
-                    {!isActive(subject) && (
-                      <span className="subject-inactive-pill">
-                        INACTIVE
-                      </span>
-                    )}
-                  </div>
+                    <div className="subject-card-main">
+                      <div className="subject-card-top">
+                        <div>
+                          <h3>
+                            {subject.subjectName || "Unnamed Subject"}
+                          </h3>
 
-                  <div className="subject-card-meta">
-                    <span>
-                      Course: {subject.courseId || "Course not set"}
-                    </span>
+                          <div className="subject-card-code">
+                            {subject.subjectId || "—"}
+                          </div>
+                        </div>
 
-                    <span>•</span>
-
-                    <span>
-                      Semester: {subject.semesterId || "Semester not set"}
-                    </span>
-                  </div>
-
-                  {unassigned ? (
-                    <div className="subject-unassigned-alert">
-                      <AlertTriangle size={13} />
-                      NO TEACHER ASSIGNED
-                    </div>
-                  ) : (
-                    <>
-                      <div className="subject-faculty-count">
-                        <Users size={14} />
-                        {subjectAssignments.length} active faculty assignment(s)
-                      </div>
-
-                      <div className="subject-faculty-list">
-                        {subjectAssignments.map(
-                          (assignment, assignmentIndex) => (
-                            <button
-                              type="button"
-                              className="subject-faculty-chip subject-faculty-chip-button"
-                              key={`${assignment.teacherId}-${assignment.sessionId}-${assignmentIndex}`}
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                setSelectedTeacher({ assignment, subject });
-                              }}
-                              aria-label={`View teacher details for ${assignment.teacherName || assignment.teacherId || "Unknown Teacher"}`}
-                            >
-                              {assignment.teacherName ||
-                                assignment.teacherId ||
-                                "Unknown Teacher"}
-
-                              {assignment.sessionId && (
-                                <span className="subject-session">
-                                  · {assignment.sessionId}
-                                </span>
-                              )}
-                            </button>
-                          )
+                        {!isActive(subject) && (
+                          <span className="subject-inactive-pill">
+                            INACTIVE
+                          </span>
                         )}
                       </div>
-                    </>
-                  )}
-                </div>
-              </article>
-            );
-          })}
+
+                      <div className="subject-card-meta">
+                        <span>
+                          Course: {subject.courseId || "Course not set"}
+                        </span>
+
+                        <span>•</span>
+
+                        <span>
+                          Semester: {subject.semesterId || "Semester not set"}
+                        </span>
+                      </div>
+
+                      {unassigned ? (
+                        <div className="subject-unassigned-alert">
+                          <AlertTriangle size={13} />
+                          NO TEACHER ASSIGNED
+                        </div>
+                      ) : (
+                        <>
+                          <div className="subject-faculty-count">
+                            <Users size={14} />
+                            {subjectAssignments.length} active faculty assignment(s)
+                          </div>
+
+                          <div className="subject-faculty-list">
+                            {subjectAssignments.map(
+                              (assignment, assignmentIndex) => (
+                                <button
+                                  type="button"
+                                  className="subject-faculty-chip subject-faculty-chip-button"
+                                  key={`${assignment.teacherId}-${assignment.sessionId}-${assignmentIndex}`}
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    setSelectedTeacher({ assignment, subject });
+                                  }}
+                                  aria-label={`View teacher details for ${assignment.teacherName || assignment.teacherId || "Unknown Teacher"}`}
+                                >
+                                  {assignment.teacherName ||
+                                    assignment.teacherId ||
+                                    "Unknown Teacher"}
+
+                                  {assignment.sessionId && (
+                                    <span className="subject-session">
+                                      · {assignment.sessionId}
+                                    </span>
+                                  )}
+                                </button>
+                              )
+                            )}
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="subject-empty">
+              <BookOpen size={30} />
+
+              {subjects.length
+                ? "No subjects match your search or filters."
+                : "No subjects are available in the database yet."}
+            </div>
+          )}
+
+          {/* PAGINATION */}
+
+          {!loading && filteredSubjects.length > 0 && (
+            <div className="subject-pagination subject-no-print">
+              <span>
+                Showing {(safePage - 1) * pageSize + 1}
+                {"–"}
+                {Math.min(
+                  safePage * pageSize,
+                  filteredSubjects.length
+                )}
+                {" of "}
+                {filteredSubjects.length} subjects
+              </span>
+
+              <div className="subject-pagination-controls">
+                <select
+                  value={pageSize}
+                  onChange={(event) =>
+                    setPageSize(Number(event.target.value))
+                  }
+                  aria-label="Subjects per page"
+                >
+                  <option value={10}>10 / page</option>
+                  <option value={20}>20 / page</option>
+                  <option value={50}>50 / page</option>
+                  <option value={100}>100 / page</option>
+                </select>
+
+                <button
+                  type="button"
+                  disabled={safePage === 1}
+                  onClick={() => setCurrentPage(1)}
+                  aria-label="First page"
+                >
+                  <ChevronsLeft size={14} />
+                </button>
+
+                <button
+                  type="button"
+                  disabled={safePage === 1}
+                  onClick={() =>
+                    setCurrentPage((page) => Math.max(1, page - 1))
+                  }
+                  aria-label="Previous page"
+                >
+                  <ChevronLeft size={14} />
+                </button>
+
+                <button type="button" className="current">
+                  {safePage}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() =>
+                    setCurrentPage((page) =>
+                      Math.min(totalPages, page + 1)
+                    )
+                  }
+                  aria-label="Next page"
+                >
+                  <ChevronRight size={14} />
+                </button>
+
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setCurrentPage(totalPages)}
+                  aria-label="Last page"
+                >
+                  <ChevronsRight size={14} />
+                </button>
+              </div>
+            </div>
+          )}
+
         </div>
-      ) : (
-        <div className="subject-empty">
-          <BookOpen size={30} />
-
-          {subjects.length
-            ? "No subjects match your search or filters."
-            : "No subjects are available in the database yet."}
-        </div>
-      )}
-
-      {/* PAGINATION */}
-
-      {!loading && filteredSubjects.length > 0 && (
-        <div className="subject-pagination subject-no-print">
-          <span>
-            Showing {(safePage - 1) * pageSize + 1}
-            {"–"}
-            {Math.min(
-              safePage * pageSize,
-              filteredSubjects.length
-            )}
-            {" of "}
-            {filteredSubjects.length} subjects
-          </span>
-
-          <div className="subject-pagination-controls">
-            <select
-              value={pageSize}
-              onChange={(event) =>
-                setPageSize(Number(event.target.value))
-              }
-              aria-label="Subjects per page"
-            >
-              <option value={10}>10 / page</option>
-              <option value={20}>20 / page</option>
-              <option value={50}>50 / page</option>
-              <option value={100}>100 / page</option>
-            </select>
-
-            <button
-              type="button"
-              disabled={safePage === 1}
-              onClick={() => setCurrentPage(1)}
-              aria-label="First page"
-            >
-              <ChevronsLeft size={14} />
-            </button>
-
-            <button
-              type="button"
-              disabled={safePage === 1}
-              onClick={() =>
-                setCurrentPage((page) => Math.max(1, page - 1))
-              }
-              aria-label="Previous page"
-            >
-              <ChevronLeft size={14} />
-            </button>
-
-            <button type="button" className="current">
-              {safePage}
-            </button>
-
-            <button
-              type="button"
-              disabled={safePage >= totalPages}
-              onClick={() =>
-                setCurrentPage((page) =>
-                  Math.min(totalPages, page + 1)
-                )
-              }
-              aria-label="Next page"
-            >
-              <ChevronRight size={14} />
-            </button>
-
-            <button
-              type="button"
-              disabled={safePage >= totalPages}
-              onClick={() => setCurrentPage(totalPages)}
-              aria-label="Last page"
-            >
-              <ChevronsRight size={14} />
-            </button>
-          </div>
-        </div>
-      )}
-
-      </div>
       </section>
 
       {/* ANIMATED SUBJECT / TEACHER DETAILS POPUP */}
@@ -3572,13 +3704,84 @@ function SubjectManagement() {
             </>}
 
             {selectedTeacher && <>
-              <div className="subject-detail-summary teacher"><div className="subject-detail-summary-icon"><Users size={28} /></div><div><strong>{selectedTeacher.assignment.teacherName || selectedTeacher.assignment.teacherId || "Unknown Teacher"}</strong><span>{selectedTeacher.assignment.teacherId || "Teacher ID unavailable"}</span></div><span className="subject-detail-status active">ASSIGNMENT</span></div>
+              <div className="subject-detail-summary teacher"><div className="subject-detail-summary-icon"><Users size={28} /></div><div><strong>{selectedTeacher.assignment.teacherName || selectedTeacher.assignment.teacherId || "Unknown Teacher"}</strong><span>{selectedTeacher.assignment.teacherId || "Teacher ID unavailable"}</span></div><span className="subject-detail-status active">ASSIGNED</span></div>
               <div className="subject-detail-section-title">ALL TEACHER / ASSIGNMENT INFORMATION</div>
-              <div className="subject-detail-grid">{Object.entries(selectedTeacher.assignment).map(([key, value]) => <div className="subject-detail-field" key={key}><span>{key.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase())}</span><strong>{formatDetailValue(value)}</strong></div>)}</div>
-              <div className="subject-detail-section-title">LINKED SUBJECT INFORMATION</div>
-              <div className="subject-detail-grid">{Object.entries(selectedTeacher.subject || {}).map(([key, value]) => <div className="subject-detail-field" key={key}><span>{key.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase())}</span><strong>{formatDetailValue(value)}</strong></div>)}</div>
+              <div className="subject-detail-grid">
+                {Object.entries(selectedTeacher.assignment)
+                  .filter(([key]) =>
+                    !["subjectId", "subjectName", "sessionId"].includes(key)
+                  )
+                  .map(([key, value]) => (
+                    <div className="subject-detail-field" key={key}>
+                      <span>
+                        {key
+                          .replace(/([A-Z])/g, " $1")
+                          .replace(/^./, (c) => c.toUpperCase())}
+                      </span>
+
+                      <strong>{formatDetailValue(value)}</strong>
+                    </div>
+                  ))}
+              </div>
+
+              <div className="subject-detail-section-title">
+                LINKED SUBJECT INFORMATION
+              </div>
+
+              <div className="subject-detail-grid">
+                {Object.entries(selectedTeacher.subject || {}).map(([key, value]) => (
+                  <div className="subject-detail-field" key={key}>
+                    <span>
+                      {key
+                        .replace(/([A-Z])/g, " $1")
+                        .replace(/^./, (c) => c.toUpperCase())}
+                    </span>
+
+                    <strong>{formatDetailValue(value)}</strong>
+                  </div>
+                ))}
+
+                {/* Session ID moved from assignment section */}
+                <div className="subject-detail-field">
+                  <span>Session ID</span>
+                  <strong>
+                    {formatDetailValue(selectedTeacher.assignment?.sessionId)}
+                  </strong>
+                </div>
+              </div>
             </>}
-            <div className="subject-detail-footer"><span>All available fields from the current records are shown above.</span><button type="button" className="subject-btn primary" onClick={() => { setSelectedSubject(null); setSelectedTeacher(null); }}>Close Details</button></div>
+
+            <div className="subject-detail-footer">
+              <span>All available fields from the current records are shown above.</span>
+
+              <div className="subject-detail-footer-actions">
+                {selectedTeacher?.subject && (
+                  <button
+                    type="button"
+                    className="subject-btn"
+                    onClick={() => {
+                      const backSubject = selectedTeacher.subject;
+                      setSelectedTeacher(null);
+                      setSelectedSubject(backSubject);
+                    }}
+                  >
+                    <ChevronLeft size={16} />
+                    Back to Subject
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className="subject-btn primary"
+                  onClick={() => {
+                    setSelectedSubject(null);
+                    setSelectedTeacher(null);
+                  }}
+                >
+                  Close Details
+                </button>
+              </div>
+            </div>
           </section>
         </div>
       )}
@@ -3636,15 +3839,15 @@ function SubjectManagement() {
                 .filter((operation) =>
                   activeSection === "subject"
                     ? [
-                        "addSubject",
-                        "updateSubject",
-                        "deleteSubject",
-                      ].includes(operation.key)
+                      "addSubject",
+                      "updateSubject",
+                      "deleteSubject",
+                    ].includes(operation.key)
                     : [
-                        "assignTeacher",
-                        "reassignTeacher",
-                        "deleteAssignment",
-                      ].includes(operation.key)
+                      "assignTeacher",
+                      "reassignTeacher",
+                      "deleteAssignment",
+                    ].includes(operation.key)
                 )
                 .map((operation) => {
                   const Icon = operation.icon;
@@ -3759,9 +3962,8 @@ function SubjectManagement() {
             </div>
 
             <div
-              className={`subject-dropzone ${
-                selectedFile ? "has-file" : ""
-              } ${dragging ? "dragging" : ""}`}
+              className={`subject-dropzone ${selectedFile ? "has-file" : ""
+                } ${dragging ? "dragging" : ""}`}
               onClick={() => fileInputRef.current?.click()}
               onDragOver={(event) => {
                 event.preventDefault();

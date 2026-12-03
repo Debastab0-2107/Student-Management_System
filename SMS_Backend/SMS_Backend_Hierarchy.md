@@ -490,6 +490,33 @@
     6. update CAMarksDaoImpl.java
     7. update CAMarksService.java
     8. update CAMarksServiceImpl.java
+
+### Sem marks acc to courses [Debastab, 01/12/26, 11:06pm]
+	1. updated SemesterResultServiceImpl.java
 	
 	
-	
+### Only assigned teacher to a subject can see that ca marks  [Debastab, 02/12/26, 11:06am]
+	1. UPDATED - src/main/java/com/example/demo/serviceimpl/SubjectTeacherAssignmentServiceImpl.java--validateTeacherCanUpload() [step  4 part)U    2. ADDED - src/main/java/com/example/demo/dao/SubjectTeacherAssignmentDao.java--getActiveAssignmentsByTeacherId()
+	3. ADDED - src/main/java/com/example/demo/dao/SubjectTeacherAssignmentDaoIMPl.java--getActiveAssignmentsByTeacherId()	    4. ADDED - src/main/java/com/example/demo/service/SubjectTeacherAssignmentService.java---getActiveAssignmentsByTeacherId
+	6.ADDED - src/main/java/com/example/demo/service/SubjectTeacherAssignmentServiceImpl.java---getActiveAssignmentsByTeacherId
+	7. ADDED -  src/main/java/com/example/demo/Controller/FacultyCAMarksController.java---getActiveAssignmentsForLoggedInTeacher() --- API for assigned teachers
+	8. CREATED new class :src/main/java/com/example/demo/dto/response/FacultyCAStudentResponse.java
+	9. ADDED - src/main/java/com/example/demo/dao/CAMarksDao.java--findAssignedStudentsWithCAMarks
+	10. ADDED - src/main/java/com/example/demo/dao/CAMarksDaoImpl.java--findAssignedStudentsWithCAMarks
+	11. ADDED - src/main/java/com/example/demo/serviceimpl/CAMarksService.java---- getAssignedStudentsWithCAMarks()
+	12. ADDED - src/main/java/com/example/demo/serviceimpl/CAMarksServiceImpl.java---- getAssignedStudentsWithCAMarks().	
+     13. UPDATED - src/main/java/com/example/demo/daoimpl/CAMarksDaoImpl.java----findAssignedStudentsWithCAMarks() [support numeric and SEM-prefixed student semester values]
+     14. UPDATED - src/main/java/com/example/demo/serviceimpl/CAMarksServiceImpl.java----validateCAMarks() [allow DAO-generated marksId for new records]
+     15. UPDATED - src/main/java/com/example/demo/Controller/FacultyCAMarksController.java----getAssignedStudentsWithCAMarks() [add semester format validation]
+     16. UPDATED - src/main/java/com/example/demo/service/CAMarksService.java----uploadFacultyCAMarks()
+     17. UPDATED - src/main/java/com/example/demo/serviceimpl/CAMarksServiceImpl.java----validateCAMarks(), uploadFacultyCAMarks(), constructor dependency injection
+     18. UPDATED - src/main/java/com/example/demo/daoimpl/CAMarksDaoImpl.java----findAssignedStudentsWithCAMarks() [numeric semester values only]
+     19. UPDATED - src/main/java/com/example/demo/Controller/FacultyCAMarksController.java----getCAMarksBySemester(), getAssignedStudentsWithCAMarks(), uploadFacultyCAMarks()
+     20. UPDATED - src/main/java/com/example/demo/config/HibernateConfig.java----sessionFactory() [corrected CA_Marks.hbm.xml resource registration]
+     21. UPDATED - src/main/java/com/example/demo/daoimpl/CAMarksDaoImpl.java----saveOrUpdateAll(), findBySemesterIdAndCourseId(), findAssignedStudentsWithCAMarks()
+     
+     
+     
+     
+     
+     

@@ -276,30 +276,30 @@ export default function StudentDashboard() {
       <style>{`
 
         /* =========================================
-           DESIGN SYSTEM
+           DESIGN TOKENS (original navy / gold / cream)
         ========================================= */
 
         .academic-dashboard {
           --navy: #202945;
           --navy-2: #303b5d;
           --navy-3: #3c4b72;
+          --navy-dark: #151c33;
 
           --gold: #c19a52;
+          --gold-dark: #a27b38;
+          --gold-soft: #e9cb8c;
           --gold-light: #fbf4e7;
 
           --mint: #e4f5ed;
-          --mint-dark: #398a69;
+          --mint-dark: #2f7d5c;
 
           --blue-light: #e9efff;
-          --blue-dark: #526eae;
+          --blue-dark: #3f5c9e;
 
-          --lavender: #f0edff;
-          --lavender-dark: #7966bb;
+          --ink: #202945;
+          --muted: #4f5a74;
 
-          --ink: #252c43;
-          --muted: #858ba0;
-
-          --border: #dce1ec;
+          --border: #d9dfeb;
           --surface: #ffffff;
 
           min-height: 100vh;
@@ -309,33 +309,15 @@ export default function StudentDashboard() {
           overflow: hidden;
 
           color: var(--ink);
-
-          font-family:
-            Inter,
-            ui-sans-serif,
-            system-ui,
-            -apple-system,
-            BlinkMacSystemFont,
-            "Segoe UI",
-            sans-serif;
+          font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+          font-weight: 500;
+          -webkit-font-smoothing: antialiased;
+          text-rendering: optimizeLegibility;
 
           background:
-            radial-gradient(
-              circle at 5% 5%,
-              rgba(193,154,82,.12),
-              transparent 28%
-            ),
-            radial-gradient(
-              circle at 95% 30%,
-              rgba(103,129,190,.14),
-              transparent 30%
-            ),
-            linear-gradient(
-              135deg,
-              #f0f3fa 0%,
-              #e9eef8 48%,
-              #f5f2ec 100%
-            );
+            radial-gradient(circle at 5% 5%, rgba(193,154,82,.16), transparent 30%),
+            radial-gradient(circle at 95% 30%, rgba(103,129,190,.16), transparent 32%),
+            linear-gradient(135deg, #f0f3fa 0%, #e9eef8 48%, #f7f3ea 100%);
         }
 
         .academic-dashboard *,
@@ -350,17 +332,11 @@ export default function StudentDashboard() {
           font: inherit;
         }
 
-        .academic-dashboard button {
-          cursor: pointer;
-        }
-
-        .academic-dashboard a {
-          text-decoration: none;
-          color: inherit;
-        }
+        .academic-dashboard button { cursor: pointer; }
+        .academic-dashboard a { text-decoration: none; color: inherit; }
 
         /* =========================================
-           BACKGROUND DECORATIONS
+           BACKGROUND
         ========================================= */
 
         .ad-background {
@@ -371,50 +347,51 @@ export default function StudentDashboard() {
           overflow: hidden;
         }
 
+        .ad-background::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background-image:
+            linear-gradient(rgba(48,59,93,.045) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(48,59,93,.045) 1px, transparent 1px);
+          background-size: 60px 60px;
+          mask-image: linear-gradient(to bottom, #000, transparent 75%);
+          -webkit-mask-image: linear-gradient(to bottom, #000, transparent 75%);
+        }
+
         .ad-orb {
           position: absolute;
           border-radius: 50%;
-          filter: blur(2px);
           animation: orbFloat 10s ease-in-out infinite;
         }
 
         .ad-orb-one {
-          width: 360px;
-          height: 360px;
-          background: rgba(193,154,82,.09);
-          top: 100px;
-          left: -190px;
+          width: 360px; height: 360px;
+          background: rgba(193,154,82,.12);
+          top: 100px; left: -190px;
         }
 
         .ad-orb-two {
-          width: 450px;
-          height: 450px;
-          background: rgba(101,124,188,.09);
-          right: -220px;
-          top: 420px;
+          width: 450px; height: 450px;
+          background: rgba(101,124,188,.12);
+          right: -220px; top: 420px;
           animation-delay: -4s;
         }
 
         .ad-orb-three {
-          width: 220px;
-          height: 220px;
-          background: rgba(85,170,132,.07);
-          left: 40%;
-          bottom: -120px;
+          width: 220px; height: 220px;
+          background: rgba(32,41,69,.07);
+          left: 40%; bottom: -120px;
           animation-delay: -7s;
         }
 
         @keyframes orbFloat {
-          0%,100% {
-            transform: translate3d(0,0,0);
-          }
-          50% {
-            transform: translate3d(18px,-22px,0);
-          }
+          0%,100% { transform: translate3d(0,0,0); }
+          50% { transform: translate3d(18px,-22px,0); }
         }
 
         /* =========================================
-           MAIN CONTAINER
+           LAYOUT
         ========================================= */
 
         .ad-main {
@@ -424,26 +401,21 @@ export default function StudentDashboard() {
           min-height: 100vh;
         }
 
-        .ad-content {
-          padding: 25px 36px 35px;
-        }
+        .ad-content { padding: 25px 36px 35px; }
 
         /* =========================================
-           TOP NAVIGATION
+           TOP BAR (navy)
         ========================================= */
 
         .ad-topbar {
           height: 72px;
           padding: 0 36px;
-
           display: flex;
           align-items: center;
           justify-content: space-between;
-
-          background: rgba(255,255,255,.78);
-          border-bottom: 1px solid rgba(32,41,69,.10);
-
-          backdrop-filter: blur(18px);
+          background: linear-gradient(110deg, var(--navy-dark), var(--navy) 60%, var(--navy-2));
+          border-bottom: 3px solid var(--gold);
+          box-shadow: 0 8px 24px rgba(32,41,69,.22);
         }
 
         .ad-top-left,
@@ -454,31 +426,27 @@ export default function StudentDashboard() {
         }
 
         .ad-brand-icon {
-          width: 43px;
-          height: 43px;
-          display: grid;
-          place-items: center;
-
-          color: white;
-          background: var(--navy);
+          width: 43px; height: 43px;
+          display: grid; place-items: center;
+          color: var(--gold-soft);
+          background: rgba(255,255,255,.1);
+          border: 1.5px solid var(--gold);
           border-radius: 14px;
-
-          box-shadow: 0 5px 14px rgba(32,41,69,.2);
         }
 
         .ad-brand-copy strong {
           display: block;
           font-size: 14px;
           font-weight: 850;
-          color: var(--navy);
+          color: #fff;
         }
 
         .ad-brand-copy span {
           display: block;
           margin-top: 3px;
-          color: var(--muted);
+          color: var(--gold-soft);
           font-size: 10px;
-          font-weight: 700;
+          font-weight: 800;
           letter-spacing: 1.2px;
         }
 
@@ -486,88 +454,70 @@ export default function StudentDashboard() {
           display: flex;
           align-items: center;
           gap: 9px;
-          margin-left: 24px;
-          color: var(--muted);
+          margin-left: 20px;
+          color: #b9c2dc;
           font-size: 12px;
+          font-weight: 600;
         }
 
-        .ad-breadcrumb strong {
-          color: var(--navy);
-        }
+        .ad-breadcrumb strong { color: #fff; font-weight: 800; }
 
         .ad-menu-button,
         .ad-notification,
         .ad-avatar {
           display: grid;
           place-items: center;
-          border: 1px solid var(--border);
+          border: 1.5px solid rgba(255,255,255,.28);
+          color: #fff;
+          background: rgba(255,255,255,.08);
           transition: .25s ease;
         }
 
-        .ad-menu-button {
-          width: 40px;
-          height: 40px;
-          color: var(--navy);
-          background: white;
-          border-radius: 12px;
-        }
+        .ad-menu-button { width: 40px; height: 40px; border-radius: 12px; }
 
-        .ad-menu-button:hover {
-          background: var(--navy);
-          color: white;
+        .ad-menu-button:hover,
+        .ad-notification:hover {
+          background: var(--gold);
+          border-color: var(--gold);
+          color: var(--navy-dark);
         }
 
         .ad-notification {
-          width: 42px;
-          height: 42px;
+          width: 42px; height: 42px;
           position: relative;
-          color: var(--navy);
-          background: white;
           border-radius: 14px;
         }
 
-        .ad-notification:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 7px 17px rgba(32,41,69,.12);
-        }
+        .ad-notification:hover { transform: translateY(-3px); }
 
         .ad-notification-dot {
           position: absolute;
-          top: 8px;
-          right: 9px;
-          width: 8px;
-          height: 8px;
-          border: 2px solid white;
-          background: #e16c6c;
+          top: 8px; right: 9px;
+          width: 9px; height: 9px;
+          border: 2px solid var(--navy);
+          background: #e5484d;
           border-radius: 50%;
         }
 
         .ad-avatar {
-          width: 43px;
-          height: 43px;
-          color: white;
+          width: 43px; height: 43px;
           font-size: 13px;
           font-weight: 850;
-          background: linear-gradient(
-            140deg,
-            var(--navy),
-            #52628c
-          );
+          color: var(--navy-dark);
+          background: linear-gradient(140deg, var(--gold-soft), var(--gold));
+          border-color: var(--gold-soft);
           border-radius: 15px;
-          box-shadow: 0 4px 12px rgba(32,41,69,.16);
         }
 
-        .ad-avatar:hover {
-          transform: rotate(-5deg) scale(1.06);
-        }
+        .ad-avatar:hover { transform: rotate(-5deg) scale(1.06); }
 
         .ad-secure {
           display: flex;
           align-items: center;
           gap: 7px;
-          color: var(--mint-dark);
+          color: #9fe0bf;
           font-size: 11px;
-          font-weight: 750;
+          font-weight: 800;
         }
 
         /* =========================================
@@ -578,81 +528,53 @@ export default function StudentDashboard() {
           display: flex;
           align-items: center;
           gap: 10px;
-
           padding: 13px 17px;
           margin-bottom: 20px;
-
-          border: 1px solid #e6c87f;
+          border: 1.5px solid #c9a24f;
+          border-left: 5px solid var(--gold);
           border-radius: 13px;
-
-          background: #fff8e8;
-          color: #8b692a;
-
+          background: #fff6dd;
+          color: #5a3f0c;
           font-size: 12px;
-          font-weight: 600;
+          font-weight: 700;
         }
 
         /* =========================================
-           HERO SECTION
+           HERO (the bold navy moment)
         ========================================= */
 
         .ad-hero {
           position: relative;
           isolation: isolate;
           overflow: hidden;
-
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 30px;
-
           min-height: 265px;
           padding: 40px 48px;
-
-          color: white;
-
+          color: #fff;
           background:
-            radial-gradient(
-              circle at 78% 30%,
-              rgba(193,154,82,.19),
-              transparent 24%
-            ),
-            linear-gradient(
-              115deg,
-              #17213e 0%,
-              #202945 52%,
-              #344365 100%
-            );
-
-          border: 1px solid rgba(255,255,255,.15);
+            radial-gradient(circle at 78% 30%, rgba(193,154,82,.26), transparent 26%),
+            linear-gradient(115deg, #151c33 0%, #202945 52%, #344365 100%);
+          border: 1px solid rgba(255,255,255,.14);
+          border-left: 6px solid var(--gold);
           border-radius: 27px;
-
-          box-shadow:
-            0 18px 42px rgba(32,41,69,.20),
-            inset 0 1px rgba(255,255,255,.13);
-
+          box-shadow: 0 22px 46px rgba(32,41,69,.28), inset 0 1px rgba(255,255,255,.12);
           animation: heroEnter .75s cubic-bezier(.2,.8,.2,1) both;
         }
 
         @keyframes heroEnter {
-          from {
-            opacity: 0;
-            transform: translateY(22px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
+          from { opacity: 0; transform: translateY(22px); }
+          to { opacity: 1; transform: translateY(0); }
         }
 
         .ad-hero::before {
           content: "";
           position: absolute;
           z-index: -1;
-          width: 430px;
-          height: 430px;
-          right: 5%;
-          top: -280px;
+          width: 430px; height: 430px;
+          right: 5%; top: -280px;
           border: 1px solid rgba(255,255,255,.12);
           border-radius: 50%;
           box-shadow:
@@ -664,44 +586,29 @@ export default function StudentDashboard() {
         .ad-hero::after {
           content: "✦";
           position: absolute;
-          right: 34%;
-          top: 24%;
-          color: #e9c77f;
+          right: 34%; top: 24%;
+          color: var(--gold-soft);
           font-size: 26px;
           opacity: .75;
           animation: sparkle 3s ease-in-out infinite;
         }
 
         @keyframes sparkle {
-          0%,100% {
-            opacity: .45;
-            transform: scale(.8) rotate(0);
-          }
-          50% {
-            opacity: 1;
-            transform: scale(1.25) rotate(35deg);
-          }
+          0%,100% { opacity: .45; transform: scale(.8) rotate(0); }
+          50% { opacity: 1; transform: scale(1.25) rotate(35deg); }
         }
 
-        .ad-hero-copy {
-          max-width: 730px;
-          position: relative;
-          z-index: 2;
-        }
+        .ad-hero-copy { max-width: 730px; position: relative; z-index: 2; }
 
         .ad-eyebrow {
           display: inline-flex;
           align-items: center;
           gap: 9px;
-
           padding: 8px 13px;
-
-          border: 1px solid rgba(255,255,255,.17);
+          border: 1.5px solid rgba(233,203,140,.45);
           border-radius: 30px;
-
-          background: rgba(255,255,255,.09);
-
-          color: #e9cb8c;
+          background: rgba(255,255,255,.1);
+          color: var(--gold-soft);
           font-size: 10px;
           font-weight: 850;
           letter-spacing: 1.7px;
@@ -712,17 +619,16 @@ export default function StudentDashboard() {
           font-size: clamp(31px, 4vw, 47px);
           line-height: 1.12;
           font-weight: 850;
-          letter-spacing: -1.8px;
+          letter-spacing: -1.6px;
+          color: #fff;
         }
 
-        .ad-hero h1 span {
-          color: #e6c47d;
-        }
+        .ad-hero h1 span { color: var(--gold-soft); }
 
         .ad-hero-description {
           margin: 0;
           max-width: 590px;
-          color: rgba(255,255,255,.72);
+          color: #dde3f2;
           font-size: 13px;
           line-height: 1.8;
         }
@@ -738,111 +644,69 @@ export default function StudentDashboard() {
           display: inline-flex;
           align-items: center;
           gap: 8px;
-
           padding: 9px 13px;
-
-          border: 1px solid rgba(255,255,255,.16);
+          border: 1.5px solid rgba(255,255,255,.28);
           border-radius: 30px;
-
-          background: rgba(255,255,255,.09);
-
+          background: rgba(255,255,255,.1);
           color: #fff;
           font-size: 11px;
-          font-weight: 650;
+          font-weight: 700;
         }
 
-        .ad-meta-pill svg {
-          color: #e8c67f;
-        }
+        .ad-meta-pill svg { color: var(--gold-soft); }
 
         .ad-hero-art {
           position: relative;
           flex-shrink: 0;
-
-          width: 185px;
-          height: 185px;
-
+          width: 185px; height: 185px;
           display: grid;
           place-items: center;
         }
 
         .ad-hero-ring {
           position: absolute;
-          border: 1px solid rgba(235,204,141,.45);
+          border: 1px solid rgba(233,203,140,.5);
           border-radius: 50%;
           animation: ringRotate 17s linear infinite;
         }
 
-        .ad-hero-ring.one {
-          inset: 0;
-        }
+        .ad-hero-ring.one { inset: 0; }
+        .ad-hero-ring.two { inset: 18px; border-style: dashed; animation-direction: reverse; }
 
-        .ad-hero-ring.two {
-          inset: 18px;
-          border-style: dashed;
-          animation-direction: reverse;
-        }
-
-        @keyframes ringRotate {
-          to {
-            transform: rotate(360deg);
-          }
-        }
+        @keyframes ringRotate { to { transform: rotate(360deg); } }
 
         .ad-hero-book {
-          width: 105px;
-          height: 105px;
-
+          width: 105px; height: 105px;
           display: grid;
           place-items: center;
-
-          color: #f4d99e;
-
+          color: #f6dea5;
           border: 1px solid rgba(255,255,255,.3);
           border-radius: 30px;
-
-          background: linear-gradient(
-            145deg,
-            #485b82,
-            #202945
-          );
-
-          box-shadow:
-            0 12px 35px rgba(0,0,0,.25),
-            inset 0 1px rgba(255,255,255,.3);
-
+          background: linear-gradient(145deg, #485b82, #202945);
+          box-shadow: 0 12px 35px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.3);
           transform: rotate(-8deg);
           animation: bookFloat 4s ease-in-out infinite;
         }
 
         @keyframes bookFloat {
-          0%,100% {
-            transform: translateY(0) rotate(-8deg);
-          }
-          50% {
-            transform: translateY(-10px) rotate(-3deg);
-          }
+          0%,100% { transform: translateY(0) rotate(-8deg); }
+          50% { transform: translateY(-10px) rotate(-3deg); }
         }
 
         .ad-hero-ribbon {
           position: absolute;
-          top: 0;
-          right: 34px;
-
+          top: 0; right: 34px;
           padding: 10px 17px;
-
           border-radius: 0 0 12px 12px;
-
-          color: var(--navy);
-          background: #f0d99f;
-
+          color: var(--navy-dark);
+          background: var(--gold-soft);
           font-size: 9px;
           font-weight: 900;
           letter-spacing: 1px;
         }
 
         /* =========================================
-           SECTION LABELS
+           SECTION TITLES
         ========================================= */
 
         .ad-section-title {
@@ -854,13 +718,23 @@ export default function StudentDashboard() {
         }
 
         .ad-section-title > div > span {
-          display: block;
-          margin-bottom: 7px;
-
-          color: #a17c3d;
+          display: inline-block;
+          margin-bottom: 8px;
+          padding-left: 34px;
+          position: relative;
+          color: var(--gold-dark);
           font-size: 10px;
           font-weight: 900;
           letter-spacing: 1.6px;
+        }
+
+        .ad-section-title > div > span::before {
+          content: "";
+          position: absolute;
+          left: 0; top: 50%;
+          width: 24px; height: 3px;
+          border-radius: 4px;
+          background: var(--gold);
         }
 
         .ad-section-title h2 {
@@ -883,21 +757,25 @@ export default function StudentDashboard() {
           align-items: center;
           gap: 7px;
           flex-shrink: 0;
-
-          color: var(--navy);
+          padding: 9px 15px;
+          border-radius: 30px;
+          color: #fff;
+          background: white;
           font-size: 12px;
           font-weight: 800;
-
           transition: .25s ease;
+          box-shadow: 0 8px 22px rgba(13, 25, 63, 0.1);
         }
 
         .ad-text-link:hover {
           gap: 12px;
-          color: #a47b35;
+          color: white;
+          background: var(--navy);
+          box-shadow: 0 8px 22px rgba(32,41,69,.10);
         }
 
         /* =========================================
-           OVERVIEW CAPSULES
+           OVERVIEW CARDS
         ========================================= */
 
         .ad-overview {
@@ -910,91 +788,55 @@ export default function StudentDashboard() {
         .ad-overview-card {
           position: relative;
           overflow: hidden;
-
           min-height: 124px;
           padding: 21px;
-
           display: flex;
           align-items: center;
           gap: 16px;
-
-          border: 1px solid var(--border);
+          border: 1.5px solid var(--border);
+          border-bottom: 4px solid var(--navy);
           border-radius: 20px;
-
-          background: rgba(255,255,255,.91);
-
-          box-shadow: 0 6px 18px rgba(32,41,69,.06);
-
-          transition:
-            transform .35s cubic-bezier(.2,.8,.2,1),
-            box-shadow .35s ease,
-            border-color .35s ease;
-
+          background: #fff;
+          box-shadow: 0 8px 22px rgba(32,41,69,.10);
+          transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, border-color .35s ease;
           animation: cardEnter .65s both;
         }
 
-        .ad-overview-card:nth-child(2) {
-          animation-delay: .1s;
-        }
-
-        .ad-overview-card:nth-child(3) {
-          animation-delay: .2s;
-        }
+        .ad-overview-card:nth-child(2) { animation-delay: .1s; }
+        .ad-overview-card:nth-child(3) { animation-delay: .2s; }
 
         @keyframes cardEnter {
-          from {
-            opacity: 0;
-            transform: translateY(17px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
+          from { opacity: 0; transform: translateY(17px); }
+          to { opacity: 1; transform: translateY(0); }
         }
 
         .ad-overview-card:hover {
           transform: translateY(-6px);
-          box-shadow: 0 14px 28px rgba(32,41,69,.11);
-          border-color: #c3cddd;
+          border-color: var(--gold);
+          border-bottom-color: var(--gold);
+          box-shadow: 0 16px 32px rgba(32,41,69,.16);
         }
 
         .ad-overview-icon {
-          width: 53px;
-          height: 53px;
+          width: 53px; height: 53px;
           flex-shrink: 0;
-
           display: grid;
           place-items: center;
-
           border-radius: 17px;
         }
 
-        .ad-overview-icon.gold {
-          color: #a27a32;
-          background: var(--gold-light);
-        }
+        .ad-overview-icon.gold { color: #8a6422; background: var(--gold-light); }
+        .ad-overview-icon.blue { color: var(--blue-dark); background: var(--blue-light); }
+        .ad-overview-icon.mint { color: var(--mint-dark); background: var(--mint); }
 
-        .ad-overview-icon.blue {
-          color: var(--blue-dark);
-          background: var(--blue-light);
-        }
-
-        .ad-overview-icon.mint {
-          color: var(--mint-dark);
-          background: var(--mint);
-        }
-
-        .ad-overview-copy {
-          min-width: 0;
-        }
+        .ad-overview-copy { min-width: 0; }
 
         .ad-overview-copy span {
           display: block;
           margin-bottom: 6px;
-
           color: var(--muted);
           font-size: 11px;
-          font-weight: 700;
+          font-weight: 800;
         }
 
         .ad-overview-copy strong {
@@ -1011,25 +853,23 @@ export default function StudentDashboard() {
           margin-top: 5px;
           color: var(--muted);
           font-size: 10px;
+          font-weight: 600;
           line-height: 1.5;
         }
 
         .ad-overview-check {
           position: absolute;
-          top: 15px;
-          right: 15px;
-          color: #4caa7c;
+          top: 15px; right: 15px;
+          color: #2f9a68;
         }
 
         /* =========================================
-           MAIN WORKSPACE
+           WORKSPACE
         ========================================= */
 
         .ad-workspace {
           display: grid;
-          grid-template-columns:
-            minmax(0, 1.65fr)
-            minmax(290px, .8fr);
+          grid-template-columns: minmax(0, 1.65fr) minmax(290px, .8fr);
           gap: 23px;
           align-items: start;
         }
@@ -1042,32 +882,19 @@ export default function StudentDashboard() {
           min-width: 0;
         }
 
-        /* =========================================
-           PANEL SURFACE
-        ========================================= */
-
         .ad-panel {
           min-width: 0;
           padding: 24px;
-
-          border: 1px solid #d9dfeb;
+          border: 1.5px solid var(--border);
           border-radius: 21px;
-
-          background: rgba(255,255,255,.93);
-
-          box-shadow:
-            0 7px 22px rgba(32,41,69,.07),
-            inset 0 1px rgba(255,255,255,.9);
-
-          transition:
-            transform .3s ease,
-            box-shadow .3s ease,
-            border-color .3s ease;
+          background: #fff;
+          box-shadow: 0 8px 24px rgba(32,41,69,.09);
+          transition: box-shadow .3s ease, border-color .3s ease;
         }
 
         .ad-panel:hover {
           border-color: #c5cede;
-          box-shadow: 0 13px 29px rgba(32,41,69,.10);
+          box-shadow: 0 14px 30px rgba(32,41,69,.13);
         }
 
         /* =========================================
@@ -1078,6 +905,7 @@ export default function StudentDashboard() {
           display: flex;
           align-items: center;
           justify-content: space-between;
+          flex-wrap: wrap;
           gap: 12px;
           margin-bottom: 19px;
         }
@@ -1086,45 +914,43 @@ export default function StudentDashboard() {
           display: flex;
           align-items: center;
           gap: 8px;
-
-          padding: 8px 12px;
-
-          color: var(--navy-2);
-          background: #eef1f8;
-
-          border: 1px solid #e1e5ef;
+          padding: 9px 14px;
+          color: #fff;
+          background: var(--navy);
           border-radius: 30px;
-
-          font-size: 10px;
-          font-weight: 750;
+          font-size: 11px;
+          font-weight: 800;
         }
+
+        .ad-routine-date svg { color: var(--gold-soft); }
+
+        .ad-routine-heading .ad-routine-date:last-child {
+          color: var(--navy);
+          background: var(--gold-light);
+          border: 1.5px solid #d9bf86;
+        }
+
+        .ad-routine-heading .ad-routine-date:last-child svg { color: var(--gold-dark); }
 
         .ad-routine-sections {
           display: grid;
-          grid-template-columns: repeat(2,minmax(0,1fr));
+          grid-template-columns: repeat(2, minmax(0,1fr));
           gap: 14px;
         }
 
         .ad-section-card {
           min-width: 0;
           padding: 17px;
-
-          border: 1px solid #dfe4ee;
+          border: 1.5px solid var(--border);
           border-radius: 17px;
-
-          background: linear-gradient(
-            145deg,
-            #ffffff,
-            #f8f9fc
-          );
-
+          background: linear-gradient(145deg, #ffffff, #f4f6fb);
           transition: .3s ease;
         }
 
         .ad-section-card:hover {
           transform: translateY(-3px);
-          border-color: #c3cde0;
-          box-shadow: 0 9px 20px rgba(32,41,69,.07);
+          border-color: var(--gold);
+          box-shadow: 0 10px 22px rgba(32,41,69,.11);
         }
 
         .ad-section-card-header {
@@ -1132,67 +958,53 @@ export default function StudentDashboard() {
           justify-content: space-between;
           align-items: center;
           gap: 8px;
-
-          padding-bottom: 13px;
-          border-bottom: 1px solid #e9edf3;
+          padding: 10px 12px;
+          margin: -4px -4px 8px;
+          border-radius: 11px;
+          background: var(--navy);
         }
 
         .ad-section-card-header strong {
-          color: var(--navy);
+          color: #fff;
           font-size: 13px;
           font-weight: 850;
         }
 
         .ad-class-count {
-          padding: 6px 9px;
+          padding: 5px 10px;
           border-radius: 30px;
-          color: #8e6b2d;
-          background: #f9efd9;
+          color: var(--navy-dark);
+          background: var(--gold-soft);
           font-size: 9px;
-          font-weight: 800;
+          font-weight: 850;
           white-space: nowrap;
         }
 
-        .ad-class-list {
-          display: flex;
-          flex-direction: column;
-        }
+        .ad-class-list { display: flex; flex-direction: column; }
 
         .ad-class-item {
           display: grid;
           grid-template-columns: 73px minmax(0,1fr);
           gap: 12px;
-
           padding: 15px 0;
-
-          border-bottom: 1px solid #edf0f5;
+          border-bottom: 1.5px solid #e3e8f2;
         }
 
-        .ad-class-item:last-child {
-          border-bottom: none;
-          padding-bottom: 2px;
-        }
+        .ad-class-item:last-child { border-bottom: none; padding-bottom: 2px; }
 
         .ad-class-time {
           display: flex;
           flex-direction: column;
           align-items: flex-start;
           gap: 5px;
-
-          color: #997535;
+          color: var(--gold-dark);
           font-size: 10px;
           font-weight: 850;
         }
 
-        .ad-class-time small {
-          color: var(--muted);
-          font-size: 9px;
-          font-weight: 600;
-        }
+        .ad-class-time small { color: var(--muted); font-size: 9px; font-weight: 700; }
 
-        .ad-class-details {
-          min-width: 0;
-        }
+        .ad-class-details { min-width: 0; }
 
         .ad-class-details strong {
           display: block;
@@ -1203,8 +1015,9 @@ export default function StudentDashboard() {
 
         .ad-class-details p {
           margin: 5px 0;
-          color: #50596f;
+          color: var(--muted);
           font-size: 11px;
+          font-weight: 600;
           line-height: 1.5;
         }
 
@@ -1212,12 +1025,11 @@ export default function StudentDashboard() {
           display: inline-block;
           padding: 5px 8px;
           border-radius: 7px;
-
-          color: #59745f;
-          background: #eaf5ed;
-
+          color: #14532d;
+          background: #e1f3e8;
+          border: 1px solid #a4d4b6;
           font-size: 9px;
-          font-weight: 700;
+          font-weight: 800;
           line-height: 1.5;
         }
 
@@ -1225,18 +1037,14 @@ export default function StudentDashboard() {
           display: flex;
           align-items: center;
           gap: 10px;
-
           min-height: 100px;
-
           color: var(--muted);
           font-size: 11px;
+          font-weight: 600;
           line-height: 1.7;
         }
 
-        .ad-empty-classes svg {
-          flex-shrink: 0;
-          color: var(--gold);
-        }
+        .ad-empty-classes svg { flex-shrink: 0; color: var(--gold); }
 
         /* =========================================
            DATE WIDGET
@@ -1245,32 +1053,19 @@ export default function StudentDashboard() {
         .ad-date-widget {
           position: relative;
           overflow: hidden;
-
           padding: 24px;
-
-          border: 1px solid #e5d9bd;
+          border: 1.5px solid #d9bf86;
           border-radius: 21px;
-
           background:
-            radial-gradient(
-              circle at 100% 0%,
-              rgba(193,154,82,.15),
-              transparent 42%
-            ),
-            linear-gradient(
-              145deg,
-              #fffdf8,
-              #f7efdf
-            );
-
-          box-shadow: 0 9px 23px rgba(32,41,69,.07);
-
+            radial-gradient(circle at 100% 0%, rgba(193,154,82,.22), transparent 42%),
+            linear-gradient(145deg, #fffdf8, #f9ecd0);
+          box-shadow: 0 10px 26px rgba(32,41,69,.11);
           transition: .3s ease;
         }
 
         .ad-date-widget:hover {
           transform: translateY(-4px);
-          box-shadow: 0 14px 27px rgba(32,41,69,.11);
+          box-shadow: 0 16px 30px rgba(32,41,69,.16);
         }
 
         .ad-date-widget-top {
@@ -1280,21 +1075,18 @@ export default function StudentDashboard() {
         }
 
         .ad-date-widget-top > span {
-          color: #98753c;
+          color: #7a5513;
           font-size: 10px;
           font-weight: 900;
           letter-spacing: 1.5px;
         }
 
         .ad-date-widget-icon {
-          width: 42px;
-          height: 42px;
+          width: 42px; height: 42px;
           display: grid;
           place-items: center;
-
-          color: #a47d39;
-          background: #f5e9cf;
-          border: 1px solid #e8d9b8;
+          color: var(--gold-soft);
+          background: var(--navy);
           border-radius: 14px;
         }
 
@@ -1306,36 +1098,24 @@ export default function StudentDashboard() {
         }
 
         .ad-date-number {
-          width: 78px;
-          height: 83px;
+          width: 78px; height: 83px;
           flex-shrink: 0;
-
           display: flex;
           flex-direction: column;
           justify-content: center;
           align-items: center;
           gap: 5px;
-
-          color: white;
-          background: linear-gradient(
-            145deg,
-            #303b5d,
-            #17213e
-          );
-
+          color: #fff;
+          background: linear-gradient(145deg, var(--navy-2), var(--navy-dark));
+          border-bottom: 4px solid var(--gold);
           border-radius: 16px;
-
-          box-shadow: 0 7px 16px rgba(32,41,69,.22);
+          box-shadow: 0 8px 18px rgba(32,41,69,.26);
         }
 
-        .ad-date-number strong {
-          font-size: 34px;
-          line-height: 1;
-          font-weight: 900;
-        }
+        .ad-date-number strong { font-size: 34px; line-height: 1; font-weight: 900; }
 
         .ad-date-number span {
-          color: #e8c982;
+          color: var(--gold-soft);
           font-size: 10px;
           font-weight: 850;
           letter-spacing: 1.5px;
@@ -1351,8 +1131,9 @@ export default function StudentDashboard() {
 
         .ad-date-copy p {
           margin: 0 0 5px;
-          color: #777f91;
+          color: var(--muted);
           font-size: 10px;
+          font-weight: 600;
           line-height: 1.5;
         }
 
@@ -1360,15 +1141,12 @@ export default function StudentDashboard() {
           display: flex;
           align-items: center;
           gap: 8px;
-
           margin-top: 20px;
           padding-top: 15px;
-
-          border-top: 1px solid #e9dfcb;
-
-          color: #54816b;
+          border-top: 1.5px solid #e2d0a6;
+          color: #1f6b47;
           font-size: 10px;
-          font-weight: 700;
+          font-weight: 800;
         }
 
         /* =========================================
@@ -1377,13 +1155,11 @@ export default function StudentDashboard() {
 
         .ad-calendar-panel {
           padding: 22px;
-
-          border: 1px solid #d9dfeb;
+          border: 1.5px solid var(--border);
+          border-top: 5px solid var(--navy);
           border-radius: 21px;
-
-          background: white;
-
-          box-shadow: 0 8px 23px rgba(32,41,69,.07);
+          background: #fff;
+          box-shadow: 0 8px 24px rgba(32,41,69,.09);
         }
 
         .ad-calendar-header {
@@ -1397,8 +1173,7 @@ export default function StudentDashboard() {
         .ad-calendar-header span {
           display: block;
           margin-bottom: 5px;
-
-          color: #a17c3d;
+          color: var(--gold-dark);
           font-size: 9px;
           font-weight: 900;
           letter-spacing: 1.4px;
@@ -1412,24 +1187,17 @@ export default function StudentDashboard() {
         }
 
         .ad-today-button {
-          padding: 7px 11px;
-          border: 1px solid #e6d5ae;
+          padding: 8px 13px;
+          border: 1.5px solid var(--navy);
           border-radius: 30px;
-
-          color: #987333;
-          background: #fcf5e8;
-
+          color: var(--navy);
+          background: #fff;
           font-size: 10px;
-          font-weight: 800;
-
+          font-weight: 850;
           transition: .2s ease;
         }
 
-        .ad-today-button:hover {
-          color: white;
-          background: var(--navy);
-          border-color: var(--navy);
-        }
+        .ad-today-button:hover { color: #fff; background: var(--navy); }
 
         .ad-calendar-controls {
           display: grid;
@@ -1439,64 +1207,52 @@ export default function StudentDashboard() {
         }
 
         .ad-calendar-controls button {
-          width: 34px;
-          height: 34px;
-
-          border: 1px solid #e1e5ed;
+          width: 34px; height: 34px;
+          display: grid;
+          place-items: center;
+          border: 1.5px solid var(--navy);
           border-radius: 10px;
-
-          color: var(--navy);
-          background: #f7f8fb;
-
-          font-size: 20px;
-          line-height: 1;
-
+          color: #fff;
+          background: var(--navy);
           transition: .2s ease;
         }
 
         .ad-calendar-controls button:hover {
-          color: white;
-          background: var(--navy);
+          color: var(--navy-dark);
+          background: var(--gold);
+          border-color: var(--gold);
         }
 
         .ad-calendar-controls select {
           width: 100%;
           min-width: 0;
           padding: 0 7px;
-
-          border: 1px solid #e1e5ed;
+          border: 1.5px solid #c9d1e3;
           border-radius: 9px;
-
           color: var(--navy);
-          background: #f7f8fb;
-
+          background: #f5f7fc;
           font-size: 10px;
-          font-weight: 700;
+          font-weight: 750;
           outline: none;
         }
 
-        .ad-calendar-controls select:focus {
-          border-color: var(--gold);
-        }
+        .ad-calendar-controls select:focus { border-color: var(--gold); }
 
         .ad-calendar-grid {
           display: grid;
-          grid-template-columns: repeat(7,minmax(0,1fr));
+          grid-template-columns: repeat(7, minmax(0,1fr));
           gap: 5px;
         }
 
-        .ad-calendar-weekdays {
-          margin-bottom: 8px;
-        }
+        .ad-calendar-weekdays { margin-bottom: 8px; }
 
         .ad-calendar-weekdays span {
           display: grid;
           place-items: center;
           height: 28px;
-
-          color: #9299a9;
+          color: var(--gold-dark);
           font-size: 9px;
-          font-weight: 850;
+          font-weight: 900;
         }
 
         .ad-calendar-days button,
@@ -1504,180 +1260,136 @@ export default function StudentDashboard() {
           width: 100%;
           aspect-ratio: 1;
           min-width: 0;
-
           display: grid;
           place-items: center;
-
           border-radius: 10px;
         }
 
         .ad-calendar-days button {
-          border: 1px solid transparent;
-          color: #4d566c;
-          background: transparent;
-
+          border: 1.5px solid transparent;
+          color: #2e3956;
+          background: #f5f7fc;
           font-size: 10px;
-          font-weight: 650;
-
+          font-weight: 700;
           transition: .2s ease;
         }
 
         .ad-calendar-days button:hover {
           color: var(--navy);
-          background: #f2f4fa;
-          border-color: #dfe4ee;
+          background: var(--gold-light);
+          border-color: #d9bf86;
           transform: scale(1.07);
         }
 
         .ad-calendar-days button.is-today {
-          border: 1px solid #c6a35e;
-          color: #997333;
-          background: #fbf4e7;
+          border: 1.5px solid var(--gold);
+          color: #6b4a0f;
+          background: var(--gold-light);
           font-weight: 900;
         }
 
         .ad-calendar-days button.is-selected {
-          color: white;
+          color: #fff;
           background: var(--navy);
           border-color: var(--navy);
-          box-shadow: 0 4px 10px rgba(32,41,69,.22);
+          box-shadow: 0 5px 12px rgba(32,41,69,.28);
         }
 
-        .ad-calendar-days button.is-selected:hover {
-          color: white;
-          background: var(--navy-2);
-        }
+        .ad-calendar-days button.is-selected:hover { color: #fff; background: var(--navy-2); }
 
         .ad-selected-date {
           margin-top: 17px;
-          padding: 13px;
-
-          border: 1px solid #dce5f3;
-          border-radius: 12px;
-
-          background: #f3f6fc;
+          padding: 13px 15px;
+          border-radius: 13px;
+          background: linear-gradient(110deg, var(--navy), var(--navy-2));
+          border-left: 4px solid var(--gold);
         }
 
         .ad-selected-date span {
           display: block;
           margin-bottom: 6px;
-
-          color: #7082a8;
+          color: var(--gold-soft);
           font-size: 9px;
           font-weight: 900;
           letter-spacing: 1px;
         }
 
         .ad-selected-date strong {
-          color: var(--navy);
+          color: #fff;
           font-size: 11px;
+          font-weight: 800;
           line-height: 1.6;
         }
 
         /* =========================================
-           MARKS SECTION
+           MARKS
         ========================================= */
 
-        .ad-marks-section {
-          margin-top: 31px;
-        }
+        .ad-marks-section { margin-top: 31px; }
 
         .ad-marks-grid {
           display: grid;
-          grid-template-columns: repeat(2,minmax(0,1fr));
+          grid-template-columns: repeat(2, minmax(0,1fr));
           gap: 17px;
         }
 
         .ad-mark-card {
           position: relative;
           overflow: hidden;
-
           min-height: 230px;
           padding: 24px;
-
           display: flex;
           flex-direction: column;
           align-items: flex-start;
-
           text-align: left;
-
-          border: 1px solid #dce1ec;
+          border: 1.5px solid var(--border);
           border-radius: 21px;
-
-          background: white;
-
-          box-shadow: 0 7px 20px rgba(32,41,69,.06);
-
-          transition:
-            transform .35s cubic-bezier(.2,.8,.2,1),
-            box-shadow .35s ease,
-            border-color .35s ease;
+          background: #fff;
+          box-shadow: 0 8px 22px rgba(32,41,69,.09);
+          transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, border-color .35s ease;
         }
 
         .ad-mark-card::after {
           content: "";
           position: absolute;
-          width: 150px;
-          height: 150px;
-          right: -65px;
-          bottom: -85px;
+          width: 150px; height: 150px;
+          right: -65px; bottom: -85px;
           border-radius: 50%;
-          background: rgba(193,154,82,.09);
+          background: rgba(193,154,82,.12);
           transition: .4s ease;
         }
 
         .ad-mark-card:hover {
           transform: translateY(-7px);
-          box-shadow: 0 16px 30px rgba(32,41,69,.12);
-          border-color: #c1cada;
+          border-color: var(--navy);
+          box-shadow: 0 18px 34px rgba(32,41,69,.18);
         }
 
-        .ad-mark-card:hover::after {
-          transform: scale(1.7);
-        }
+        .ad-mark-card:hover::after { transform: scale(1.7); }
 
         .ad-mark-card.ca {
-          border-top: 4px solid #c19a52;
-          background: linear-gradient(
-            145deg,
-            #fffefa,
-            #fbf7ed
-          );
+          border-top: 5px solid var(--gold);
+          background: linear-gradient(145deg, #fffdf6, #fbf0d6);
         }
 
         .ad-mark-card.university {
-          border-top: 4px solid #7186c1;
-          background: linear-gradient(
-            145deg,
-            #ffffff,
-            #f1f4fc
-          );
+          border-top: 5px solid var(--navy);
+          background: linear-gradient(145deg, #ffffff, #e9eefb);
         }
 
         .ad-mark-icon {
-          width: 52px;
-          height: 52px;
-
+          width: 52px; height: 52px;
           display: grid;
           place-items: center;
-
           margin-bottom: 19px;
-
           border-radius: 17px;
         }
 
-        .ad-mark-card.ca .ad-mark-icon {
-          color: #a47c35;
-          background: #f7ecd3;
-        }
-
-        .ad-mark-card.university .ad-mark-icon {
-          color: #5872ad;
-          background: #e3eafa;
-        }
+        .ad-mark-card.ca .ad-mark-icon { color: #6b4a0f; background: #f7e6bd; }
+        .ad-mark-card.university .ad-mark-icon { color: var(--gold-soft); background: var(--navy); }
 
         .ad-mark-kicker {
-          color: #9a7a44;
+          color: var(--gold-dark);
           font-size: 9px;
           font-weight: 900;
           letter-spacing: 1.2px;
@@ -1692,8 +1404,9 @@ export default function StudentDashboard() {
 
         .ad-mark-card > p {
           margin: 9px 0 19px;
-          color: #777f91;
+          color: var(--muted);
           font-size: 11px;
+          font-weight: 600;
           line-height: 1.7;
         }
 
@@ -1701,37 +1414,34 @@ export default function StudentDashboard() {
           display: inline-flex;
           align-items: center;
           gap: 8px;
-
           margin-top: auto;
-
-          color: var(--navy);
+          padding: 9px 15px;
+          border-radius: 12px;
+          color: #fff;
+          background: var(--navy);
           font-size: 11px;
           font-weight: 850;
-
           transition: .25s ease;
         }
 
         .ad-mark-card:hover .ad-mark-action {
           gap: 13px;
-          color: #a47c35;
+          color: var(--navy-dark);
+          background: var(--gold);
         }
 
         .ad-disclaimer {
           display: flex;
           align-items: flex-start;
           gap: 8px;
-
           margin: 14px 0 0;
-
-          color: #858ba0;
+          color: var(--muted);
           font-size: 10px;
+          font-weight: 600;
           line-height: 1.7;
         }
 
-        .ad-disclaimer svg {
-          flex-shrink: 0;
-          color: var(--mint-dark);
-        }
+        .ad-disclaimer svg { flex-shrink: 0; color: var(--mint-dark); }
 
         /* =========================================
            SECURITY STRIP
@@ -1741,76 +1451,52 @@ export default function StudentDashboard() {
           display: flex;
           align-items: center;
           gap: 18px;
-
           margin-top: 30px;
           padding: 22px 25px;
-
-          border: 1px solid #cbd4e6;
+          border-left: 6px solid var(--gold);
           border-radius: 19px;
-
-          background: linear-gradient(
-            110deg,
-            #202945,
-            #303d62
-          );
-
-          color: white;
-
-          box-shadow: 0 8px 20px rgba(32,41,69,.13);
-
+          background:
+            radial-gradient(circle at 100% 0%, rgba(193,154,82,.2), transparent 40%),
+            linear-gradient(110deg, #151c33, #202945 60%, #303b5d);
+          color: #fff;
+          box-shadow: 0 12px 28px rgba(32,41,69,.24);
           transition: .3s ease;
         }
 
-        .ad-security:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 13px 26px rgba(32,41,69,.18);
-        }
+        .ad-security:hover { transform: translateY(-3px); box-shadow: 0 18px 34px rgba(32,41,69,.30); }
 
         .ad-security-icon {
-          width: 51px;
-          height: 51px;
+          width: 51px; height: 51px;
           flex-shrink: 0;
-
           display: grid;
           place-items: center;
-
-          color: #e8ca8c;
+          color: var(--gold-soft);
           background: rgba(255,255,255,.1);
-
-          border: 1px solid rgba(255,255,255,.14);
+          border: 1.5px solid rgba(233,203,140,.5);
           border-radius: 16px;
         }
 
-        .ad-security-copy strong {
-          display: block;
-          color: white;
-          font-size: 13px;
-          font-weight: 850;
-        }
+        .ad-security-copy strong { display: block; color: #fff; font-size: 13px; font-weight: 850; }
 
         .ad-security-copy p {
           margin: 6px 0 0;
-          color: rgba(255,255,255,.69);
+          color: #d3daec;
           font-size: 10px;
+          font-weight: 500;
           line-height: 1.7;
         }
 
         .ad-security-badge {
           margin-left: auto;
           flex-shrink: 0;
-
           display: flex;
           align-items: center;
           gap: 7px;
-
           padding: 9px 13px;
-
-          color: #b9e7cf;
-          background: rgba(89,178,130,.14);
-
-          border: 1px solid rgba(130,210,163,.23);
+          color: #fff;
+          background: #1f7a50;
+          border: 1.5px solid #4aae7e;
           border-radius: 30px;
-
           font-size: 10px;
           font-weight: 800;
         }
@@ -1825,38 +1511,32 @@ export default function StudentDashboard() {
           justify-content: space-between;
           flex-wrap: wrap;
           gap: 15px;
-
           margin-top: 27px;
           padding: 19px 5px 5px;
-
-          border-top: 1px solid rgba(32,41,69,.12);
-
-          color: #858ba0;
+          border-top: 1.5px solid rgba(32,41,69,.16);
+          color: var(--muted);
           font-size: 10px;
+          font-weight: 600;
         }
 
         .ad-footer button {
           display: inline-flex;
           align-items: center;
           gap: 7px;
-
           padding: 9px 15px;
-
-          color: var(--navy);
-          background: white;
-
-          border: 1px solid #dce1ec;
+          color: #fff;
+          background: var(--navy);
+          border: 1.5px solid var(--navy);
           border-radius: 30px;
-
           font-size: 10px;
           font-weight: 800;
-
           transition: .25s ease;
         }
 
         .ad-footer button:hover {
-          color: white;
-          background: var(--navy);
+          color: var(--navy-dark);
+          background: var(--gold);
+          border-color: var(--gold);
           transform: translateY(-2px);
         }
 
@@ -1867,32 +1547,20 @@ export default function StudentDashboard() {
         .ad-help-panel {
           position: fixed;
           z-index: 100;
-          right: 25px;
-          bottom: 25px;
-
+          right: 25px; bottom: 25px;
           width: min(350px, calc(100vw - 30px));
-
-          padding: 21px;
-
-          border: 1px solid #d9dfeb;
+          padding: 0 21px 21px;
+          overflow: hidden;
+          border: 1.5px solid var(--gold);
           border-radius: 19px;
-
-          background: white;
-
-          box-shadow: 0 18px 50px rgba(32,41,69,.2);
-
+          background: #fff;
+          box-shadow: 0 22px 60px rgba(32,41,69,.34);
           animation: helpEnter .3s ease both;
         }
 
         @keyframes helpEnter {
-          from {
-            opacity: 0;
-            transform: translateY(15px) scale(.96);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-          }
+          from { opacity: 0; transform: translateY(15px) scale(.96); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
         .ad-help-header {
@@ -1900,31 +1568,31 @@ export default function StudentDashboard() {
           align-items: center;
           justify-content: space-between;
           gap: 10px;
+          margin: 0 -21px;
+          padding: 16px 21px;
+          background: linear-gradient(110deg, var(--navy-dark), var(--navy));
+          border-bottom: 3px solid var(--gold);
         }
 
-        .ad-help-header h3 {
-          margin: 0;
-          color: var(--navy);
-          font-size: 18px;
-          font-weight: 850;
-        }
+        .ad-help-header h3 { margin: 0; color: #fff; font-size: 18px; font-weight: 850; }
 
         .ad-help-close {
-          width: 34px;
-          height: 34px;
+          width: 34px; height: 34px;
           display: grid;
           place-items: center;
-
-          color: var(--navy);
-          background: #f0f2f7;
-          border: none;
+          color: #fff;
+          background: rgba(255,255,255,.12);
+          border: 1.5px solid rgba(255,255,255,.3);
           border-radius: 10px;
         }
 
+        .ad-help-close:hover { color: var(--navy-dark); background: var(--gold); border-color: var(--gold); }
+
         .ad-help-panel p {
-          margin: 15px 0;
-          color: #777f91;
+          margin: 16px 0;
+          color: var(--muted);
           font-size: 12px;
+          font-weight: 500;
           line-height: 1.8;
         }
 
@@ -1932,17 +1600,17 @@ export default function StudentDashboard() {
           display: inline-flex;
           align-items: center;
           gap: 7px;
-
-          padding: 9px 15px;
-
-          color: white;
+          padding: 10px 16px;
+          color: #fff;
           background: var(--navy);
           border: none;
           border-radius: 30px;
-
           font-size: 11px;
           font-weight: 800;
+          transition: .2s ease;
         }
+
+        .ad-help-done:hover { color: var(--navy-dark); background: var(--gold); }
 
         /* =========================================
            ACCESSIBILITY
@@ -1951,108 +1619,173 @@ export default function StudentDashboard() {
         .academic-dashboard button:focus-visible,
         .academic-dashboard a:focus-visible,
         .academic-dashboard select:focus-visible {
-          outline: 3px solid rgba(193,154,82,.7);
+          outline: 3px solid var(--gold);
           outline-offset: 3px;
         }
 
         /* =========================================
-           LARGE SCREENS
+           DESKTOP: larger type and spacing
         ========================================= */
 
-        @media (min-width: 1450px) {
-          .ad-content {
-            padding-left: 48px;
-            padding-right: 48px;
-          }
+        @media (min-width: 901px) {
+          .academic-dashboard svg { zoom: 1.35; }
 
-          .ad-hero {
-            min-height: 290px;
-          }
+          .ad-main { max-width: 2200px; }
+          .ad-content { padding: 36px 54px 50px; }
 
-          .ad-panel {
-            padding: 28px;
-          }
+          .ad-topbar { height: 96px; padding: 0 54px; }
+          .ad-top-left, .ad-top-right { gap: 22px; }
+          .ad-brand-icon { width: 62px; height: 62px; border-radius: 20px; }
+          .ad-brand-copy strong { font-size: 20px; }
+          .ad-brand-copy span { font-size: 13px; margin-top: 4px; }
+          .ad-breadcrumb { font-size: 17px; margin-left: 28px; }
+          .ad-menu-button { width: 56px; height: 56px; border-radius: 17px; }
+          .ad-notification { width: 58px; height: 58px; border-radius: 19px; }
+          .ad-avatar { width: 60px; height: 60px; font-size: 19px; border-radius: 21px; }
+          .ad-notification-dot { width: 12px; height: 12px; top: 11px; right: 12px; }
+          .ad-secure { font-size: 15px; gap: 10px; }
+
+          .ad-preview { padding: 18px 24px; font-size: 17px; border-radius: 18px; }
+
+          .ad-hero { min-height: 380px; padding: 58px 70px; border-radius: 38px; gap: 44px; }
+          .ad-hero-copy { max-width: 1050px; }
+          .ad-eyebrow { padding: 11px 19px; font-size: 14px; gap: 12px; }
+          .ad-hero h1 { margin: 30px 0 14px; font-size: clamp(46px, 5.4vw, 68px); }
+          .ad-hero-description { max-width: 860px; font-size: 19px; }
+          .ad-hero-meta { gap: 14px; margin-top: 32px; }
+          .ad-meta-pill { padding: 13px 19px; font-size: 16px; gap: 12px; }
+          .ad-hero-art { width: 265px; height: 265px; }
+          .ad-hero-ring.two { inset: 26px; }
+          .ad-hero-book { width: 150px; height: 150px; border-radius: 42px; }
+          .ad-hero-ribbon { right: 50px; padding: 14px 24px; font-size: 14px; border-radius: 0 0 17px 17px; }
+          .ad-hero::after { font-size: 38px; }
+
+          .ad-section-title { margin-bottom: 26px; }
+          .ad-section-title > div > span { font-size: 14px; padding-left: 40px; margin-bottom: 10px; }
+          .ad-section-title > div > span::before { width: 30px; }
+          .ad-section-title h2 { font-size: 35px; }
+          .ad-section-title p { font-size: 17px; margin-top: 8px; }
+          .ad-text-link { font-size: 17px; padding: 13px 22px; gap: 10px; }
+
+          .ad-overview { gap: 25px; margin: 34px 0 50px; }
+          .ad-overview-card { min-height: 180px; padding: 30px; gap: 23px; border-radius: 28px; }
+          .ad-overview-icon { width: 76px; height: 76px; border-radius: 24px; }
+          .ad-overview-copy span { font-size: 15px; margin-bottom: 9px; }
+          .ad-overview-copy strong { font-size: 26px; }
+          .ad-overview-copy small { font-size: 14px; margin-top: 7px; }
+          .ad-overview-check { top: 20px; right: 20px; }
+
+          .ad-workspace { grid-template-columns: minmax(0, 1.65fr) minmax(430px, .8fr); gap: 34px; }
+          .ad-primary-column, .ad-side-column { gap: 42px; }
+          .ad-panel { padding: 36px; border-radius: 30px; }
+
+          .ad-routine-heading { margin-bottom: 28px; gap: 16px; }
+          .ad-routine-date { padding: 12px 19px; font-size: 15px; gap: 11px; }
+          .ad-routine-sections { gap: 21px; }
+          .ad-section-card { padding: 24px; border-radius: 24px; }
+          .ad-section-card-header { padding: 14px 18px; margin: -8px -8px 10px; border-radius: 16px; }
+          .ad-section-card-header strong { font-size: 19px; }
+          .ad-class-count { padding: 8px 14px; font-size: 14px; }
+          .ad-class-item { grid-template-columns: 108px minmax(0,1fr); gap: 18px; padding: 22px 0; }
+          .ad-class-time { font-size: 15px; gap: 7px; }
+          .ad-class-time small { font-size: 14px; }
+          .ad-class-details strong { font-size: 18px; }
+          .ad-class-details p { font-size: 16px; margin: 8px 0; }
+          .ad-class-details small { font-size: 14px; padding: 7px 12px; border-radius: 10px; }
+          .ad-empty-classes { min-height: 150px; font-size: 16px; gap: 14px; }
+
+          .ad-date-widget { padding: 36px; border-radius: 30px; }
+          .ad-date-widget-top > span { font-size: 14px; }
+          .ad-date-widget-icon { width: 62px; height: 62px; border-radius: 20px; }
+          .ad-date-main { gap: 25px; margin-top: 30px; }
+          .ad-date-number { width: 115px; height: 122px; border-radius: 24px; gap: 7px; }
+          .ad-date-number strong { font-size: 50px; }
+          .ad-date-number span { font-size: 14px; }
+          .ad-date-copy h3 { font-size: 26px; margin-bottom: 9px; }
+          .ad-date-copy p { font-size: 15px; margin-bottom: 7px; }
+          .ad-date-footer { font-size: 15px; margin-top: 30px; padding-top: 22px; gap: 12px; }
+
+          .ad-calendar-panel { padding: 32px; border-radius: 30px; }
+          .ad-calendar-header { margin-bottom: 26px; }
+          .ad-calendar-header span { font-size: 14px; }
+          .ad-calendar-header h3 { font-size: 27px; }
+          .ad-today-button { padding: 11px 18px; font-size: 14px; }
+          .ad-calendar-controls { grid-template-columns: 50px minmax(0,1fr) minmax(0,.8fr) 50px; gap: 10px; margin-bottom: 25px; }
+          .ad-calendar-controls button { width: 50px; height: 50px; border-radius: 15px; }
+          .ad-calendar-controls select { font-size: 15px; padding: 0 10px; border-radius: 13px; }
+          .ad-calendar-grid { gap: 7px; }
+          .ad-calendar-weekdays span { height: 40px; font-size: 14px; }
+          .ad-calendar-days button, .ad-calendar-blank { border-radius: 15px; }
+          .ad-calendar-days button { font-size: 15px; }
+          .ad-selected-date { margin-top: 25px; padding: 19px 22px; border-radius: 18px; }
+          .ad-selected-date span { font-size: 14px; margin-bottom: 8px; }
+          .ad-selected-date strong { font-size: 16px; }
+
+          .ad-marks-section { margin-top: 46px; }
+          .ad-marks-grid { gap: 25px; }
+          .ad-mark-card { min-height: 340px; padding: 36px; border-radius: 30px; }
+          .ad-mark-card::after { width: 225px; height: 225px; right: -95px; bottom: -125px; }
+          .ad-mark-icon { width: 76px; height: 76px; margin-bottom: 28px; border-radius: 24px; }
+          .ad-mark-kicker { font-size: 14px; }
+          .ad-mark-card > strong { font-size: 31px; margin-top: 12px; }
+          .ad-mark-card > p { font-size: 16px; margin: 13px 0 28px; }
+          .ad-mark-action { font-size: 16px; padding: 13px 22px; border-radius: 16px; gap: 12px; }
+          .ad-disclaimer { font-size: 15px; gap: 12px; margin-top: 21px; }
+
+          .ad-security { gap: 26px; margin-top: 44px; padding: 32px 38px; border-radius: 28px; }
+          .ad-security-icon { width: 76px; height: 76px; border-radius: 24px; }
+          .ad-security-copy strong { font-size: 20px; }
+          .ad-security-copy p { font-size: 15px; margin-top: 9px; }
+          .ad-security-badge { font-size: 15px; padding: 13px 20px; gap: 10px; }
+
+          .ad-footer { gap: 22px; margin-top: 40px; padding: 28px 8px 8px; font-size: 15px; }
+          .ad-footer button { font-size: 15px; padding: 13px 22px; gap: 10px; }
+
+          .ad-help-panel { right: 36px; bottom: 36px; width: min(780px, calc(100vw - 72px)); max-height: 80vh; overflow-y: auto; padding: 0 40px 38px; border-radius: 28px; }
+          .ad-help-header { margin: 0 -40px; padding: 26px 40px; }
+          .ad-help-header h3 { font-size: 29px; }
+          .ad-help-close { width: 50px; height: 50px; border-radius: 15px; }
+          .ad-help-panel p { font-size: 19px; margin: 26px 0; }
+          .ad-help-done { font-size: 16px; padding: 14px 24px; gap: 10px; }
+        }
+
+        @media (min-width: 901px) and (max-width: 1100px) {
+          .ad-content { padding: 30px 30px 42px; }
+          .ad-topbar { padding: 0 30px; }
+          .ad-workspace { grid-template-columns: minmax(0,1fr) minmax(360px,.8fr); gap: 24px; }
+          .ad-hero { padding: 46px; }
+          .ad-hero-art { width: 210px; height: 210px; }
+          .ad-hero-book { width: 125px; height: 125px; }
+          .ad-panel { padding: 26px; }
         }
 
         /* =========================================
            TABLET
         ========================================= */
 
-        @media (max-width: 1050px) {
-          .ad-content {
-            padding: 23px 23px 30px;
-          }
-
-          .ad-topbar {
-            padding: 0 23px;
-          }
-
-          .ad-hero {
-            padding: 35px;
-          }
-
-          .ad-hero-art {
-            width: 145px;
-            height: 145px;
-          }
-
-          .ad-hero-book {
-            width: 85px;
-            height: 85px;
-          }
-
-          .ad-workspace {
-            grid-template-columns:
-              minmax(0,1fr)
-              minmax(270px,.8fr);
-            gap: 17px;
-          }
-
-          .ad-panel {
-            padding: 19px;
-          }
-
-          .ad-section-card {
-            padding: 13px;
-          }
+        @media (max-width: 1050px) and (min-width: 601px) {
+          .ad-content { padding: 23px 23px 30px; }
+          .ad-topbar { padding: 0 23px; }
+          .ad-hero { padding: 35px; }
+          .ad-hero-art { width: 145px; height: 145px; }
+          .ad-hero-book { width: 85px; height: 85px; }
         }
 
         @media (max-width: 820px) {
-          .ad-workspace {
-            grid-template-columns: 1fr;
-          }
+          .ad-workspace { grid-template-columns: 1fr; }
 
           .ad-side-column {
             display: grid;
-            grid-template-columns: repeat(2,minmax(0,1fr));
+            grid-template-columns: repeat(2, minmax(0,1fr));
             align-items: start;
           }
 
-          .ad-calendar-panel {
-            grid-column: span 2;
-          }
-
-          .ad-date-widget {
-            min-height: 100%;
-          }
-
-          .ad-overview {
-            gap: 11px;
-          }
-
-          .ad-overview-card {
-            padding: 15px;
-            gap: 11px;
-          }
-
-          .ad-overview-icon {
-            width: 44px;
-            height: 44px;
-          }
-
-          .ad-overview-copy strong {
-            font-size: 15px;
-          }
+          .ad-calendar-panel { grid-column: span 2; }
+          .ad-date-widget { min-height: 100%; }
+          .ad-overview { gap: 11px; }
+          .ad-overview-card { padding: 15px; gap: 11px; }
+          .ad-overview-icon { width: 44px; height: 44px; }
+          .ad-overview-copy strong { font-size: 15px; }
         }
 
         /* =========================================
@@ -2060,218 +1793,63 @@ export default function StudentDashboard() {
         ========================================= */
 
         @media (max-width: 600px) {
-          .ad-content {
-            padding: 17px 13px 25px;
-          }
+          .ad-content { padding: 17px 13px 25px; }
+          .ad-topbar { height: 64px; padding: 0 13px; }
+          .ad-top-left, .ad-top-right { gap: 9px; }
+          .ad-brand-icon { width: 37px; height: 37px; }
+          .ad-brand-copy strong { font-size: 12px; }
+          .ad-brand-copy span { font-size: 8px; }
+          .ad-breadcrumb, .ad-secure { display: none; }
+          .ad-avatar, .ad-notification { width: 37px; height: 37px; }
 
-          .ad-topbar {
-            height: 64px;
-            padding: 0 13px;
-          }
+          .ad-hero { min-height: 0; padding: 27px 21px; border-radius: 20px; }
+          .ad-hero h1 { margin-top: 19px; font-size: 32px; }
+          .ad-hero-description { font-size: 11px; }
+          .ad-hero-art { display: none; }
+          .ad-hero-ribbon { right: 13px; font-size: 8px; }
+          .ad-hero-meta { margin-top: 17px; gap: 8px; }
+          .ad-meta-pill { padding: 8px 10px; font-size: 9px; }
 
-          .ad-top-left,
-          .ad-top-right {
-            gap: 9px;
-          }
+          .ad-overview { grid-template-columns: 1fr; gap: 10px; margin: 17px 0 27px; }
+          .ad-overview-card { min-height: 91px; padding: 15px; border-radius: 16px; }
+          .ad-overview-copy strong { font-size: 16px; }
 
-          .ad-brand-icon {
-            width: 37px;
-            height: 37px;
-          }
+          .ad-section-title h2 { font-size: 21px; }
+          .ad-section-title p { font-size: 11px; }
+          .ad-text-link { padding: 8px 12px; font-size: 11px; }
 
-          .ad-brand-copy strong {
-            font-size: 12px;
-          }
+          .ad-workspace { gap: 22px; }
+          .ad-primary-column, .ad-side-column { gap: 22px; }
+          .ad-panel { padding: 16px; border-radius: 17px; }
 
-          .ad-brand-copy span {
-            font-size: 8px;
-          }
+          .ad-routine-heading { align-items: flex-start; flex-direction: column; }
+          .ad-routine-sections { grid-template-columns: 1fr; }
+          .ad-section-card { padding: 15px; }
 
-          .ad-breadcrumb,
-          .ad-secure {
-            display: none;
-          }
+          .ad-side-column { display: flex; }
+          .ad-calendar-panel { width: 100%; }
+          .ad-date-widget { padding: 20px; }
 
-          .ad-avatar,
-          .ad-notification {
-            width: 37px;
-            height: 37px;
-          }
+          .ad-marks-section { margin-top: 26px; }
+          .ad-marks-grid { grid-template-columns: 1fr; gap: 12px; }
+          .ad-mark-card { min-height: 205px; padding: 20px; }
 
-          .ad-hero {
-            min-height: 0;
-            padding: 27px 21px;
-            border-radius: 20px;
-          }
+          .ad-security { align-items: flex-start; padding: 17px; gap: 12px; }
+          .ad-security-icon { width: 42px; height: 42px; }
+          .ad-security-badge { display: none; }
 
-          .ad-hero h1 {
-            margin-top: 19px;
-            font-size: 32px;
-          }
-
-          .ad-hero-description {
-            font-size: 11px;
-          }
-
-          .ad-hero-art {
-            display: none;
-          }
-
-          .ad-hero-ribbon {
-            right: 13px;
-            font-size: 8px;
-          }
-
-          .ad-hero-meta {
-            margin-top: 17px;
-            gap: 8px;
-          }
-
-          .ad-meta-pill {
-            padding: 8px 10px;
-            font-size: 9px;
-          }
-
-          .ad-overview {
-            grid-template-columns: 1fr;
-            gap: 10px;
-            margin: 17px 0 27px;
-          }
-
-          .ad-overview-card {
-            min-height: 91px;
-            padding: 15px;
-            border-radius: 16px;
-          }
-
-          .ad-overview-copy strong {
-            font-size: 16px;
-          }
-
-          .ad-section-title h2 {
-            font-size: 21px;
-          }
-
-          .ad-section-title p {
-            font-size: 11px;
-          }
-
-          .ad-workspace {
-            gap: 22px;
-          }
-
-          .ad-primary-column,
-          .ad-side-column {
-            gap: 22px;
-          }
-
-          .ad-panel {
-            padding: 16px;
-            border-radius: 17px;
-          }
-
-          .ad-routine-heading {
-            align-items: flex-start;
-            flex-direction: column;
-          }
-
-          .ad-routine-sections {
-            grid-template-columns: 1fr;
-          }
-
-          .ad-section-card {
-            padding: 15px;
-          }
-
-          .ad-side-column {
-            display: flex;
-          }
-
-          .ad-calendar-panel {
-            width: 100%;
-          }
-
-          .ad-date-widget {
-            padding: 20px;
-          }
-
-          .ad-marks-section {
-            margin-top: 26px;
-          }
-
-          .ad-marks-grid {
-            grid-template-columns: 1fr;
-            gap: 12px;
-          }
-
-          .ad-mark-card {
-            min-height: 205px;
-            padding: 20px;
-          }
-
-          .ad-security {
-            align-items: flex-start;
-            padding: 17px;
-            gap: 12px;
-          }
-
-          .ad-security-icon {
-            width: 42px;
-            height: 42px;
-          }
-
-          .ad-security-badge {
-            display: none;
-          }
-
-          .ad-footer {
-            justify-content: center;
-            text-align: center;
-            flex-direction: column;
-            gap: 12px;
-          }
-
-          .ad-help-panel {
-            right: 15px;
-            bottom: 15px;
-          }
+          .ad-footer { justify-content: center; text-align: center; flex-direction: column; gap: 12px; }
+          .ad-help-panel { right: 15px; bottom: 15px; }
         }
-
-        /* =========================================
-           VERY SMALL MOBILE
-        ========================================= */
 
         @media (max-width: 360px) {
-          .ad-content {
-            padding-left: 10px;
-            padding-right: 10px;
-          }
-
-          .ad-hero h1 {
-            font-size: 28px;
-          }
-
-          .ad-hero {
-            padding: 25px 16px;
-          }
-
-          .ad-calendar-controls {
-            grid-template-columns: 30px minmax(0,1fr) minmax(0,.8fr) 30px;
-            gap: 4px;
-          }
-
-          .ad-calendar-controls button {
-            width: 30px;
-          }
-
-          .ad-calendar-grid {
-            gap: 3px;
-          }
+          .ad-content { padding-left: 10px; padding-right: 10px; }
+          .ad-hero h1 { font-size: 28px; }
+          .ad-hero { padding: 25px 16px; }
+          .ad-calendar-controls { grid-template-columns: 30px minmax(0,1fr) minmax(0,.8fr) 30px; gap: 4px; }
+          .ad-calendar-controls button { width: 30px; }
+          .ad-calendar-grid { gap: 3px; }
         }
-
-        /* =========================================
-           REDUCED MOTION
-        ========================================= */
 
         @media (prefers-reduced-motion: reduce) {
           .academic-dashboard *,
@@ -2282,811 +1860,6 @@ export default function StudentDashboard() {
             transition-duration: .01ms !important;
             scroll-behavior: auto !important;
           }
-        }
-
-        /* =====================================================
-           UI UPGRADE  (styling only - appended last so it wins)
-           Tweak: SCALE sizes are the numbers in the
-           "UI UPGRADE - 150% SCALE" block below (screens > 900px).
-           ===================================================== */
-
-        @keyframes uiUpgradePop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
-        @keyframes uiUpgradeFade { from { opacity: 0; } to { opacity: 1; } }
-
-        /* ---- UI UPGRADE - 150% SCALE (only above 900px) ---- */
-        @media (min-width: 901px) {
-                  .ad-orb-one {
-                    width: 540px;
-                    height: 540px;
-                    top: 150px;
-                    left: -285px;
-                  }
-                  .ad-orb-two {
-                    width: 675px;
-                    height: 675px;
-                    right: -330px;
-                    top: 630px;
-                  }
-                  .ad-orb-three {
-                    width: 330px;
-                    height: 330px;
-                    bottom: -180px;
-                  }
-                  .ad-main {
-                    max-width: 2370px;
-                  }
-                  .ad-content {
-                    padding: 37.5px 54px 52.5px;
-                  }
-                  .ad-topbar {
-                    height: 108px;
-                    padding: 0 54px;
-                    border-bottom-width: 1.5px;
-                  }
-                  .ad-top-left,
-                .ad-top-right {
-                    gap: 24px;
-                  }
-                  .ad-brand-icon {
-                    width: 64.5px;
-                    height: 64.5px;
-                    border-radius: 21px;
-                    box-shadow: 0 7.5px 21px rgba(32,41,69,.2);
-                  }
-                  .ad-brand-copy strong {
-                    font-size: 21px;
-                  }
-                  .ad-brand-copy span {
-                    margin-top: 4.5px;
-                    font-size: 15px;
-                    letter-spacing: 1.8px;
-                  }
-                  .ad-breadcrumb {
-                    gap: 13.5px;
-                    margin-left: 36px;
-                    font-size: 18px;
-                  }
-                  .ad-menu-button,
-                .ad-notification,
-                .ad-avatar {
-                    border-width: 1.5px;
-                  }
-                  .ad-menu-button {
-                    width: 60px;
-                    height: 60px;
-                    border-radius: 18px;
-                  }
-                  .ad-notification {
-                    width: 63px;
-                    height: 63px;
-                    border-radius: 21px;
-                  }
-                  .ad-notification:hover {
-                    transform: translateY(-4.5px);
-                    box-shadow: 0 10.5px 25.5px rgba(32,41,69,.12);
-                  }
-                  .ad-notification-dot {
-                    top: 12px;
-                    right: 13.5px;
-                    width: 12px;
-                    height: 12px;
-                    border-width: 3px;
-                  }
-                  .ad-avatar {
-                    width: 64.5px;
-                    height: 64.5px;
-                    font-size: 20px;
-                    border-radius: 22.5px;
-                    box-shadow: 0 6px 18px rgba(32,41,69,.16);
-                  }
-                  .ad-secure {
-                    gap: 10.5px;
-                    font-size: 16px;
-                  }
-                  .ad-preview {
-                    gap: 15px;
-                    padding: 19.5px 25.5px;
-                    margin-bottom: 30px;
-                    border-width: 1.5px;
-                    border-radius: 19.5px;
-                    font-size: 18px;
-                  }
-                  .ad-hero {
-                    gap: 45px;
-                    min-height: 397.5px;
-                    padding: 60px 72px;
-                    border-width: 1.5px;
-                    border-radius: 40.5px;
-                    box-shadow: 0 27px 63px rgba(32,41,69,.20),
-                    inset 0 1.5px rgba(255,255,255,.13);
-                  }
-                  .ad-hero::before {
-                    width: 645px;
-                    height: 645px;
-                    top: -420px;
-                    border-width: 1.5px;
-                    box-shadow: 0 0 0 45px rgba(255,255,255,.025),
-                    0 0 0 97.5px rgba(255,255,255,.025),
-                    0 0 0 150px rgba(255,255,255,.02);
-                  }
-                  .ad-hero::after {
-                    font-size: 39px;
-                  }
-                  .ad-hero-copy {
-                    max-width: 1095px;
-                  }
-                  .ad-eyebrow {
-                    gap: 13.5px;
-                    padding: 12px 19.5px;
-                    border-width: 1.5px;
-                    border-radius: 45px;
-                    font-size: 15px;
-                    letter-spacing: 2.55px;
-                  }
-                  .ad-hero h1 {
-                    margin: 33px 0 13.5px;
-                    font-size: clamp(46px, 6vw, 70px);
-                    letter-spacing: -2.7px;
-                  }
-                  .ad-hero-description {
-                    max-width: 885px;
-                    font-size: 20px;
-                  }
-                  .ad-hero-meta {
-                    gap: 15px;
-                    margin-top: 34.5px;
-                  }
-                  .ad-meta-pill {
-                    gap: 12px;
-                    padding: 13.5px 19.5px;
-                    border-width: 1.5px;
-                    border-radius: 45px;
-                    font-size: 16px;
-                  }
-                  .ad-hero-art {
-                    width: 277.5px;
-                    height: 277.5px;
-                  }
-                  .ad-hero-ring {
-                    border-width: 1.5px;
-                  }
-                  .ad-hero-ring.two {
-                    inset: 27px;
-                  }
-                  .ad-hero-book {
-                    width: 157.5px;
-                    height: 157.5px;
-                    border-width: 1.5px;
-                    border-radius: 45px;
-                    box-shadow: 0 18px 52.5px rgba(0,0,0,.25),
-                    inset 0 1.5px rgba(255,255,255,.3);
-                  }
-                  .ad-hero-ribbon {
-                    right: 51px;
-                    padding: 15px 25.5px;
-                    border-radius: 0 0 18px 18px;
-                    font-size: 15px;
-                    letter-spacing: 1.5px;
-                  }
-                  .ad-section-title {
-                    gap: 22.5px;
-                    margin-bottom: 27px;
-                  }
-                  .ad-section-title > div > span {
-                    margin-bottom: 10.5px;
-                    font-size: 15px;
-                    letter-spacing: 2.4px;
-                  }
-                  .ad-section-title h2 {
-                    font-size: 36px;
-                    letter-spacing: -0.9px;
-                  }
-                  .ad-section-title p {
-                    margin: 9px 0 0;
-                    font-size: 18px;
-                  }
-                  .ad-text-link {
-                    gap: 10.5px;
-                    font-size: 18px;
-                  }
-                  .ad-text-link:hover {
-                    gap: 18px;
-                  }
-                  .ad-overview {
-                    gap: 25.5px;
-                    margin: 34.5px 0 51px;
-                  }
-                  .ad-overview-card {
-                    min-height: 186px;
-                    padding: 31.5px;
-                    gap: 24px;
-                    border-width: 1.5px;
-                    border-radius: 30px;
-                    box-shadow: 0 9px 27px rgba(32,41,69,.06);
-                  }
-                  .ad-overview-card:hover {
-                    transform: translateY(-9px);
-                    box-shadow: 0 21px 42px rgba(32,41,69,.11);
-                  }
-                  .ad-overview-icon {
-                    width: 79.5px;
-                    height: 79.5px;
-                    border-radius: 25.5px;
-                  }
-                  .ad-overview-copy span {
-                    margin-bottom: 9px;
-                    font-size: 16px;
-                  }
-                  .ad-overview-copy strong {
-                    font-size: 27px;
-                  }
-                  .ad-overview-copy small {
-                    margin-top: 7.5px;
-                    font-size: 15px;
-                  }
-                  .ad-overview-check {
-                    top: 22.5px;
-                    right: 22.5px;
-                  }
-                  .ad-workspace {
-                    grid-template-columns: minmax(0, 1.65fr)
-                    minmax(435px, .8fr);
-                    gap: 34.5px;
-                  }
-                  .ad-primary-column,
-                .ad-side-column {
-                    gap: 42px;
-                  }
-                  .ad-panel {
-                    padding: 36px;
-                    border-width: 1.5px;
-                    border-radius: 31.5px;
-                    box-shadow: 0 10.5px 33px rgba(32,41,69,.07),
-                    inset 0 1.5px rgba(255,255,255,.9);
-                  }
-                  .ad-panel:hover {
-                    box-shadow: 0 19.5px 43.5px rgba(32,41,69,.10);
-                  }
-                  .ad-routine-heading {
-                    gap: 18px;
-                    margin-bottom: 28.5px;
-                  }
-                  .ad-routine-date {
-                    gap: 12px;
-                    padding: 12px 18px;
-                    border-width: 1.5px;
-                    border-radius: 45px;
-                    font-size: 15px;
-                  }
-                  .ad-routine-sections {
-                    gap: 21px;
-                  }
-                  .ad-section-card {
-                    padding: 25.5px;
-                    border-width: 1.5px;
-                    border-radius: 25.5px;
-                  }
-                  .ad-section-card:hover {
-                    transform: translateY(-4.5px);
-                    box-shadow: 0 13.5px 30px rgba(32,41,69,.07);
-                  }
-                  .ad-section-card-header {
-                    gap: 12px;
-                    padding-bottom: 19.5px;
-                    border-bottom-width: 1.5px;
-                  }
-                  .ad-section-card-header strong {
-                    font-size: 20px;
-                  }
-                  .ad-class-count {
-                    padding: 9px 13.5px;
-                    border-radius: 45px;
-                    font-size: 15px;
-                  }
-                  .ad-class-item {
-                    grid-template-columns: 109.5px minmax(0,1fr);
-                    gap: 18px;
-                    padding: 22.5px 0;
-                    border-bottom-width: 1.5px;
-                  }
-                  .ad-class-item:last-child {
-                    padding-bottom: 3px;
-                  }
-                  .ad-class-time {
-                    gap: 7.5px;
-                    font-size: 15px;
-                  }
-                  .ad-class-time small {
-                    font-size: 15px;
-                  }
-                  .ad-class-details strong {
-                    font-size: 18px;
-                  }
-                  .ad-class-details p {
-                    margin: 7.5px 0;
-                    font-size: 16px;
-                  }
-                  .ad-class-details small {
-                    padding: 7.5px 12px;
-                    border-radius: 10.5px;
-                    font-size: 15px;
-                  }
-                  .ad-empty-classes {
-                    gap: 15px;
-                    min-height: 150px;
-                    font-size: 16px;
-                  }
-                  .ad-date-widget {
-                    padding: 36px;
-                    border-width: 1.5px;
-                    border-radius: 31.5px;
-                    box-shadow: 0 13.5px 34.5px rgba(32,41,69,.07);
-                  }
-                  .ad-date-widget:hover {
-                    transform: translateY(-6px);
-                    box-shadow: 0 21px 40.5px rgba(32,41,69,.11);
-                  }
-                  .ad-date-widget-top > span {
-                    font-size: 15px;
-                    letter-spacing: 2.25px;
-                  }
-                  .ad-date-widget-icon {
-                    width: 63px;
-                    height: 63px;
-                    border-width: 1.5px;
-                    border-radius: 21px;
-                  }
-                  .ad-date-main {
-                    gap: 25.5px;
-                    margin-top: 30px;
-                  }
-                  .ad-date-number {
-                    width: 117px;
-                    height: 124.5px;
-                    gap: 7.5px;
-                    border-radius: 24px;
-                    box-shadow: 0 10.5px 24px rgba(32,41,69,.22);
-                  }
-                  .ad-date-number strong {
-                    font-size: 51px;
-                  }
-                  .ad-date-number span {
-                    font-size: 15px;
-                    letter-spacing: 2.25px;
-                  }
-                  .ad-date-copy h3 {
-                    margin: 0 0 9px;
-                    font-size: 27px;
-                  }
-                  .ad-date-copy p {
-                    margin: 0 0 7.5px;
-                    font-size: 15px;
-                  }
-                  .ad-date-footer {
-                    gap: 12px;
-                    margin-top: 30px;
-                    padding-top: 22.5px;
-                    border-top-width: 1.5px;
-                    font-size: 15px;
-                  }
-                  .ad-calendar-panel {
-                    padding: 33px;
-                    border-width: 1.5px;
-                    border-radius: 31.5px;
-                    box-shadow: 0 12px 34.5px rgba(32,41,69,.07);
-                  }
-                  .ad-calendar-header {
-                    gap: 15px;
-                    margin-bottom: 27px;
-                  }
-                  .ad-calendar-header span {
-                    margin-bottom: 7.5px;
-                    font-size: 15px;
-                    letter-spacing: 2.1px;
-                  }
-                  .ad-calendar-header h3 {
-                    font-size: 28px;
-                  }
-                  .ad-today-button {
-                    padding: 10.5px 16.5px;
-                    border-width: 1.5px;
-                    border-radius: 45px;
-                    font-size: 15px;
-                  }
-                  .ad-calendar-controls {
-                    grid-template-columns: 51px minmax(0,1fr) minmax(0,.8fr) 51px;
-                    gap: 10.5px;
-                    margin-bottom: 25.5px;
-                  }
-                  .ad-calendar-controls button {
-                    width: 51px;
-                    height: 51px;
-                    border-width: 1.5px;
-                    border-radius: 15px;
-                    font-size: 30px;
-                  }
-                  .ad-calendar-controls select {
-                    padding: 0 10.5px;
-                    border-width: 1.5px;
-                    border-radius: 13.5px;
-                    font-size: 15px;
-                  }
-                  .ad-calendar-grid {
-                    gap: 7.5px;
-                  }
-                  .ad-calendar-weekdays {
-                    margin-bottom: 12px;
-                  }
-                  .ad-calendar-weekdays span {
-                    height: 42px;
-                    font-size: 15px;
-                  }
-                  .ad-calendar-days button,
-                .ad-calendar-blank {
-                    border-radius: 15px;
-                  }
-                  .ad-calendar-days button {
-                    border-width: 1.5px;
-                    font-size: 15px;
-                  }
-                  .ad-calendar-days button.is-today {
-                    border-width: 1.5px;
-                  }
-                  .ad-calendar-days button.is-selected {
-                    box-shadow: 0 6px 15px rgba(32,41,69,.22);
-                  }
-                  .ad-selected-date {
-                    margin-top: 25.5px;
-                    padding: 19.5px;
-                    border-width: 1.5px;
-                    border-radius: 18px;
-                  }
-                  .ad-selected-date span {
-                    margin-bottom: 9px;
-                    font-size: 15px;
-                    letter-spacing: 1.5px;
-                  }
-                  .ad-selected-date strong {
-                    font-size: 16px;
-                  }
-                  .ad-marks-section {
-                    margin-top: 46.5px;
-                  }
-                  .ad-marks-grid {
-                    gap: 25.5px;
-                  }
-                  .ad-mark-card {
-                    min-height: 345px;
-                    padding: 36px;
-                    border-width: 1.5px;
-                    border-radius: 31.5px;
-                    box-shadow: 0 10.5px 30px rgba(32,41,69,.06);
-                  }
-                  .ad-mark-card::after {
-                    width: 225px;
-                    height: 225px;
-                    right: -97.5px;
-                    bottom: -127.5px;
-                  }
-                  .ad-mark-card:hover {
-                    transform: translateY(-10.5px);
-                    box-shadow: 0 24px 45px rgba(32,41,69,.12);
-                  }
-                  .ad-mark-card.ca {
-                    border-top-width: 6px;
-                  }
-                  .ad-mark-card.university {
-                    border-top-width: 6px;
-                  }
-                  .ad-mark-icon {
-                    width: 78px;
-                    height: 78px;
-                    margin-bottom: 28.5px;
-                    border-radius: 25.5px;
-                  }
-                  .ad-mark-kicker {
-                    font-size: 15px;
-                    letter-spacing: 1.8px;
-                  }
-                  .ad-mark-card > strong {
-                    margin-top: 12px;
-                    font-size: 32px;
-                  }
-                  .ad-mark-card > p {
-                    margin: 13.5px 0 28.5px;
-                    font-size: 16px;
-                  }
-                  .ad-mark-action {
-                    gap: 12px;
-                    font-size: 16px;
-                  }
-                  .ad-mark-card:hover .ad-mark-action {
-                    gap: 19.5px;
-                  }
-                  .ad-disclaimer {
-                    gap: 12px;
-                    margin: 21px 0 0;
-                    font-size: 15px;
-                  }
-                  .ad-security {
-                    gap: 27px;
-                    margin-top: 45px;
-                    padding: 33px 37.5px;
-                    border-width: 1.5px;
-                    border-radius: 28.5px;
-                    box-shadow: 0 12px 30px rgba(32,41,69,.13);
-                  }
-                  .ad-security:hover {
-                    transform: translateY(-4.5px);
-                    box-shadow: 0 19.5px 39px rgba(32,41,69,.18);
-                  }
-                  .ad-security-icon {
-                    width: 76.5px;
-                    height: 76.5px;
-                    border-width: 1.5px;
-                    border-radius: 24px;
-                  }
-                  .ad-security-copy strong {
-                    font-size: 20px;
-                  }
-                  .ad-security-copy p {
-                    margin: 9px 0 0;
-                    font-size: 15px;
-                  }
-                  .ad-security-badge {
-                    gap: 10.5px;
-                    padding: 13.5px 19.5px;
-                    border-width: 1.5px;
-                    border-radius: 45px;
-                    font-size: 15px;
-                  }
-                  .ad-footer {
-                    gap: 22.5px;
-                    margin-top: 40.5px;
-                    padding: 28.5px 7.5px 7.5px;
-                    border-top-width: 1.5px;
-                    font-size: 15px;
-                  }
-                  .ad-footer button {
-                    gap: 10.5px;
-                    padding: 13.5px 22.5px;
-                    border-width: 1.5px;
-                    border-radius: 45px;
-                    font-size: 15px;
-                  }
-                  .ad-footer button:hover {
-                    transform: translateY(-3px);
-                  }
-                  .ad-help-panel {
-                    right: 37.5px;
-                    bottom: 37.5px;
-                    width: min(525px, calc(100vw - 45px));
-                    padding: 31.5px;
-                    border-width: 1.5px;
-                    border-radius: 28.5px;
-                    box-shadow: 0 27px 75px rgba(32,41,69,.2);
-                  }
-                  .ad-help-header {
-                    gap: 15px;
-                  }
-                  .ad-help-header h3 {
-                    font-size: 27px;
-                  }
-                  .ad-help-close {
-                    width: 51px;
-                    height: 51px;
-                    border-radius: 15px;
-                  }
-                  .ad-help-panel p {
-                    margin: 22.5px 0;
-                    font-size: 18px;
-                  }
-                  .ad-help-done {
-                    gap: 10.5px;
-                    padding: 13.5px 22.5px;
-                    border-radius: 45px;
-                    font-size: 16px;
-                  }
-                  .academic-dashboard button:focus-visible,
-                .academic-dashboard a:focus-visible,
-                .academic-dashboard select:focus-visible {
-                    outline-width: 4.5px;
-                    outline-offset: 4.5px;
-                  }
-                  @media (min-width: 1450px) and (min-width: 901px) {
-                    .ad-content {
-                      padding-left: 72px;
-                      padding-right: 72px;
-                    }
-                    .ad-hero {
-                      min-height: 435px;
-                    }
-                    .ad-panel {
-                      padding: 42px;
-                    }
-                  }
-                  @media (max-width: 1050px) and (min-width: 901px) {
-                    .ad-content {
-                      padding: 34.5px 34.5px 45px;
-                    }
-                    .ad-topbar {
-                      padding: 0 34.5px;
-                    }
-                    .ad-hero {
-                      padding: 52.5px;
-                    }
-                    .ad-hero-art {
-                      width: 217.5px;
-                      height: 217.5px;
-                    }
-                    .ad-hero-book {
-                      width: 127.5px;
-                      height: 127.5px;
-                    }
-                    .ad-workspace {
-                      grid-template-columns: minmax(0,1fr)
-                      minmax(405px,.8fr);
-                      gap: 25.5px;
-                    }
-                    .ad-panel {
-                      padding: 28.5px;
-                    }
-                    .ad-section-card {
-                      padding: 19.5px;
-                    }
-                  }
-          /* icons (lucide svg size attributes) scale with the page */
-          .academic-dashboard svg { zoom: 1.5; }
-        }
-
-        /* ---- UI UPGRADE - COLOUR, FONT, BORDERS, SHADOWS ---- */
-        .academic-dashboard { --muted: #44506a; --border: #b4bed4; --mint-dark: #166534; --blue-dark: #1f3a80; --gold-light: #fdf1d6; --mint: #dcf3e4; --blue-light: #e3ebff; color: #44506a; font-weight: 500;
-          background: radial-gradient(circle at 5% 5%, rgba(193,154,82,.24), transparent 30%), radial-gradient(circle at 95% 30%, rgba(103,129,190,.20), transparent 32%), linear-gradient(135deg, #fdf4e1 0%, #f5f2ec 48%, #e8eefb 100%); }
-        .ad-topbar { background: rgba(255,255,255,.97); border-bottom: 2px solid #b4bed4; box-shadow: 0 4px 16px rgba(32,41,69,.10); }
-        .ad-brand-copy strong { color: #141d38; font-weight: 850; }
-        .ad-brand-copy span { color: #44506a; font-weight: 800; }
-        .ad-breadcrumb { color: #44506a; font-weight: 600; }
-        .ad-breadcrumb strong { color: #141d38; font-weight: 800; }
-        .ad-menu-button, .ad-notification, .ad-avatar { border: 2px solid #b4bed4; }
-        .ad-menu-button { color: #202945; background: #fff; }
-        .ad-notification { color: #202945; background: #fff; }
-        .ad-notification-dot { background: #b91c1c; }
-        .ad-avatar { color: #fff; font-weight: 850; background: linear-gradient(140deg, #2f3f6c, #52628c); }
-        .ad-secure { color: #166534; font-weight: 800; }
-        .ad-preview { color: #5a3f0c; background: #fff4d6; border: 2px solid #b3873a; font-weight: 700; }
-        .ad-hero { background: radial-gradient(circle at 78% 30%, rgba(193,154,82,.28), transparent 24%), linear-gradient(115deg, #27355f 0%, #34467c 52%, #46598f 100%); border: 2px solid #4a5d92; box-shadow: 0 18px 44px rgba(32,41,69,.28), inset 0 1px rgba(255,255,255,.18); }
-        .ad-eyebrow { color: #f6dea5; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.35); font-weight: 850; }
-        .ad-hero h1 { color: #fff; font-weight: 850; }
-        .ad-hero h1 span { color: #f3d58a; }
-        .ad-hero-description { color: #eef1fa; font-weight: 500; }
-        .ad-meta-pill { color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.35); font-weight: 700; }
-        .ad-meta-pill svg { color: #f3d58a; }
-        .ad-hero-book { color: #f9e2a8; background: linear-gradient(145deg, #5a6fa0, #2f3f6c); }
-        .ad-hero-ribbon { color: #141d38; background: #f3d58a; font-weight: 900; }
-        .ad-section-title > div > span { color: #7a5513; font-weight: 900; }
-        .ad-section-title h2 { color: #141d38; font-weight: 850; }
-        .ad-section-title p { color: #44506a; font-weight: 500; }
-        .ad-text-link { color: #202945; font-weight: 850; }
-        .ad-text-link:hover { color: #7a5513; }
-        .ad-overview-card { background: #fff; border: 2px solid #b4bed4; box-shadow: 0 8px 22px rgba(32,41,69,.15), 0 2px 5px rgba(32,41,69,.08); }
-        .ad-overview-card:hover { border-color: #b3873a; box-shadow: 0 16px 34px rgba(32,41,69,.22), 0 3px 8px rgba(32,41,69,.10); }
-        .ad-overview-icon { border: 1.5px solid rgba(32,41,69,.14); }
-        .ad-overview-icon.gold { color: #6b4a0f; background: #fdf1d6; }
-        .ad-overview-icon.blue { color: #1f3a80; background: #e3ebff; }
-        .ad-overview-icon.mint { color: #166534; background: #dcf3e4; }
-        .ad-overview-copy span { color: #2a3553; font-weight: 800; }
-        .ad-overview-copy strong { color: #141d38; font-weight: 850; }
-        .ad-overview-copy small { color: #44506a; font-weight: 600; }
-        .ad-overview-check { color: #166534; }
-        .ad-panel { background: #fff; border: 2px solid #b4bed4; box-shadow: 0 8px 24px rgba(32,41,69,.15), 0 2px 6px rgba(32,41,69,.08); }
-        .ad-panel:hover { border-color: #b3873a; box-shadow: 0 14px 32px rgba(32,41,69,.20); }
-        .ad-routine-date { color: #202945; background: #fdf1d6; border: 1.5px solid #d9bf86; font-weight: 800; }
-        .ad-section-card { background: #f4f6fd; border: 2px solid #b4bed4; }
-        .ad-section-card:hover { border-color: #b3873a; box-shadow: 0 10px 24px rgba(32,41,69,.16); }
-        .ad-section-card-header { border-bottom: 2px solid #c5cde0; }
-        .ad-section-card-header strong { color: #141d38; font-weight: 850; }
-        .ad-class-count { color: #5a3f0c; background: #fdf1d6; border: 1.5px solid #d9bf86; font-weight: 850; }
-        .ad-class-item { border-bottom: 1.5px solid #c5cde0; }
-        .ad-class-time { color: #7a5513; font-weight: 850; }
-        .ad-class-time small { color: #44506a; font-weight: 700; }
-        .ad-class-details strong { color: #141d38; font-weight: 850; }
-        .ad-class-details p { color: #44506a; font-weight: 600; }
-        .ad-class-details small { color: #14532d; background: #dcf3e4; border: 1.5px solid #86c9a0; font-weight: 800; }
-        .ad-empty-classes { color: #44506a; font-weight: 600; }
-        .ad-date-widget { background: radial-gradient(circle at 100% 0%, rgba(193,154,82,.22), transparent 42%), linear-gradient(145deg, #fffdf8, #f9ecd0); border: 2px solid #d9bf86; box-shadow: 0 10px 26px rgba(32,41,69,.16); }
-        .ad-date-widget-top > span { color: #7a5513; font-weight: 900; }
-        .ad-date-widget-icon { color: #6b4a0f; background: #fdf1d6; border: 1.5px solid #d9bf86; }
-        .ad-date-number { background: linear-gradient(145deg, #3a4c82, #27355f); }
-        .ad-date-number span { color: #f3d58a; font-weight: 850; }
-        .ad-date-copy h3 { color: #141d38; font-weight: 850; }
-        .ad-date-copy p { color: #44506a; font-weight: 600; }
-        .ad-date-footer { color: #166534; border-top: 2px solid #d9bf86; font-weight: 800; }
-        .ad-calendar-panel { background: #fff; border: 2px solid #b4bed4; box-shadow: 0 8px 24px rgba(32,41,69,.15), 0 2px 6px rgba(32,41,69,.08); }
-        .ad-calendar-header span { color: #7a5513; font-weight: 900; }
-        .ad-calendar-header h3 { color: #141d38; font-weight: 850; }
-        .ad-today-button { color: #5a3f0c; background: #fdf1d6; border: 2px solid #b3873a; font-weight: 850; }
-        .ad-today-button:hover { color: #fff; background: #202945; border-color: #202945; }
-        .ad-calendar-controls button { color: #202945; background: #fff; border: 2px solid #b3873a; }
-        .ad-calendar-controls button:hover { color: #fff; background: #202945; border-color: #202945; }
-        .ad-calendar-controls select { color: #141d38; background: #fff; border: 2px solid #b3873a; font-weight: 700; }
-        .ad-calendar-controls select:focus { border-color: #8a6218; }
-        .ad-calendar-weekdays span { color: #2a3553; font-weight: 900; }
-        .ad-calendar-days button { color: #2a3553; background: #f6f8fd; border: 1.5px solid #dbe1ee; font-weight: 700; }
-        .ad-calendar-days button:hover { color: #141d38; background: #fdf1d6; border-color: #d9bf86; }
-        .ad-calendar-days button.is-today { color: #5a3f0c; background: #fdf1d6; border: 2px solid #b3873a; font-weight: 900; }
-        .ad-calendar-days button.is-selected { color: #fff; background: #202945; border-color: #202945; }
-        .ad-calendar-days button.is-selected:hover { color: #fff; background: #2f3f6c; }
-        .ad-selected-date { background: #eef3ff; border: 2px solid #b4c3e6; }
-        .ad-selected-date span { color: #2a3553; font-weight: 900; }
-        .ad-selected-date strong { color: #141d38; font-weight: 800; }
-        .ad-mark-card { background: #fff; border: 2px solid #b4bed4; box-shadow: 0 8px 22px rgba(32,41,69,.15), 0 2px 5px rgba(32,41,69,.08); }
-        .ad-mark-card:hover { border-color: #b3873a; box-shadow: 0 16px 34px rgba(32,41,69,.22); }
-        .ad-mark-card.ca { border-top-color: #b3873a; background: linear-gradient(145deg, #fffdf6, #fbf0d6); }
-        .ad-mark-card.university { border-top-color: #4f68b0; background: linear-gradient(145deg, #ffffff, #e9efff); }
-        .ad-mark-card.ca .ad-mark-icon { color: #6b4a0f; background: #fdf1d6; }
-        .ad-mark-card.university .ad-mark-icon { color: #1f3a80; background: #e3ebff; }
-        .ad-mark-kicker { color: #7a5513; font-weight: 900; }
-        .ad-mark-card > strong { color: #141d38; font-weight: 900; }
-        .ad-mark-card > p { color: #44506a; font-weight: 600; }
-        .ad-mark-action { color: #202945; font-weight: 850; }
-        .ad-mark-card:hover .ad-mark-action { color: #7a5513; }
-        .ad-disclaimer { color: #44506a; font-weight: 600; }
-        .ad-disclaimer svg { color: #166534; }
-        .ad-security { background: linear-gradient(110deg, #27355f, #3a4c82); border: 2px solid #4a5d92; box-shadow: 0 10px 26px rgba(32,41,69,.24); }
-        .ad-security-icon { color: #f3d58a; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.3); }
-        .ad-security-copy strong { color: #fff; font-weight: 850; }
-        .ad-security-copy p { color: #e8ecf7; font-weight: 500; }
-        .ad-security-badge { color: #fff; background: #166534; border: 2px solid #3f9a68; font-weight: 800; }
-        .ad-footer { color: #44506a; border-top: 2px solid #b4bed4; font-weight: 600; }
-        .ad-footer button { color: #202945; background: #fff; border: 2px solid #b3873a; font-weight: 800; }
-        .ad-footer button:hover { color: #fff; background: #202945; border-color: #202945; }
-        .ad-help-panel { background: #fff; border: 2px solid #b3873a; box-shadow: 0 22px 60px rgba(32,41,69,.34); }
-        .ad-help-header h3 { color: #141d38; font-weight: 850; }
-        .ad-help-close { color: #202945; background: #eef1f9; border: 2px solid #b4bed4; }
-        .ad-help-panel p { color: #44506a; font-weight: 500; }
-        .ad-help-done { color: #fff; background: #202945; border: 2px solid #202945; font-weight: 800; }
-
-        /* ---- UI UPGRADE - FONT + GOLD FOCUS RING ---- */
-        .academic-dashboard, .academic-dashboard * { font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif; }
-        .academic-dashboard button { font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif; }
-        .academic-dashboard button:focus-visible,
-          .academic-dashboard a:focus-visible,
-          .academic-dashboard [role="button"]:focus-visible,
-          .academic-dashboard [tabindex]:not([tabindex="-1"]):focus-visible,
-          .academic-dashboard summary:focus-visible,
-          .academic-dashboard input:focus,
-          .academic-dashboard input:focus-visible,
-          .academic-dashboard select:focus,
-          .academic-dashboard select:focus-visible,
-          .academic-dashboard textarea:focus,
-          .academic-dashboard textarea:focus-visible { outline: 3px solid #b8862b; outline-offset: 3px; }
-        .academic-dashboard input::placeholder { color: #5b6783; opacity: 1; font-weight: 500; }
-
-        /* ---- UI UPGRADE - POPUPS (bigger, only above 900px) ---- */
-        @media (min-width: 901px) {
-
-          .ad-help-panel {
-            right: 36px;
-            bottom: 36px;
-            width: min(900px, calc(100vw - 72px));
-            max-height: 80vh;
-            overflow-y: auto;
-            padding: 0 42px 40px;
-            border-radius: 28px;
-            animation: uiUpgradePop .3s cubic-bezier(.2,.8,.2,1) both;
-          }
-          .ad-help-header {
-            position: sticky; top: 0; z-index: 2;
-            margin: 0 -42px; padding: 30px 42px 20px;
-            background: linear-gradient(180deg, #fff9ec, #ffffff);
-            border-bottom: 2px solid #d9bf86;
-          }
-          .ad-help-header h3 { font-size: 30px; }
-          .ad-help-panel p { font-size: 20px; line-height: 1.8; }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .academic-dashboard, .academic-dashboard * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
         }
       `}</style>
 
