@@ -22,4 +22,6 @@ public interface SubjectTeacherAssignmentDao {
             String subjectId,
             String semesterId);
     List<SubjectTeacherAssignmentResponse> getActiveAssignments();
+    
+    List<SubjectTeacherAssignmentResponse> getActiveAssignmentsByTeacherId(String teacherId);
 }

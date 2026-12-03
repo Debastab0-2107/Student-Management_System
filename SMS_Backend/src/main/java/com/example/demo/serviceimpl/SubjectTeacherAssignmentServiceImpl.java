@@ -122,10 +122,38 @@ public class SubjectTeacherAssignmentServiceImpl implements SubjectTeacherAssign
                     + " is inactive or does not belong to semester "
                     + semesterId + ".");
         }
+     // STEP 4: Verify that this teacher is assigned
+     // to this subject for the student's academic session.
+
+     boolean assigned =
+             assignmentDao.isTeacherAssignedForStudentSubjectSemester(
+                     authenticatedTeacherId,
+                     studentId,
+                     subjectId,
+                     semesterId
+             );
+
+     if (!assigned) {
+         throw new AccessDeniedException(
+                 "You are not assigned to upload CA marks for subject "
+                 + subjectId
+                 + " for student "
+                 + studentId
+                 + " in semester "
+                 + semesterId
+         );
+     }
     }
     
     @Override
     public List<SubjectTeacherAssignmentResponse> getActiveAssignments() {
         return assignmentDao.getActiveAssignments();
+    }
+    
+    @Override
+    public List<SubjectTeacherAssignmentResponse>
+    getActiveAssignmentsByTeacherId(String teacherId) {
+
+        return assignmentDao.getActiveAssignmentsByTeacherId(teacherId);
     }
 }

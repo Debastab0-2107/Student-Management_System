@@ -42,11 +42,11 @@ const contactDetails = [
   {
     icon: Phone,
     title: "Call Us",
-    value: "+91 98765 43210",
+    value: "+91 00000 00000",
     description: "Speak with our support team.",
-    action: "tel:+919876543210",
+    action: "tel:+91 00000 00000",
     actionLabel: "Call now",
-    copy: "+91 98765 43210",
+    copy: "+91 00000 00000",
   },
   {
     icon: MapPin,
