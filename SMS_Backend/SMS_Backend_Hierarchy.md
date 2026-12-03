@@ -1,0 +1,522 @@
+### Project Hierarchy
+	src/main/java/com/yourproject/studentmanagement/
+	│
+	├── StudentManagementApplication.java
+	│
+	├── config/
+	│   ├── SecurityConfig.java
+	│   ├── JwtConfig.java
+	│   └── RestClientConfig.java
+	│
+	├── controller/
+	│   ├── AuthController.java
+	│   ├── AdminController.java
+	│   ├── FacultyController.java
+	│   ├── StudentController.java
+	│   │
+	│   └── FacultyCaMarksController.java       ← YOUR OCR entry point
+	│
+	├── service/
+	│   ├── AuthService.java
+	│   ├── AdminService.java
+	│   ├── FacultyService.java
+	│   ├── StudentService.java
+	│   │
+	│   └── CaMarksOcrService.java              ← YOUR service interface
+	│
+	├── service/
+	│   └── impl/
+	│       ├── AuthServiceImpl.java
+	│       ├── AdminServiceImpl.java
+	│       ├── FacultyServiceImpl.java
+	│       ├── StudentServiceImpl.java
+	│       │
+	│       └── CaMarksOcrServiceImpl.java      ← YOUR implementation
+	│
+	├── dao/
+	│   ├── StudentDao.java
+	│   ├── FacultyDao.java
+	│   ├── MarksDao.java
+	│   ├── SubjectDao.java
+	│   │
+	│   └── CaMarksOcrDao.java                  ← OCR staging data
+	│
+	├── dao/
+	│   └── impl/
+	│       ├── StudentDaoImpl.java
+	│       ├── FacultyDaoImpl.java
+	│       ├── MarksDaoImpl.java
+	│       ├── SubjectDaoImpl.java
+	│       │
+	│       └── CaMarksOcrDaoImpl.java
+	│
+	├── model/
+	│   ├── Student.java
+	│   ├── Faculty.java
+	│   ├── Subject.java
+	│   ├── Marks.java
+	│   │
+	│   └── CaMarksOcrResult.java               ← OCR result/staging model
+	│
+	├── dto/
+	│   ├── request/
+	│   │   ├── LoginRequest.java
+	│   │   └── CaMarksOcrRequest.java
+	│   │
+	│   └── response/
+	│       ├── LoginResponse.java
+	│       ├── CaMarksOcrResponse.java
+	│       └── ApiResponse.java
+	│
+	├── client/
+	│   └── OcrMicroserviceClient.java           ← Calls Python service
+	│
+	├── exception/
+	│   ├── GlobalExceptionHandler.java
+	│   ├── OcrServiceException.java
+	│   └── FileValidationException.java
+	│
+	└── util/
+	    ├── FileValidator.java
+	    └── JwtUtil.java
+	    
+### Project GitHub Link
+	https://github.com/Debastab0-2107/Student-Management_System
+	
+### admin credentials
+	Body:
+	{
+    "username": "admin",
+    "password": "admin123"
+	}
+	
+### Update the FacultyServiceImpl.java [Priyanshu]
+	I had modified the update() method of "FacultyServiceImpl.java" for uploading 	faculty records through admin's JWT token
+
+
+### faculty[regular] upload(.xl) process through admin's JWT token [Priyanshu]
+	POST:	http://localhost:8080/admin/faculty/regular/upload
+	
+### faculty[regular] de-activation process through admin's JWT token [Priyanshu]
+	PUT:	http://localhost:8080/admin/faculty/regular/TEST_RF_2026_001/deactivate
+	JSON Response:
+	{
+    	"teacherId": "TEST_RF_2026_001",
+    	"status": false,
+    	"message": "Regular faculty deactivated successfully"
+	}
+	
+### Update AdminService.java and AdminServiceImple.java [Priyanshu]
+	add the method in the interface and then implement the 	deactivateRegularFacultyById() method
+
+### Add this deactivateRegularFacultyById in AdminController.java	[Priyanshu]
+	
+### faculty[visiting] upload process through admin's JWT token [Priyanshu]
+	POST:	http://localhost:8080/admin/faculty/visiting
+	Body → raw → JSON, containing teacherId, name, phoneNumber, and deptId.
+	JSON Request Body:
+	{
+	  "teacherId": "TEST_VF_2026_003",
+	  "name": "Test Visiting Faculty One",
+	  "phoneNumber": "9000002003",
+	  "facultyType": "VISITING",
+	  "deptId": "MCA",
+	  "status": true
+	}
+
+### faculty[visiting] de-activation process through admin's JWT token [Priyanshu]
+	PUT:	http://localhost:8080/admin/faculty/visiting/TEST_VF_2026_004/deactivate
+
+### Important: New regular faculty insertion rule	[Priyanshu]
+	there is one distinction that is to be followed:
+	when a new faculty arrives as a regular ones , if we want to add them with the 	existing (.xl) 	sheet then the records should be at 1st row, [XXX] don't put it at 	last or middle while 	uploading it through the JSON request
+	
+
+### Marks Upload of each student through Admin's token	[Priyanshu,20/10/2026]	
+	##URL:
+	POST:	http://localhost:8080/marks
+	{
+	    "marksId": "TEST_MARKS_001",
+	    "studentId": "MCA2026001",
+	    "subjectId": "MCAN-101",
+	    "marks": 85.0
+	}
+	
+### Marks review section	[Priyanshu]
+	GET:	http://localhost:8080/marks/TEST_MARKS_001
+	
+
+###	Find out the active teachers	[Priyanshu]
+	USE mca_student_management;
+	SELECT teacher_id, name, faculty_type, status FROM faculty WHERE status = 1;
+	
+### Add the missing end-point through a controller class of teachers credentials	[Priyanshu]
+	implement:
+	TeacherCredentialController.java.
+
+### Teacher Credentials through Admin's JWT token	[Priyanshu]
+	POST:	http://localhost:8080/admin/teacher-credentials
+	{
+	  "teacherId": "TEST_RF_2026_002",
+	  "initialPassword": "teacher@2026"
+	}	
+	
+### Add teacher authorization file in Controller package	[Priyanshu]
+	com.example.demo.Controller.TeacherAuthController.java 
+
+### Teacher Login	[Priyanshu]
+	POST:	http://localhost:8080/auth/teacher/login
+	JSON request body:
+	{
+	  "teacherId": "TEST_RF_2026_002",
+	  "password": "teacher@2026"
+	}
+
+### POST handler addition in MarksController.java	[Priyanshu]
+
+### Update SecurityConfig.java	[Priyanshu]
+	add annotation @EnableMethodSecurity
+	
+### Set MarksId in MarksController.java	[Priyanshu]
+	marks.setMarksId(java.util.UUID.randomUUID().toString());
+	
+### Teacher upload numbers through his JWt login token (.xl)	[Priyanshu]
+	key:			Type:		Value:
+	file			File		.xlsx file
+	semesterId		Text		real sem id
+	
+### New table creation for admin password changes	[Priyanshu, 02/11/26]
+	  Select Bearer Token then paste token (obtained after Admin login).
+
+### Admin Password Changing [Priyanshu, 02/11/26]
+	JSON request body:
+	{
+	    "currentPassword": "admin_current_password",
+	    "newPassword": "admin_new_password"
+	}
+	
+### Admin NEW Password	[Priyanshu, 02/11/26]
+	username: admin
+	old password: admin123
+	new password: admin456
+	
+### Student successfully seen the Ca marks
+	[
+	    {
+	        "marksId": "TEST_MARKS_001",
+	        "subjectId": "MCAN-101",
+	        "totalMarks": 24.50,
+	        "sem": "SEM1",
+	        "caNo": 1
+	    }
+	]
+	
+##UPDATED CLASS for student De-Activation:--
+		[Student.java,Student.hbm.xml,StudentDao.java,StudentDaoImpl.java,StudentService.java,StudentServiceImpl.java,AdminService.java,AdminServiceImpl.java,AdminController.java, AuthServiceImpl.java,JwtAuthenticationFilter.java
+		Create a class :PasswordEncoderConfig and Modify SecurityConfig.java]
+		
+##UPDATED the AdminController for getting the list of students and getting semester id in frontend :-- Debastab 
+		AdminController.java ( method name : getAllStudents())----2nd nov 7.08pm
+		Student.java ( added attribute SemesterId and getter and setter )---- 2nd nov 8pm
+		Student.hbm.xml ( added a property in line 101 -106 )---- 2nd nov 8pm
+		StudentServiceImpl.java ( added line 141 - 147 )---- 2nd nov 8pm
+		/StudentController.java (line 254, ) ---- 2nd nov 8pm
+		
+### Changes for doing (admin Subject upload through (.xlxs) file not using his own JWT token)	[Priyanshu, 05/11/26, 03:36am]
+	1.	Update SubjectController.java [3 mapping added for 3 CRUD methods]
+	2. Make another xl file containing subject details for upload
+	3. Create SubjectExcelRow.java
+	4. Create SubjectExcelParser.java
+	5.	Update SubjectDao.java and Update SubjectDaoImpl.java
+	6.	Update SubjectService.java and Update SubjectServiceImpl.java
+	7. Update AdminController.java
+	
+### Faculty can view all student details
+	1. Create FacultyStudentResponse.java
+	2. Create FacultyStudentService.java
+	3. Create FacultyStudentServiceImpl.java
+	4. Create FacultyStudentController.java
+	5. Update SecurityConfig.java
+	
+### Testing of Subjects uploaded through admins JWt token in xl file [Priyanshu, 06/11/26, 02:50am]
+	 1. just admin login 
+	 2. then by using his token, he can upload the subject (.xl) file to the existing db table of subject
+
+### One field added in Subject table for maintaining active/inactive subject status
+	is_active(0,1)
+	
+### Subject module updated	[Priyanshu, 06/11/26, 03:50am]
+	1. Subject.java
+	2. Subject.hbm.xml[Update Hibernate mapping]
+	3. SubjectService.java
+	4. SubjectServiceImpl.java
+	5. SubjectController.java
+	6. AdminController.java
+	7. SubjectExcelParser.java
+	8. SubjectDao.java
+	9. SubjectDaoImpl.java
+	
+### Subject CRUD[By Admin] Integration Testing is done [Priyanshu, 06/11/26, 04:15am]
+
+### One field added in Student table for maintaining active/inactive subject status [Priyanshu, 07/11/26, 02:55am]
+	is_active(0,1) 
+
+### Faculty should be able to open a student's details and see their CA marks semester-wise and subject-wise.	[Priyanshu, 07/11/26, 03:45am]
+	1. FacultyStudentController.java
+	2. CAMarksDao.java
+	3. CAMarksDaoImpl.java
+	4. CAMarksService.java
+	5. CAMarksServiceImpl.java
+	6. FacultyCAMarksController.java
+
+### There is only one CA, no CA classifications(CA1, CA2...) needed [Priyanshu, 07/11/26, 04:30am]
+	Path: src/main/java/com/example/demo/model/CAMarks.java
+	Path: src/main/resources/CAMarks.hbm.xml
+	Path: src/main/java/com/example/demo/dao/CAMarksDao.java
+	Path: src/main/java/com/example/demo/daoimpl/CAMarksDaoImpl.java
+	Path: src/main/java/com/example/demo/service/CAMarksService.java
+	Path: src/main/java/com/example/demo/serviceimpl/CAMarksServiceImpl.java
+	Path: src/main/java/com/example/demo/Controller/CAMarksController.java
+	Path: src/main/java/com/example/demo/Controller/FacultyStudentController.java
+	Path: src/main/java/com/example/demo/Controller/FacultyCAMarksController.java
+	Path: src/main/java/com/example/demo/Controller/StudentController.java
+	
+### Resolve Subject model related class problems [Priyanshu, 07/11/26, 01:00pm]
+	SubjectDaoImpl.java
+	SubjectController.java
+	SubjectDao.java
+	
+### Testing of the above Solved Problem	[Priyanshu, 07/11/26, 03:00pm]
+	Through URLs for checking de-activation and updation 
+	
+	
+### Changing the faculty files for extra features for three fields alternate pg, email, educational details	[Debastab, 08/11/26, 10.59am]
+	File path:src/main/java/com/example/demo/model/Faculty.java
+	File path:src/main/resources/Faculty.hbm.xml
+	File path:src/main/java/com/example/demo/dao/FacultyDao.java--updateprofile() method added
+	File path:src/main/java/com/example/demo/daoimpl/FacultyDaoImpl.java--updateprofile() method added
+	File path:src/main/java/com/example/demo/service/FacultyService.java---updatePRofile() method added
+	File path:src/main/java/com/example/demo/serviceimpl/FacultyServiceImpl.java---updatePRofile() method added
+	** CREATED: File path: src/main/java/com/example/demo/Controller/TeacherProfileController.java
+	** CREATED: File path: src/main/java/com/example/demo/Controller/TeacherCredentialController.java
+	
+
+### Changing the following classes for the direct credential entry of faculty	[Debastab, 10/11/26, 10.59am]
+	File path:src/main/java/com/example/demo/dao/FacultyDao.java ---added a method: Faculty saveWithCredentials()
+	File path: src/main/java/com/example/demo/daoimpl/FacultyDaoImpl.java----addea a method : Faculty saveWithCredentials()
+	File path:src/main/java/com/example/demo/serviceimpl/FacultyServiceImpl.java
+### Profile updation for individual faculty	[Priyanshu, 10/11/26, 04:31pm]
+	JSON Body:
+	{
+	    "teacherId" : "TEST_RF_2026_004",
+	    "name": "Test Regular Faculty Four",
+	    "phoneNumber": "9000001004",
+	    "alternatePhoneNumber" : "7984568295",
+	    "email": "teacher@example.com",
+	    "educationalDetails": "MCA, PhD",
+	    "facultyType": "REGULAR"
+	}
+	
+###  Batch promotion [Priyanshu, 10/11/26, 06:52pm]
+	1. Add the promotion request DTO class  BatchPromotionRequest.java
+	2. Update StudentDao.java
+	3. Update StudentDaoImpl.java
+	4. Update StudentService.java
+	5. Update StudentServiceImpl.java
+	6. Update AdminService.java
+	7. Update AdminServiceImpl.java
+	8. Update AdminController.java
+	
+### Required 
+	Content-Type: application/json
+	Authorization: Bearer YOUR_ADMIN_JWT_TOKEN
+	JSOn Body:
+	{
+    	"sessionId": "2026-28",
+    	"courseId": "MCA",
+    	"currentSemesterId": "1" //2,3,4
+	}
+
+### Student Login Body [Priyanshu, 10/11/26, 07:56pm]
+	{
+	    "studentId": "MCA2026003",
+	    "password": "student@26"
+	}
+	
+### Batch De-activation [Priyanshu, 10/11/26, 08:48pm]
+	1. Create the request DTO BatchDeactivationRequest.java
+	2. Update StudentService.java
+	3. Update StudentDao.java
+	4. Update StudentDaoImpl.java
+	5. Update StudentServiceImpl.java
+	6. Update AdminController.java
+	
+### Batch De-activation JSON Body [Priyanshu, 10/11/26, 08:50pm]
+	Content-Type: application/json
+	Authorization: Bearer YOUR_ADMIN_JWT_TOKEN
+	{
+    "sessionId": "2026-28",
+    "courseId": "MCA",
+    "semesterId": "4"
+	}
+	
+### New table created for subjec-wise teacher assignment [Priyanshu, 14/11/26, 03:30pm]
+	Updated classes/files
+	- CAMarksController.java
+	- SecurityConfig.java
+	- HibernateConfig.java
+	- SubjectTeacherAssignment.hbm.xml
+	New classes
+	- SubjectTeacherAssignment.java
+	- SubjectTeacherAssignmentDao.java
+	- SubjectTeacherAssignmentDaoImpl.java
+	- SubjectTeacherAssignmentService.java
+	- SubjectTeacherAssignmentServiceImpl.java
+	- SubjectTeacherAssignmentController.java
+###  Valid and Invalid both types of xlsx sheets are made then validation checking [Priyanshu, 14/11/26, 08:58pm]
+	../TestData/~$Valid_Teacher_CA_Marks_Upload.xlsx
+        ../TextData/Invalid_Teacher_CA_Marks_Upload.xlsx
+        
+	
+
+
+### NChanges done in following files for frontend value response getting [Debastab, 14/11/26, 10:00pm]
+     File path : SMS_Backend/src/main/java/com/example/demo/Controller/StudentController.java-- updated  for the uni roll and uni reg
+
+### Problem1: a mismatched Excel teacher ID is rejected. However, it does not prove that a teacher is restricted to their assigned subjects. [Priyanshu, 16/11/26, 12:41pm] 
+	1. Modify SubjectTeacherAssignmentDao.java
+	2. Modify SubjectTeacherAssignmentDaoImpl.java
+	3. Modify SubjectTeacherAssignmentServiceImpl.java
+
+### Test those  [Priyanshu, 16/11/26, 01:10pm]
+	Test 1 — Correct teacher, active assignment, correct semester
+	Test 2 — Correct teacher, unassigned subject
+	Test 3 — Correct teacher, deactivated assignment
+	Test 4 — Verify inactive faculty cannot upload marks
+
+### Problem2: Verify student belongs to the selected semester. [Priyanshu, 16/11/26, 05:55pm]
+### Problem3: Verify subject belongs to the selected semester. [Priyanshu, 16/11/26, 06:16pm]
+	1. Modify dao/SubjectTeacherAssignmentDao.java
+	2. Modify daoimpl/SubjectTeacherAssignmentDaoImpl.java
+	3. Modify serviceimpl/SubjectTeacherAssignmentServiceImpl.java
+	
+### [Debastab, 18/11/26, 10:10pm] Changong for viewing of student list
+    1. modified : SMS_Backend/src/main/java/com/example/demo/Controller/AdminController.java in getAllStudents() 
+    
+### [Debastab, 19/11/26, 5:10pm] Subject–Faculty Assignment Management: Excel-Based Assignment and UI-Based Update/Delete
+    CREATED :SMS_Backend/src/main/java/com/example/demo/dto/response--SubjectTeacherAssignmentResponse class 
+    ADDED :SMS_Backend/src/main/java/com/example/demo/dao/SubjectTeacherAssignmentDao.java--getActiveAssignments() 
+    ADDED :SMS_Backend/src/main/java/com/example/demo/daoimpl/SubjectTeacherAssignmentDaoImpl.java--getActiveAssignments() 
+    ADDED: SMS_Backend/src/main/java/com/example/demo/service/SubjectTeacherAssignmentService.java--getActiveAssignments()
+    ADDED: SMS_Backend/src/main/java/com/example/demo/serviceimpl/SubjectTeacherAssignmentService.java--getActiveAssignments()
+    ADDED: SMS_Backend/src/main/java/com/example/demo/Controller/SubjectTeacherAssignmentController.java--getAssignments()
+    
+
+### Student marks upload through EXCEL sheet [Parambrata , 22/11/2026 at 03:52 pm]
+	change in springboot:
+		Create MarksPolicy.java(util),SemesterResultExcelRow.java(dto.request),StudentSubjectResult.java(model),StudentSemesterResult.java(model)
+	SemesterResultValidationException.java(/exception)
+	SemesterResultDao[This is interface] (/dao)
+	SemesterResultDaoImpl(/daoimpl)
+	SemesterResultExcelParser.java(util)
+	SemesterResultService[interface](/service)
+	SemesterResultServiceImpl(/serviceimpl)
+	SemesterResultAdminController(/controller)
+	
+	Update:-----
+      GlobalExceptionHandler.java
+	
+	
+	
+		Inside "/resource" create below files:----------
+		StudentSubjectResult.hbm.xml
+		StudentSemesterResult.hbm.xml
+		
+### Changing thses parts [Debastab , 26/11/2026 at 03:52 pm]
+    src/main/java/com/example/demo/dao/SubjectDao.java-added reactive()
+    src/main/java/com/example/demo/daoimpl/SubjectDaoImpl.java-added reactive()
+    src/main/java/com/example/demo/serviceimpl/SubjectServiceImpl.java---changed the createSubject()
+    src/main/java/com/example/demo/serviceimpl/SubjectServiceImpl.java---changed the importSubjectsFromExcel()
+    
+### Changing for student viewing result [Debastab , 28/11/2026 at 10:10 am]
+    StudentController() updated
+    
+## Each student can view their own result[Parambrata , 28/11/26 at 11:04 am]
+      modification of class:---------
+      StudentController.java
+      SemesterResultService.java
+      SemesterResultServiceImpl.java
+      SemesterResultDao.java
+      SemesterResultDaoImpl.java	
+      
+      Create new class(/dto.response):--
+      StudentResultResponse.java
+      
+### Admin & faculty update in class [Priyanshu, 28/11/26, 05:30pm]
+	SemesterResultService.java
+	SemesterResultServiceImpl.java --> normalize() method
+	SemesterResultDao.java
+	SemesterResultDaoImpl.java
+	FacultyStudentController.java
+	SemesterResultAdminController.java
+	
+### Course name should be added + drop-down choice of course name in Studnet's result view [Priyanshu, 01/12/26, 02:30am]
+### What should change in each view? 
+	User role	Course selection		Backend behaviour
+	Student		No manual selection		Automatically use the logged-in student's course
+	Faculty		MCA / BCA dropdown		Display results belonging to selected course
+	Admin		MCA / BCA dropdown		Display results belonging to selected course, or all courses	
+	
+### Class changes [Priyanshu, 01/12/26, 02:50am]
+	No.	Class								Modification
+	1	SemesterResultDao.java				Accept courseId in student retrieval
+	2	SemesterResultDaoImpl.java			HQL course filtering
+	3	SemesterResultService.java			Add course-filtered method parameters
+	4	SemesterResultServiceImpl.java		Filter results and include courseId in response
+	5	FacultyStudentController.java		Accept courseId query parameter
+	6	SemesterResultAdminController.java	Accept courseId query parameter
+
+### Individual testing of Result view [Priyanshu, 01/12/26, 03:00 - 03:30am]
+	1. Student -- ok
+	2. Faculty -- ok 
+	3. Admin -- ok
+	
+### CourseId/course name showed in CA-Marks view also [Priyanshu, 01/12/26, 11:10am - 12:10pm]
+	1. add AdminCAMarksController.java
+	2. update StudentController.java
+	3. update AdminController.java
+	4. update FacultyCAMarksController.java
+	5. update CAMarksDao.java
+    6. update CAMarksDaoImpl.java
+    7. update CAMarksService.java
+    8. update CAMarksServiceImpl.java
+
+### Sem marks acc to courses [Debastab, 01/12/26, 11:06pm]
+	1. updated SemesterResultServiceImpl.java
+	
+	
+### Only assigned teacher to a subject can see that ca marks  [Debastab, 02/12/26, 11:06am]
+	1. UPDATED - src/main/java/com/example/demo/serviceimpl/SubjectTeacherAssignmentServiceImpl.java--validateTeacherCanUpload() [step  4 part)U    2. ADDED - src/main/java/com/example/demo/dao/SubjectTeacherAssignmentDao.java--getActiveAssignmentsByTeacherId()
+	3. ADDED - src/main/java/com/example/demo/dao/SubjectTeacherAssignmentDaoIMPl.java--getActiveAssignmentsByTeacherId()	    4. ADDED - src/main/java/com/example/demo/service/SubjectTeacherAssignmentService.java---getActiveAssignmentsByTeacherId
+	6.ADDED - src/main/java/com/example/demo/service/SubjectTeacherAssignmentServiceImpl.java---getActiveAssignmentsByTeacherId
+	7. ADDED -  src/main/java/com/example/demo/Controller/FacultyCAMarksController.java---getActiveAssignmentsForLoggedInTeacher() --- API for assigned teachers
+	8. CREATED new class :src/main/java/com/example/demo/dto/response/FacultyCAStudentResponse.java
+	9. ADDED - src/main/java/com/example/demo/dao/CAMarksDao.java--findAssignedStudentsWithCAMarks
+	10. ADDED - src/main/java/com/example/demo/dao/CAMarksDaoImpl.java--findAssignedStudentsWithCAMarks
+	11. ADDED - src/main/java/com/example/demo/serviceimpl/CAMarksService.java---- getAssignedStudentsWithCAMarks()
+	12. ADDED - src/main/java/com/example/demo/serviceimpl/CAMarksServiceImpl.java---- getAssignedStudentsWithCAMarks().	
+     13. UPDATED - src/main/java/com/example/demo/daoimpl/CAMarksDaoImpl.java----findAssignedStudentsWithCAMarks() [support numeric and SEM-prefixed student semester values]
+     14. UPDATED - src/main/java/com/example/demo/serviceimpl/CAMarksServiceImpl.java----validateCAMarks() [allow DAO-generated marksId for new records]
+     15. UPDATED - src/main/java/com/example/demo/Controller/FacultyCAMarksController.java----getAssignedStudentsWithCAMarks() [add semester format validation]
+     16. UPDATED - src/main/java/com/example/demo/service/CAMarksService.java----uploadFacultyCAMarks()
+     17. UPDATED - src/main/java/com/example/demo/serviceimpl/CAMarksServiceImpl.java----validateCAMarks(), uploadFacultyCAMarks(), constructor dependency injection
+     18. UPDATED - src/main/java/com/example/demo/daoimpl/CAMarksDaoImpl.java----findAssignedStudentsWithCAMarks() [numeric semester values only]
+     19. UPDATED - src/main/java/com/example/demo/Controller/FacultyCAMarksController.java----getCAMarksBySemester(), getAssignedStudentsWithCAMarks(), uploadFacultyCAMarks()
+     20. UPDATED - src/main/java/com/example/demo/config/HibernateConfig.java----sessionFactory() [corrected CA_Marks.hbm.xml resource registration]
+     21. UPDATED - src/main/java/com/example/demo/daoimpl/CAMarksDaoImpl.java----saveOrUpdateAll(), findBySemesterIdAndCourseId(), findAssignedStudentsWithCAMarks()
+     
+     
+     
+     
+     
+     
