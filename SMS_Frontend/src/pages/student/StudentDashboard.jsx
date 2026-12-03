@@ -2234,7 +2234,7 @@ export default function StudentDashboard() {
 
                 <div className="ad-marks-grid">
 
-                  {/* CA MARKS */}
+                  {/* Internal MARKS */}
 
                   <button
                     type="button"
@@ -2250,7 +2250,7 @@ export default function StudentDashboard() {
                       CONTINUOUS ASSESSMENT
                     </span>
 
-                    <strong>CA Marks</strong>
+                    <strong>Internal Marks</strong>
 
                     <p>
                       View your internal assessment marks
@@ -2258,7 +2258,7 @@ export default function StudentDashboard() {
                     </p>
 
                     <span className="ad-mark-action">
-                      Explore CA marks
+                      Explore Internal marks
                       <ArrowRight size={17} />
                     </span>
 
