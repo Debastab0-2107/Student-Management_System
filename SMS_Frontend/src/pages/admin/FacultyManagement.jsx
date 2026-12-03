@@ -94,6 +94,7 @@ export default function FacultyManagement() {
   const [selectedFaculty, setSelectedFaculty] = useState(null);
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [phoneTouched, setPhoneTouched] = useState(false);
 
   const [regularUpload, setRegularUpload] = useState(null);
   const [deactivationUpload, setDeactivationUpload] = useState(null);
@@ -275,12 +276,14 @@ export default function FacultyManagement() {
   function openAddModal() {
     setEditing(false);
     setForm(EMPTY_FORM);
+    setPhoneTouched(false);
     setModalOpen(true);
     setNotice({ type: "", text: "" });
   }
 
   function openEditModal(person) {
     setEditing(true);
+    setPhoneTouched(false);
     setForm({
       teacherId: person.teacherId || "",
       name: person.name || "",
@@ -295,10 +298,29 @@ export default function FacultyManagement() {
     if (working) return;
     setModalOpen(false);
     setForm(EMPTY_FORM);
+    setPhoneTouched(false);
+  }
+
+  // Indian mobile number: exactly 10 digits, starting with 6-9
+  function getPhoneError(value) {
+    const digits = String(value || "");
+    if (!digits) return "Phone number is required.";
+    if (!/^\d+$/.test(digits)) return "Phone number must contain digits only.";
+    if (digits.length !== 10) return "Phone number must be exactly 10 digits.";
+    if (!/^[6-9]/.test(digits)) return "Phone number must start with 6, 7, 8 or 9.";
+    return "";
   }
 
   function handleFormChange(event) {
     const { name, value } = event.target;
+    if (name === "phoneNumber") {
+      // digits only, max 10 (drops spaces, +, letters; strips +91 / 0 only if pasted)
+      let digits = value.replace(/\D/g, "");
+      if (digits.length > 10 && digits.startsWith("91")) digits = digits.slice(2);
+      if (digits.length > 10 && digits.startsWith("0")) digits = digits.slice(1);
+      setForm((previous) => ({ ...previous, phoneNumber: digits.slice(0, 10) }));
+      return;
+    }
     setForm((previous) => ({ ...previous, [name]: value }));
   }
 
@@ -310,8 +332,10 @@ export default function FacultyManagement() {
       return;
     }
 
-    if (form.phoneNumber && !/^[0-9+\-\s]{7,15}$/.test(form.phoneNumber)) {
-      showNotice("error", "Please enter a valid phone number.");
+    const phoneError = getPhoneError(form.phoneNumber.trim());
+    if (phoneError) {
+      setPhoneTouched(true);
+      showNotice("error", phoneError);
       return;
     }
 
@@ -1923,9 +1947,553 @@ body {
 
         @media(max-width:720px) { .fm-stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
         @media(max-width:560px) { .fm-stats { grid-template-columns: 1fr; } .fm-detail-grid { grid-template-columns: 1fr; } .fm-detail-banner { align-items: flex-start; flex-direction: column; } }
+
+        /* ===========================================================
+           UI UPGRADE — colour/clarity + 150% scale
+           Styling only. Appended last so these rules win.
+           Part A: colour & clarity (all screen sizes)
+           Part B: 150% scale (screens wider than 900px only)
+           Everything is inside @media screen so printing is untouched.
+           =========================================================== */
+
+        @keyframes fm-pop-in {
+          from { opacity: 0; transform: translateY(18px) scale(.94); }
+          to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes fm-fade-in {
+          from { opacity: 0; }
+          to   { opacity: 1; }
+        }
+
+        /* ---------- PART A: COLOUR & CLARITY ---------- */
+        @media screen {
+          .faculty-page {
+            --fm-ink: #141d38;
+            --fm-muted: #44506a;
+            color: #141d38;
+            font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+          }
+          .faculty-page button,
+          .faculty-page input,
+          .faculty-page select,
+          .faculty-page textarea { font-family: inherit; }
+
+          /* Gold focus ring on everything clickable */
+          .faculty-page button:focus-visible,
+          .faculty-page input:focus-visible,
+          .faculty-page select:focus-visible,
+          .faculty-page textarea:focus-visible,
+          .faculty-page a:focus-visible,
+          .faculty-page [tabindex]:focus-visible {
+            outline: 3px solid #c19a52;
+            outline-offset: 2px;
+          }
+
+          /* Headings and labels heavier, body a little heavier */
+          .fm-hero h1 { font-weight: 850; }
+          .fm-workspace-title h2,
+          .fm-filter-heading h3,
+          .fm-modal-head h2 { font-weight: 850; }
+          .fm-stat strong { font-weight: 850; }
+          .fm-stat-label,
+          .fm-filter-group h4,
+          .fm-table th,
+          .fm-field label,
+          .fm-detail-section h3,
+          .fm-hero-kicker { font-weight: 900; }
+          .fm-hero-description,
+          .fm-workspace-title p,
+          .fm-filter-heading p,
+          .fm-check,
+          .fm-table td,
+          .fm-result-count,
+          .fm-pagination-info,
+          .fm-page-size,
+          .fm-help,
+          .fm-import-instruction,
+          .fm-notice { font-weight: 600; }
+
+          /* Hero */
+          .fm-hero { border: 2px solid #c19a52; box-shadow: 0 16px 38px #20294535; }
+          .fm-hero-kicker { color: #f3d99f; }
+          .fm-hero-description { color: #eef1f8; }
+          .fm-hero-caption { color: #e6e9f2; font-weight: 800; }
+          .fm-refresh { border-width: 2px; font-weight: 800; }
+
+          /* Notices */
+          .fm-notice { border-width: 2px; }
+          .fm-notice.success { color: #0f4d31; border-color: #1f7a4d; background: #e3f5ea; }
+          .fm-notice.error { color: #8a1c24; border-color: #b3333b; background: #fde8e9; }
+
+          /* Stat cards */
+          .fm-stat { border: 2px solid #c19a52; background: #fffaf0; box-shadow: 0 8px 20px #20294524; }
+          .fm-stat-label { color: #44506a; }
+          .fm-stat strong { color: #141d38; }
+          .fm-stat small { color: #44506a; font-weight: 600; }
+          .fm-stat-icon { color: #202945; background: #f3e3bd; }
+          .fm-stat.active-card { border-color: #14583a; background: #1c6b44; }
+          .fm-stat.inactive-card { border-color: #7d1d24; background: #a3262e; }
+          .fm-stat.active-card .fm-stat-label,
+          .fm-stat.active-card strong,
+          .fm-stat.active-card small,
+          .fm-stat.inactive-card .fm-stat-label,
+          .fm-stat.inactive-card strong,
+          .fm-stat.inactive-card small { color: #fff; }
+
+          /* Workspace panel */
+          .fm-workspace { border: 2px solid #c19a52; background: #fffdf8; box-shadow: 0 14px 34px #20294526; }
+          .fm-workspace-heading { background: linear-gradient(120deg, #26335a, #3a4a78); }
+          .fm-workspace-title h2 { color: #fff; }
+          .fm-workspace-title p { color: #eef1f8; }
+          .fm-title-icon { border: 2px solid #d5b875; color: #f6dca0; background: #ffffff1f; }
+          .fm-content { background: #fffdf8; }
+
+          /* Buttons */
+          .fm-btn { border: 2px solid #c19a52; color: #141d38; background: #fff; font-weight: 800; }
+          .fm-btn:hover { background: #fbf1d9; border-color: #a77e34; }
+          .fm-btn.primary { color: #fff; border-color: #202945; background: #202945; }
+          .fm-btn.primary:hover { background: #303b5d; border-color: #303b5d; }
+          .fm-btn:disabled { opacity: .55; }
+
+          /* Filter panel (lighter navy) */
+          .fm-filter-shell { border: 2px solid #c19a52; background: linear-gradient(125deg, #2a3862, #3b4b7a); box-shadow: 0 10px 26px #20294535; }
+          .fm-filter-heading h3 { color: #fff; }
+          .fm-filter-heading p { color: #eef1f8; }
+          .fm-filter-heading-icon { color: #f6dca0; background: #ffffff22; }
+          .fm-subtle-btn { border: 2px solid #ffffff66; color: #fff; background: #ffffff1a; font-weight: 800; }
+          .fm-subtle-btn:hover { border-color: #f3d99f; background: #ffffff2e; }
+          .fm-filter-group { border: 2px solid #ffffff40; background: #ffffff14; }
+          .fm-filter-group h4 { color: #f6dca0; }
+          .fm-check { color: #fff; }
+          .fm-check:hover { color: #f6dca0; }
+          .fm-check input { accent-color: #e0b866; }
+
+          /* Search and inputs: white with gold borders */
+          .fm-search svg { color: #44506a; }
+          .fm-search input,
+          .fm-input,
+          .fm-page-size select {
+            color: #141d38;
+            background: #fff;
+            border: 2px solid #c19a52;
+            font-weight: 600;
+          }
+          .fm-search input::placeholder,
+          .fm-input::placeholder { color: #5b6783; opacity: 1; }
+          .fm-search input:focus,
+          .fm-input:focus,
+          .fm-page-size select:focus { border-color: #8a6420; box-shadow: 0 0 0 3px #c19a5250; }
+          .fm-input:disabled { color: #44506a; background: #f1ede2; }
+          .fm-result-count { color: #44506a; }
+          .fm-result-count strong { color: #141d38; }
+
+          /* Table */
+          .fm-table-frame { border: 2px solid #c19a52; background: #fff; box-shadow: 0 8px 22px #2029451f; }
+          .fm-table th { color: #fff; font-weight: 900; }
+          .fm-table td { color: #2a3552; border-bottom: 1.5px solid #dcc58c; }
+          .fm-table td strong,
+          .fm-person-name { color: #141d38; font-weight: 800; }
+          .fm-person-sub { color: #44506a; font-weight: 600; }
+          .fm-person-avatar { border: 2px solid #c19a52; color: #202945; background: #f6e8c4; }
+
+          /* Type and status pills: solid fills, white text */
+          .fm-type-pill { color: #fff; border: 2px solid #202945; background: #202945; font-weight: 800; }
+          .fm-type-pill.visiting { color: #fff; border-color: #7a5818; background: #8a6420; }
+          .fm-status { font-weight: 800; }
+          .fm-status.active { color: #fff; background: #1c6b44; }
+          .fm-status.inactive { color: #fff; background: #a3262e; }
+          .fm-status::before { background: #fff; }
+
+          /* Row action buttons. The eye (view details) is the most visible. */
+          .fm-icon-btn { border: 2px solid #c19a52; color: #202945; background: #fff; }
+          .fm-icon-btn:hover { border-color: #8a6420; color: #202945; background: #fbf1d9; }
+          .fm-icon-btn.danger { border-color: #a3262e; color: #a3262e; background: #fff; }
+          .fm-icon-btn.danger:hover { color: #fff; border-color: #a3262e; background: #a3262e; }
+          .fm-icon-btn.view { color: #f6dca0; border-color: #202945; background: #202945; box-shadow: 0 4px 10px #20294540; }
+          .fm-icon-btn.view:hover { color: #202945; border-color: #c19a52; background: #f6dca0; }
+
+          /* Pagination */
+          .fm-pagination { border-top: 2px solid #c19a52; background: #fff6df; }
+          .fm-pagination-info { color: #44506a; }
+          .fm-pagination-info strong { color: #141d38; }
+          .fm-page-size { color: #44506a; font-weight: 700; }
+          .fm-page-btn { border: 2px solid #c19a52; color: #141d38; background: #fff; font-weight: 800; }
+          .fm-page-btn:hover:not(:disabled) { border-color: #8a6420; color: #141d38; background: #fbf1d9; }
+          .fm-page-btn.active { color: #fff; border-color: #202945; background: #202945; }
+          .fm-page-btn:disabled { opacity: .5; }
+          .fm-empty,
+          .fm-table-footer { color: #44506a; font-weight: 700; }
+
+          /* Popups */
+          .fm-modal-backdrop { background: #0e1630c4; animation: fm-fade-in .25s ease both; }
+          .fm-modal { border: 2px solid #c19a52; box-shadow: 0 28px 90px #0b122878; animation: fm-pop-in .32s cubic-bezier(.2,.8,.25,1) both; }
+          .fm-modal-head h2 { color: #141d38; }
+          .fm-modal-head p { color: #44506a; font-weight: 600; }
+          .fm-close { border: 2px solid #c19a52; color: #202945; background: #fff; }
+          .fm-close:hover { color: #fff; border-color: #a3262e; background: #a3262e; }
+          .fm-field label { color: #141d38; }
+          .fm-help { color: #2a3552; border: 2px solid #dcc58c; background: #fff6df; }
+
+          .fm-import-option { border: 2px solid #c19a52; background: #fff; }
+          .fm-import-option:hover,
+          .fm-import-option.selected { border-color: #8a6420; background: #fbf1d9; }
+          .fm-import-option-icon { color: #202945; background: #f3e3bd; }
+          .fm-import-option strong { color: #141d38; font-weight: 850; }
+          .fm-import-option small { color: #44506a; font-weight: 600; }
+          .fm-import-upload-area { border: 2px solid #c19a52; background: #fff6df; }
+          .fm-import-instruction { color: #2a3552; }
+          .fm-file-input { color: #141d38; font-weight: 600; }
+
+          /* Faculty details popup (opened by the eye button) */
+          .fm-detail-modal .fm-modal-head { border-bottom: 2px solid #c19a52; background: #fff6df; }
+          .fm-detail-banner { background: linear-gradient(115deg, #26335a, #3b4b7a 72%, #80653c); }
+          .fm-detail-avatar { border: 2px solid #e7cc91; color: #f6dca0; background: #ffffff22; }
+          .fm-detail-identity strong { color: #fff; font-weight: 850; }
+          .fm-detail-identity span { color: #eef1f8; font-weight: 600; }
+          .fm-detail-status { color: #fff; background: #1c6b44; font-weight: 900; }
+          .fm-detail-status.inactive { background: #a3262e; }
+          .fm-detail-section { border: 2px solid #c19a52; background: #fffaf0; }
+          .fm-detail-section h3 { color: #202945; }
+          .fm-detail-item { border: 1.5px solid #dcc58c; background: #fff; }
+          .fm-detail-item span { color: #44506a; font-weight: 800; }
+          .fm-detail-item strong { color: #141d38; font-weight: 800; }
+        }
+
+        /* ---------- PART B: 150% SCALE (wider than 900px only) ---------- */
+        @media screen and (min-width: 901px) {
+
+          /* Hero */
+          .fm-hero { min-height: 285px; gap: 33px; padding: 45px 48px; margin-bottom: 30px; border-radius: 28px; }
+          .fm-hero-kicker { gap: 12px; margin-bottom: 18px; font-size: 16px; letter-spacing: 2.5px; }
+          .fm-hero-kicker svg { width: 20px; height: 20px; }
+          .fm-hero h1 { font-size: clamp(40px, 3.6vw, 56px); }
+          .fm-hero-description { max-width: 780px; margin-top: 15px; font-size: 18px; line-height: 1.7; }
+          .fm-hero-side { gap: 18px; }
+          .fm-hero-seal { width: 92px; height: 92px; border-radius: 26px; }
+          .fm-hero-seal svg { width: 44px; height: 44px; }
+          .fm-hero-caption { font-size: 14px; letter-spacing: 1.6px; }
+          .fm-refresh { min-height: 54px; gap: 12px; padding: 0 24px; border-radius: 14px; font-size: 16px; }
+          .fm-refresh svg { width: 20px; height: 20px; }
+
+          /* Notices */
+          .fm-notice { gap: 15px; padding: 18px 24px; margin-bottom: 27px; border-radius: 16px; font-size: 17px; }
+          .fm-notice svg { width: 26px; height: 26px; flex: 0 0 auto; }
+
+          /* Stats */
+          .fm-stats { gap: 20px; margin-bottom: 30px; }
+          .fm-stat { min-height: 132px; padding: 23px 27px; border-radius: 20px; }
+          .fm-stat-top { gap: 15px; }
+          .fm-stat-label { font-size: 16px; letter-spacing: .5px; }
+          .fm-stat-icon { width: 50px; height: 50px; border-radius: 14px; }
+          .fm-stat-icon svg { width: 26px; height: 26px; }
+          .fm-stat strong { margin-top: 12px; font-size: 45px; }
+          .fm-stat small { margin-top: 9px; font-size: 16px; }
+
+          /* Workspace heading */
+          .fm-workspace { border-radius: 26px; }
+          .fm-workspace-heading { gap: 22px; padding: 30px 33px; border-radius: 24px 24px 0 0; }
+          .fm-workspace-title { gap: 18px; }
+          .fm-title-icon { width: 60px; height: 60px; border-radius: 17px; }
+          .fm-title-icon svg { width: 28px; height: 28px; }
+          .fm-workspace-title h2 { font-size: 26px; }
+          .fm-workspace-title p { margin-top: 6px; font-size: 16px; }
+          .fm-actions { gap: 12px; }
+          .fm-btn { min-height: 54px; gap: 10px; padding: 0 24px; border-radius: 14px; font-size: 16px; }
+          .fm-btn svg { width: 20px; height: 20px; }
+
+          .fm-content { padding: 30px 33px 33px; }
+
+          /* Filters */
+          .fm-filter-shell { padding: 26px; margin-bottom: 26px; border-radius: 20px; }
+          .fm-filter-heading { gap: 20px; }
+          .fm-filter-heading-main { gap: 17px; }
+          .fm-filter-heading-icon { width: 50px; height: 50px; border-radius: 14px; }
+          .fm-filter-heading-icon svg { width: 24px; height: 24px; }
+          .fm-filter-heading h3 { font-size: 20px; }
+          .fm-filter-heading p { margin-top: 5px; font-size: 16px; }
+          .fm-filter-tools { gap: 12px; }
+          .fm-subtle-btn { min-height: 46px; gap: 9px; padding: 0 20px; border-radius: 12px; font-size: 16px; }
+          .fm-subtle-btn svg { width: 18px; height: 18px; }
+          .fm-filter-grid { gap: 21px; margin-top: 21px; }
+          .fm-filter-group { padding: 21px; border-radius: 16px; }
+          .fm-filter-group h4 { margin-bottom: 15px; font-size: 16px; letter-spacing: 1px; }
+          .fm-check { gap: 12px; padding: 7px 4px; font-size: 16px; }
+          .fm-check input { width: 22px; height: 22px; }
+          .fm-department-list { max-height: 165px; }
+
+          /* Search */
+          .fm-search-toolbar { gap: 18px; margin: 24px 0 20px; }
+          .fm-search { min-width: 330px; max-width: 660px; }
+          .fm-search svg { left: 20px; width: 24px; height: 24px; }
+          .fm-search input { height: 58px; padding: 0 20px 0 58px; border-radius: 14px; font-size: 17px; }
+          .fm-result-count { font-size: 16px; }
+
+          /* Table */
+          .fm-table-frame { border-radius: 18px; }
+          .fm-table th { padding: 20px 21px; font-size: 15px; letter-spacing: 1px; }
+          .fm-table td { padding: 20px 21px; font-size: 16px; }
+          .fm-table td strong { font-size: 16px; }
+          .fm-person-cell { gap: 14px; }
+          .fm-person-avatar { width: 46px; height: 46px; border-radius: 14px; }
+          .fm-person-avatar svg { width: 23px; height: 23px; }
+          .fm-person-sub { margin-top: 4px; font-size: 14px; }
+          .fm-type-pill { padding: 8px 14px; border-radius: 9px; font-size: 14px; }
+          .fm-status { gap: 9px; padding: 8px 14px; border-radius: 30px; font-size: 14px; }
+          .fm-status::before { width: 8px; height: 8px; }
+          .fm-row-actions { gap: 10px; }
+          .fm-icon-btn { width: 46px; height: 46px; border-radius: 12px; }
+          .fm-icon-btn svg { width: 22px; height: 22px; }
+          .fm-empty { padding: 60px 22px !important; font-size: 17px; }
+          .fm-empty svg { width: 26px; height: 26px; }
+          .fm-table-footer { padding: 24px; font-size: 16px; }
+
+          /* Pagination */
+          .fm-pagination { gap: 20px; padding: 21px 20px; }
+          .fm-pagination-info { font-size: 16px; }
+          .fm-pagination-controls { gap: 8px; }
+          .fm-page-btn { min-width: 48px; height: 48px; padding: 0 12px; border-radius: 11px; font-size: 16px; }
+          .fm-page-btn svg { width: 20px; height: 20px; }
+          .fm-page-size { gap: 11px; font-size: 16px; }
+          .fm-page-size select { height: 48px; padding: 0 36px 0 14px; border-radius: 11px; font-size: 16px; }
+
+          /* Popups */
+          .fm-modal-backdrop { padding: 24px; }
+          .fm-modal { width: min(100%, 700px); max-height: 90vh; padding: 36px; border-radius: 26px; }
+          .fm-modal-head { gap: 18px; margin-bottom: 30px; }
+          .fm-modal-head h2 { font-size: 27px; }
+          .fm-modal-head p { margin-top: 8px; font-size: 16px; }
+          .fm-close { width: 50px; height: 50px; flex: 0 0 auto; border-radius: 13px; }
+          .fm-close svg { width: 24px; height: 24px; }
+          .fm-form-grid { gap: 21px; }
+          .fm-field { gap: 9px; }
+          .fm-field label { font-size: 16px; }
+          .fm-input { height: 58px; padding: 0 17px; border-radius: 13px; font-size: 17px; }
+          .fm-help { padding: 17px 18px; border-radius: 13px; font-size: 16px; line-height: 1.6; }
+          .fm-modal-actions { gap: 12px; margin-top: 30px; }
+
+          /* Excel import popup */
+          .fm-import-modal { width: min(100%, 900px); }
+          .fm-import-options { gap: 18px; }
+          .fm-import-option { gap: 17px; padding: 21px; border-radius: 17px; }
+          .fm-import-option-icon { width: 57px; height: 57px; border-radius: 15px; }
+          .fm-import-option-icon svg { width: 28px; height: 28px; }
+          .fm-import-option strong { font-size: 18px; }
+          .fm-import-option small { margin-top: 6px; font-size: 16px; }
+          .fm-import-upload-area { margin-top: 24px; padding: 24px; border-radius: 17px; }
+          .fm-import-instruction { margin-bottom: 18px; font-size: 16px; }
+          .fm-import-error { gap: 12px; margin-top: 18px; padding: 15px 17px; border-radius: 12px; font-size: 16px; }
+          .fm-file-input { font-size: 16px; }
+          .fm-file-input::file-selector-button { min-height: 46px; padding: 0 20px; font-size: 16px; font-weight: 800; border-radius: 11px; }
+
+          /* Faculty details popup: bigger, header stays, content scrolls on its own */
+          .fm-detail-modal { width: min(100%, 1000px); max-height: 92vh; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+          .fm-detail-modal .fm-modal-head { flex: 0 0 auto; padding: 30px 36px; margin: 0; }
+          .fm-detail-banner { flex: 0 0 auto; gap: 24px; padding: 27px 36px; }
+          .fm-detail-identity { gap: 20px; }
+          .fm-detail-avatar { width: 72px; height: 72px; border-radius: 20px; }
+          .fm-detail-avatar svg { width: 34px; height: 34px; }
+          .fm-detail-identity strong { font-size: 26px; }
+          .fm-detail-identity span { margin-top: 6px; font-size: 16px; }
+          .fm-detail-status { padding: 10px 18px; border-radius: 30px; font-size: 15px; letter-spacing: 1px; }
+          .fm-detail-content { flex: 1 1 auto; min-height: 0; max-height: none; gap: 21px; padding: 30px 36px 36px; overflow-y: auto; }
+          .fm-detail-section { padding: 24px; border-radius: 17px; }
+          .fm-detail-section h3 { gap: 12px; margin-bottom: 18px; font-size: 16px; letter-spacing: 1px; }
+          .fm-detail-section h3 svg { width: 22px; height: 22px; }
+          .fm-detail-grid { gap: 15px; }
+          .fm-detail-item { padding: 16px 18px; border-radius: 12px; }
+          .fm-detail-item span { margin-bottom: 8px; font-size: 14px; }
+          .fm-detail-item strong { font-size: 17px; }
+        }
+
+        /* ===========================================================
+           UI UPGRADE — FIXED 30% / 70% LAYOUT
+           Left: title, counts, notices, filters, search.
+           Right: directory header + list. Only the list scrolls.
+           =========================================================== */
+        @media screen {
+          .fm-left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 0;
+            padding: 18px;
+            color: #fff;
+            background: linear-gradient(155deg, #202945 0%, #2a3862 58%, #1c263f 100%);
+            border-right: 3px solid #c19a52;
+          }
+          .fm-left-panel > * { flex: 0 0 auto; margin: 0; }
+
+          /* Header becomes a compact title block */
+          .fm-left-panel .fm-hero {
+            min-height: 0;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 0 0 16px;
+            border: 0;
+            border-bottom: 2px solid #ffffff33;
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+            overflow: visible;
+          }
+          .fm-left-panel .fm-hero::before,
+          .fm-left-panel .fm-hero::after { display: none; }
+          .fm-left-panel .fm-hero-description { max-width: none; }
+          .fm-left-panel .fm-hero-seal,
+          .fm-left-panel .fm-hero-caption { display: none; }
+          .fm-left-panel .fm-hero-side { display: flex; align-items: flex-start; }
+
+          /* Counts: Matching on top, Active + Inactive side by side */
+          .fm-left-panel .fm-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+          .fm-left-panel .fm-stat:first-child { grid-column: 1 / -1; }
+          .fm-left-panel .fm-stat { min-height: 0; }
+          .fm-left-panel .fm-stat small { display: none; }
+
+          /* Filters in one column */
+          .fm-left-panel .fm-filter-shell { margin: 0; background: #ffffff14; }
+          .fm-left-panel .fm-filter-heading p { display: none; }
+          .fm-left-panel .fm-filter-grid { grid-template-columns: 1fr; }
+          .fm-left-panel .fm-filter-group:last-child { grid-column: auto; }
+          .fm-left-panel .fm-check-list,
+          .fm-left-panel .fm-department-list { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+          .fm-left-panel .fm-department-list { max-height: 150px; overflow-y: auto; }
+
+          /* Search */
+          .fm-left-panel .fm-search-toolbar { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin: 0; }
+          .fm-left-panel .fm-search { width: 100%; min-width: 0; max-width: none; }
+          .fm-left-panel .fm-result-count { color: #eef1f8; text-align: left; }
+          .fm-left-panel .fm-result-count strong { color: #f6dca0; }
+
+          /* Right side */
+          .fm-right-panel {
+            min-width: 0;
+            border: 0;
+            border-radius: 0;
+            background: #f5f4f0;
+            box-shadow: none;
+          }
+          .fm-right-panel .fm-workspace-heading { border-radius: 0; }
+          .fm-right-panel .fm-right-content { background: #f5f4f0; }
+        }
+
+        /* Desktop: whole page fixed, only the list scrolls */
+        @media screen and (min-width: 901px) {
+          html,
+          body,
+          #root {
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            margin: 0;
+            overflow: hidden !important;
+          }
+          .faculty-page {
+            position: fixed;
+            inset: 108px 0 0 0;
+            z-index: 20;
+            width: 100%;
+            height: calc(100vh - 108px);
+            height: calc(100dvh - 108px);
+            max-width: none;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #f5f4f0;
+            animation: none;
+          }
+          .fm-print-area { width: 100%; height: 100%; }
+          .fm-split {
+            display: grid;
+            grid-template-columns: 30% 70%;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            overflow: hidden;
+          }
+          .fm-left-panel {
+            height: 100%;
+            min-height: 0;
+            padding: 24px clamp(18px, 1.7vw, 30px);
+            overflow-x: hidden;
+            overflow-y: auto;          /* safety net on very short screens; set to hidden to forbid */
+            scrollbar-width: thin;
+            scrollbar-color: #c19a52 transparent;
+          }
+          .fm-left-panel .fm-hero { gap: 15px; padding: 0 0 18px; margin: 0; border-radius: 0; }
+          .fm-left-panel .fm-hero h1 { font-size: clamp(27px, 2.2vw, 38px); }
+          .fm-left-panel .fm-hero-kicker { margin-bottom: 12px; font-size: 14px; letter-spacing: 2px; }
+          .fm-left-panel .fm-hero-description { margin-top: 10px; font-size: 16px; line-height: 1.55; }
+          .fm-left-panel .fm-stats { gap: 12px; margin: 0; }
+          .fm-left-panel .fm-stat { padding: 14px 18px; border-radius: 16px; }
+          .fm-left-panel .fm-stat strong { margin-top: 4px; font-size: 38px; }
+          .fm-left-panel .fm-stat-icon { width: 42px; height: 42px; }
+          .fm-left-panel .fm-filter-shell { padding: 18px; margin: 0; border-radius: 18px; }
+          .fm-left-panel .fm-filter-heading { flex-wrap: wrap; gap: 12px; }
+          .fm-left-panel .fm-filter-heading-icon { width: 42px; height: 42px; }
+          .fm-left-panel .fm-filter-heading h3 { font-size: 19px; }
+          .fm-left-panel .fm-filter-grid { gap: 12px; margin-top: 16px; }
+          .fm-left-panel .fm-filter-group { padding: 14px 16px; }
+          .fm-left-panel .fm-filter-group h4 { margin-bottom: 8px; }
+          .fm-left-panel .fm-subtle-btn { min-height: 42px; padding: 0 14px; }
+          .fm-left-panel .fm-search-toolbar { margin: 0; }
+          .fm-left-panel .fm-search input { height: 54px; }
+
+          .fm-right-panel {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 0;
+            overflow: hidden;
+          }
+          .fm-right-panel .fm-workspace-heading { flex: 0 0 auto; padding: 26px clamp(22px, 2.3vw, 36px); }
+          .fm-right-panel .fm-right-content {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            padding: 26px clamp(22px, 2.3vw, 36px) 28px;
+            overflow: hidden;
+          }
+          .fm-right-panel .fm-table-frame {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+          }
+          .fm-right-panel .fm-table-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: auto;
+            overscroll-behavior: contain;
+            scrollbar-gutter: stable;
+            -webkit-overflow-scrolling: touch;
+          }
+          .fm-right-panel .fm-table th { position: sticky; top: 0; z-index: 2; }
+          .fm-right-panel .fm-pagination { flex: 0 0 auto; }
+        }
+
+        /* Narrower desktops: keep the split but tighten the left side */
+        @media screen and (min-width: 901px) and (max-width: 1250px) {
+          .fm-left-panel .fm-hero-description { display: none; }
+          .fm-left-panel .fm-stat strong { font-size: 32px; }
+          .fm-left-panel .fm-btn,
+          .fm-left-panel .fm-subtle-btn { font-size: 15px; }
+          .fm-right-panel .fm-btn { padding: 0 16px; }
+        }
+
+        /* Tablet and phone: normal flow, stacked, page scrolls as usual */
+        @media screen and (max-width: 900px) {
+          .fm-split { display: block; }
+          .fm-left-panel { padding: 16px; border-right: 0; border-bottom: 3px solid #c19a52; }
+          .fm-left-panel .fm-filter-group:last-child { grid-column: auto; }
+          .fm-right-panel .fm-right-content { padding: 16px; }
+        }
       `}</style>
 
       <div className="fm-print-area">
+        <div className="fm-split">
+          <aside className="fm-left-panel fm-no-print">
         {/* Header */}
         <header className="fm-hero fm-no-print">
           <div>
@@ -1995,68 +2563,6 @@ body {
             <small>In current listing</small>
           </div>
         </section>
-
-        {/* Main workspace */}
-        <section className="fm-workspace">
-          <div className="fm-workspace-heading">
-            <div className="fm-workspace-title">
-              <div className="fm-title-icon"><Building2 size={18} /></div>
-              <div>
-                <h2>Faculty Directory</h2>
-                <p>Browse, filter and manage faculty records</p>
-              </div>
-            </div>
-
-            <div className="fm-actions fm-no-print">
-              {isVisitingIncluded && (
-                <button className="fm-btn primary" onClick={openAddModal}>
-                  <Plus size={14} /> Add Visiting Faculty
-                </button>
-              )}
-
-              {isPermanentIncluded && (
-                <button
-                  className="fm-btn"
-                  onClick={openImportModal}
-                  disabled={working}
-                >
-                  <Upload size={14} /> Permanent Faculty
-                </button>
-              )}
-
-              <button
-                className="fm-btn"
-                onClick={printListing}
-                disabled={loading || !filteredFaculty.length}
-              >
-                <Printer size={14} /> Print
-              </button>
-
-              <button
-                className="fm-btn primary"
-                onClick={downloadExcel}
-                disabled={loading || !filteredFaculty.length}
-              >
-                <FileDown size={14} /> Excel
-              </button>
-            </div>
-          </div>
-
-          <div className="fm-content">
-            {/* Print heading */}
-            <div className="fm-print-heading">
-              <h1>DPP Institute of Technology</h1>
-              <p>Faculty Management — Faculty Listing</p>
-              <p>
-                Faculty Type: {filterDescription.typeLabel} | Department:{" "}
-                {filterDescription.departmentLabel} | Status:{" "}
-                {filterDescription.statusLabel}
-              </p>
-              <p>
-                Records: {filteredFaculty.length} | Printed:{" "}
-                {new Date().toLocaleString()}
-              </p>
-            </div>
 
             {/* Filters */}
             <section className="fm-filter-shell fm-no-print">
@@ -2193,6 +2699,69 @@ body {
                 Showing <strong>{filteredFaculty.length}</strong> matching
                 records
               </div>
+            </div>
+
+          </aside>
+
+          <section className="fm-workspace fm-right-panel">
+          <div className="fm-workspace-heading">
+            <div className="fm-workspace-title">
+              <div className="fm-title-icon"><Building2 size={18} /></div>
+              <div>
+                <h2>Faculty Directory</h2>
+                <p>Browse, filter and manage faculty records</p>
+              </div>
+            </div>
+
+            <div className="fm-actions fm-no-print">
+              {isVisitingIncluded && (
+                <button className="fm-btn primary" onClick={openAddModal}>
+                  <Plus size={14} /> Add Visiting Faculty
+                </button>
+              )}
+
+              {isPermanentIncluded && (
+                <button
+                  className="fm-btn"
+                  onClick={openImportModal}
+                  disabled={working}
+                >
+                  <Upload size={14} /> Permanent Faculty
+                </button>
+              )}
+
+              <button
+                className="fm-btn"
+                onClick={printListing}
+                disabled={loading || !filteredFaculty.length}
+              >
+                <Printer size={14} /> Print
+              </button>
+
+              <button
+                className="fm-btn primary"
+                onClick={downloadExcel}
+                disabled={loading || !filteredFaculty.length}
+              >
+                <FileDown size={14} /> Excel
+              </button>
+            </div>
+          </div>
+
+          <div className="fm-content fm-right-content">
+            {/* Print heading */}
+            <div className="fm-print-heading">
+              <h1>DPP Institute of Technology</h1>
+              <p>Faculty Management — Faculty Listing</p>
+              <p>
+                Faculty Type: {filterDescription.typeLabel} | Department:{" "}
+                {filterDescription.departmentLabel} | Status:{" "}
+                {filterDescription.statusLabel}
+              </p>
+              <p>
+                Records: {filteredFaculty.length} | Printed:{" "}
+                {new Date().toLocaleString()}
+              </p>
             </div>
 
             {/* Faculty table */}
@@ -2418,10 +2987,9 @@ body {
                 </div>
               )}
             </div>
-
-
           </div>
         </section>
+        </div>
       </div>
 
       {/* Permanent faculty Excel import/deactivation popup */}
@@ -2587,15 +3155,27 @@ body {
                 </div>
 
                 <div className="fm-field">
-                  <label htmlFor="fm-phone">Phone Number</label>
+                  <label htmlFor="fm-phone">Phone Number *</label>
                   <input
                     id="fm-phone"
                     className="fm-input"
                     name="phoneNumber"
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel"
+                    maxLength={10}
                     value={form.phoneNumber}
                     onChange={handleFormChange}
-                    placeholder="Enter phone number"
+                    onBlur={() => setPhoneTouched(true)}
+                    required
+                    aria-invalid={phoneTouched && !!getPhoneError(form.phoneNumber)}
+                    placeholder="10-digit mobile number"
                   />
+                  {phoneTouched && getPhoneError(form.phoneNumber) && (
+                    <small style={{ color: "#b3261e", fontWeight: 700, marginTop: 6, display: "block" }}>
+                      {getPhoneError(form.phoneNumber)}
+                    </small>
+                  )}
                 </div>
 
                 <div className="fm-field">

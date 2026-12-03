@@ -10,12 +10,15 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.dto.response.FacultyStudentResponse;
 import com.example.demo.model.CAMarks;
 import com.example.demo.service.CAMarksService;
 import com.example.demo.service.FacultyStudentService;
+
+import com.example.demo.service.SemesterResultService;
 
 /**
  * Controller for faculty access to student details and CA marks.
@@ -29,13 +32,16 @@ public class FacultyStudentController {
 
     private final FacultyStudentService facultyStudentService;
     private final CAMarksService caMarksService;
-
+    private final SemesterResultService semesterResultService;
+    
     public FacultyStudentController(
             FacultyStudentService facultyStudentService,
-            CAMarksService caMarksService) {
+            CAMarksService caMarksService,
+            SemesterResultService semesterResultService) {
 
         this.facultyStudentService = facultyStudentService;
         this.caMarksService = caMarksService;
+        this.semesterResultService = semesterResultService;
     }
 
     /**
@@ -108,5 +114,20 @@ public class FacultyStudentController {
         }
 
         return response;
+    }
+    
+    @GetMapping("/results")
+    public ResponseEntity<List<Map<String, Object>>> getAllResults(
+            @RequestParam(required = false) String courseId) {
+        return ResponseEntity.ok(
+                semesterResultService.getAllStudentResults(courseId));
+    }
+
+    @GetMapping("/results/{studentId}")
+    public ResponseEntity<Map<String, Object>> getStudentResult(
+            @PathVariable String studentId,
+            @RequestParam(required = false) String courseId) {
+        return ResponseEntity.ok(
+                semesterResultService.getStudentResultsById(studentId, courseId));
     }
 }

@@ -155,4 +155,22 @@ public class SemesterResultDaoImpl implements SemesterResultDao {
                 .setParameter("studentId", student.getStudentId())
                 .getResultList();
     }
+    
+    @Override
+    public List<Student> findStudentsWithResults(String courseId) {
+        return currentSession()
+            .createQuery(
+                "SELECT s "
+                + "FROM Student s "
+                + "WHERE (:courseId IS NULL OR UPPER(s.courseId) = :courseId) "
+                + "AND EXISTS ("
+                + "    SELECT 1 "
+                + "    FROM StudentSubjectResult r "
+                + "    WHERE r.student.studentId = s.studentId"
+                + ") "
+                + "ORDER BY s.studentId ASC",
+                Student.class)
+            .setParameter("courseId", courseId)
+            .getResultList();
+    }
 }

@@ -133,7 +133,7 @@
 	SELECT * FROM subject LIMIT 5;
 	
 ### Student table view [Priyanshu, 10/11/26, 08:00pm]
-	SELECT student_id, name, current_semester_id, is_active FROM student WHERE session_id = '2026-28' 	AND course_id = 'MCA' ORDER BY student_id;
+	SELECT student_id, name, current_semester_id, is_active FROM student WHERE session_id = '2026-28' AND course_id = 'MCA' ORDER BY student_id;
 	
 ### Entire Batch Status [Priyanshu, 10/11/26, 08:12pm]
 	SELECT    current_semester_id,    is_active,    COUNT(*) AS total_students FROM student 	WHERE 	session_id = '2026-28'  AND course_id = 'MCA' GROUP BY current_semester_id, 	is_active ORDER BY 	current_semester_id, is_active;
@@ -257,7 +257,17 @@
     
 	    DELETE FROM subject_teacher_assignment WHERE subject_id = 'MCA601';
 	    DELETE FROM subject WHERE subject_id = 'MCA601';[run two queries]
-	    
+	   
 	    like this delete MCA602 and 3 and run both queries just change id value
     
+    
+## Update the ca table : Debastab 2nd dec:
+     ALTER TABLE ca_marks
+     MODIFY COLUMN ca_no INT NOT NULL DEFAULT 1;
+    ====================     
+     USE mca_student_management;
+
+    ALTER TABLE ca_marks
+    ADD CONSTRAINT uq_ca_student_subject_sem
+    UNIQUE (student_id, subject_id, sem);
     

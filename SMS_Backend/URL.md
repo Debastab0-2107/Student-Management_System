@@ -32,10 +32,6 @@
 
 - `POST http://localhost:8080/ca-marks/upload/{semesterId}`
 
-## Semester Marks Uploaded by Teacher
-
-- `GET http://localhost:8080/faculty/students/{studentId}/semester-results`
-
 ## Teacher — Student Details and Marks
 
 - `GET http://localhost:8080/faculty/students` — View student details
@@ -129,3 +125,34 @@
 		-------------------------------------------
 		Authorization	Bearer      YOUR_JWT_TOKEN
 
+### Teacher / Faculty Result view [Priyanshu, 28/11/26, 02:00pm]
+	- Individual student result: GET http://localhost:8080/faculty/results/{studentId}
+	- All students' results: GET http://localhost:8080/faculty/results
+	
+### Admin Result view [Priyanshu, 28/11/26, 04:50pm]
+	- Individual student result: GET http://localhost:8080/admin/results/{studentId}
+	- All students' results: GET http://localhost:8080/admin/results
+	
+### Teacher view with the filter of particular course name [Priyanshu, 01/12/26, 03:15am]
+	GET http://localhost:8080/faculty/results?courseId=MCA
+	GET	http://localhost:8080/faculty/results?courseId=BCA
+	
+### Admin view sem result with the filter of particular course name [Priyanshu, 01/12/26, 03:20am]
+	GET http://localhost:8080/admin/results?courseId=MCA	
+	GET http://localhost:8080/admin/results?courseId=BCA	
+	
+### Admin view CA Marks with the filter of particular course name [Priyanshu, 01/12/26, 12:00]
+	GET http://localhost:8080/admin/ca-marks/semester/SEM1?courseId=MCA
+
+### Teacher view CA Marks with the filter of particular course name [Priyanshu, 01/12/26, 12:03pm]
+	GET http://localhost:8080/faculty/ca-marks/semester/SEM1?courseId=MCA
+	
+**### Faculty CA Marks – Assigned Teacher Access and Marks Management [Debastab, 02/12/26, 03:38pm]**
+
+    1. GET [http://localhost:8080/faculty/ca-marks/assignments](http://localhost:8080/faculty/ca-marks/assignments) — Get assigned subjects for the logged-in teacher.
+    2. GET [http://localhost:8080/faculty/ca-marks/subject/SUB001/students?sessionId=2025-2027&semesterId=1](http://localhost:8080/faculty/ca-marks/subject/SUB001/students?sessionId=2025-2027&semesterId=1) — Get assigned students and their existing CA marks for a particular subject.
+    3. GET [http://localhost:8080/faculty/ca-marks/semester/1?courseId=MCA](http://localhost:8080/faculty/ca-marks/semester/1?courseId=MCA) — View CA marks by semester with a course filter.
+    4. POST [http://localhost:8080/faculty/ca-marks/upload](http://localhost:8080/faculty/ca-marks/upload) — Upload new CA marks or update existing marks.
+    **Note:** All endpoints require the logged-in teacher's Bearer JWT token.
+	
+	

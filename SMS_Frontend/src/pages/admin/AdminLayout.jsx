@@ -33,14 +33,9 @@ const NAV_ITEMS = [
     icon: Users,
   },
   {
-    label: "Add Subject",
+    label: "Subject Section",
     path: "/admin/subjects",
     icon: BookPlus,
-  },
-  {
-    label: "University Details",
-    path: "/admin/university",
-    icon: Landmark,
   },
   {
     label: "Update Password",
@@ -118,6 +113,7 @@ export default function AdminLayout() {
           --an2: #303b5d;
           --ag: #c19a52;
           --al: #858ba0;
+          --admin-topbar-h: 72px;
 
           position: relative;
           isolation: isolate;
@@ -802,6 +798,7 @@ export default function AdminLayout() {
 
         /* ---------- 150% SCALE: only above 900px ---------- */
         @media (min-width: 901px) {
+          .admin-shell { --admin-topbar-h: 108px; }
           .admin-topbar { height: 108px; gap: 22px; padding: 0 39px; }
 
           .admin-menu-btn { width: 62px; height: 62px; border-radius: 17px; }

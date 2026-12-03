@@ -142,7 +142,11 @@ public class SemesterResultServiceImpl implements SemesterResultService {
          */
         Subject subjectFilter = new Subject();
         subjectFilter.setCourseId(student.getCourseId());
-        subjectFilter.setSemesterId(semesterId);
+
+        // Convert SEM1 to 1 only for the subject database lookup.
+        String subjectSemesterId = semesterId.replaceFirst("^SEM", "");
+
+        subjectFilter.setSemesterId(subjectSemesterId);
 
         List<Subject> expectedSubjects =
                 semesterResultDao.findActiveSubjects(subjectFilter);
@@ -358,16 +362,32 @@ public class SemesterResultServiceImpl implements SemesterResultService {
         return first.compareTo(second) == 0;
     }
 
-    private String normalizeSemester(String semester) {
 
-        if (semester == null) return "";
+	private String normalizeSemester(String semester) {
+	
+	    if (semester == null) {
+	        return "";
+	    }
+	
+	    String value = semester.trim()
+	            .toUpperCase()
+	            .replaceAll("\\s+", "");
+	
+	    if (value.matches("\\d+")) {
+	        return "SEM" + value;
+	    }
+	
+	    if (value.startsWith("SEMESTER")) {
+	        value = value.replaceFirst("SEMESTER", "SEM");
+	    }
+	
+	    if (value.matches("SEM\\d+")) {
+	        return value;
+	    }
+	
+	    return value;
+	}
 
-        return semester.trim()
-                .toUpperCase()
-                .replace("SEMESTER", "")
-                .replace("SEM", "")
-                .replaceAll("\\s+", "");
-    }
     
     /**
      * Retrieves all semester results belonging to one student.
@@ -426,6 +446,7 @@ public class SemesterResultServiceImpl implements SemesterResultService {
 
         response.put("studentId", existingStudent.getStudentId());
         response.put("name", existingStudent.getName());
+        response.put("courseId", existingStudent.getCourseId());
 
         /*
          * This map groups subject results semester-wise.
@@ -543,5 +564,53 @@ public class SemesterResultServiceImpl implements SemesterResultService {
                 new ArrayList<>(semesterMap.values()));
 
         return response;
+    }
+    
+    
+    /* Retrieves results for all students, optionally filtered by course. */
+    @Override
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getAllStudentResults(String courseId) {
+
+        String normalizedCourseId = normalizeCourseId(courseId);
+        List<Student> students =
+                semesterResultDao.findStudentsWithResults(normalizedCourseId);
+
+        List<Map<String, Object>> results = new ArrayList<>();
+        for (Student student : students) {
+            results.add(getStudentResults(student));
+        }
+        return results;
+    }
+
+    /* Retrieves one student's result and verifies course when supplied. */
+    @Override
+    @Transactional(readOnly = true)
+    public Map<String, Object> getStudentResultsById(
+            String studentId, String courseId) {
+
+        if (studentId == null || studentId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Valid Student ID is required.");
+        }
+
+        Student student = new Student();
+        student.setStudentId(studentId.trim());
+        Map<String, Object> result = getStudentResults(student);
+
+        String normalizedCourseId = normalizeCourseId(courseId);
+        if (normalizedCourseId != null
+                && !normalizedCourseId.equalsIgnoreCase(
+                        String.valueOf(result.get("courseId")))) {
+            throw new IllegalArgumentException(
+                    "Student does not belong to course: " + normalizedCourseId);
+        }
+        return result;
+    }
+
+    private String normalizeCourseId(String courseId) {
+        if (courseId == null || courseId.trim().isEmpty()) {
+            return null;
+        }
+        return courseId.trim().toUpperCase();
     }
 }

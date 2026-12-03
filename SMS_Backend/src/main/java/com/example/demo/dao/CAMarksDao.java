@@ -3,7 +3,7 @@ package com.example.demo.dao;
 import java.util.List;
 
 import com.example.demo.model.CAMarks;
-
+import com.example.demo.dto.response.FacultyCAStudentResponse;
 /**
  * Data access contract for Continuous Assessment marks.
  */
@@ -38,4 +38,16 @@ public interface CAMarksDao {
      * Retrieves CA records belonging to a semester.
      */
     List<CAMarks> findBySemesterId(String semesterId);
+
+    List<CAMarks> findBySemesterIdAndCourseId(
+            String semesterId,
+            String courseId
+    );
+    
+    List<FacultyCAStudentResponse> findAssignedStudentsWithCAMarks(
+            String teacherId,
+            String subjectId,
+            String sessionId,
+            String semesterId
+    );
 }

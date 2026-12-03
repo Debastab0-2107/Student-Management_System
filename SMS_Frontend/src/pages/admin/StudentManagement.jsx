@@ -9,7 +9,8 @@ import {
   ChevronsLeft, ChevronsRight, SlidersHorizontal, ArrowLeft,
   ShieldCheck, Clock3, FileUp, Eye,
   UserRound, CalendarDays, Phone, Mail, GraduationCap as GraduationCapIcon,
-  BookOpen, IdCard, Shield, User
+  BookOpen, IdCard, Shield, User,
+  ClipboardList
 } from "lucide-react";
 
 const COLORS = {
@@ -1080,7 +1081,8 @@ function StudentScaleStyles() {
     <style>{`
 /* >>> If the page overlaps or leaves a gap under your top navbar,
        change this number to your navbar height <<< */
-.sm-split, .sl-split { --sm-top: 70px; }
+.sm-split, .sl-split { --sm-top: 72px; }
+@media (min-width: 901px) { .sm-split, .sl-split { --sm-top: 108px; } }
 
 .sm-page.sm-split, .sm-page.sl-split {
   position: fixed; top: var(--sm-top); left: 0; right: 0; bottom: 0; z-index: 20;
@@ -1199,9 +1201,9 @@ function StudentScaleStyles() {
 .sm-right a.sm-operation { text-decoration: none; }
 
 /* Student table (Student List page) */
-.sl-right .sl-table-wrap { overflow: visible; overflow: clip; border: 2px solid #c6b17f; border-radius: 16px; box-shadow: 0 6px 18px rgba(88,69,34,.12); }
-.sl-right .sl-table { min-width: 0; }
-.sl-right .sl-table th { position: sticky; top: 0; z-index: 2; background: #202945; padding: 20px 22px; font-size: 14px; font-weight: 850; letter-spacing: .8px; }
+.sl-right .sl-table-wrap { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: thin; border: 2px solid #c6b17f; border-radius: 16px; box-shadow: 0 6px 18px rgba(88,69,34,.12); }
+.sl-right .sl-table { min-width: 900px; }
+.sl-right .sl-table th { white-space: nowrap; background: #202945; padding: 20px 22px; font-size: 14px; font-weight: 850; letter-spacing: .8px; }
 .sl-right .sl-table td { padding: 20px 22px; font-size: 17px; font-weight: 500; color: #1f2842; border-bottom: 1.5px solid #d9c9a3; }
 .sl-right .sl-table td strong { font-size: 17px; font-weight: 850; color: #141d38; }
 .sl-right .sl-status { padding: 8px 15px; font-size: 13px; font-weight: 900; }
@@ -1536,6 +1538,36 @@ export default function StudentManagement() {
               </div>
             </button>
 
+
+
+<Link
+  className="sm-operation"
+  to="/admin/semester-results"
+  onClick={() => setNotice({ type: "", text: "" })}
+>
+  <div className="sm-operation-icon">
+    <GraduationCap size={25} />
+  </div>
+
+  <div className="sm-operation-content">
+    <h3>View Semester Results</h3>
+
+    <p>
+      View university semester results of all students.
+      Filter by MCA or BCA, search student records,
+      inspect subject-wise marks and print individual results.
+    </p>
+
+    <div className="sm-operation-meta">
+      <span>RESULT MANAGEMENT</span>
+
+      <span className="sm-operation-arrow">
+        View results →
+      </span>
+    </div>
+  </div>
+</Link>
+
             <button
               className="sm-operation"
               onClick={() => { setNotice({ type: "", text: "" }); setSemesterModal("promotion"); }}
@@ -1578,6 +1610,35 @@ export default function StudentManagement() {
 
                   <span className="sm-operation-arrow">
                     View records →
+                  </span>
+                </div>
+              </div>
+            </Link>
+
+            {/* NEW: INTERNAL MARKS (CA MARKS) */}
+            <Link
+              className="sm-operation"
+              to="/admin/ca-marks"
+              onClick={() => setNotice({ type: "", text: "" })}
+            >
+              <div className="sm-operation-icon">
+                <ClipboardList size={25} />
+              </div>
+
+              <div className="sm-operation-content">
+                <h3>Internal Marks</h3>
+
+                <p>
+                  View continuous assessment (CA) marks uploaded by faculty.
+                  Filter by semester and course, and search by student,
+                  subject or teacher ID.
+                </p>
+
+                <div className="sm-operation-meta">
+                  <span>CONTINUOUS ASSESSMENT</span>
+
+                  <span className="sm-operation-arrow">
+                    View marks →
                   </span>
                 </div>
               </div>

@@ -171,13 +171,12 @@ export default function FacultyDashboard() {
   const services = [
     {
       id: "ca",
-      title: "CA Result Upload",
+      title: "Internal Result Section",
       description:
         "Upload continuous assessment marks for assigned subjects.",
       icon: FileSpreadsheet,
       tag: "Academic",
       tone: "gold",
-      permanentOnly: true,
     },
     {
       id: "profile",
@@ -228,11 +227,11 @@ export default function FacultyDashboard() {
     },
   ];
 
-  const availableCount = isPermanent ? 6 : 3;
+  const availableCount = isPermanent ? 6 : 4;
 
   
-const openService = (service) => {
-  // Visiting Faculty cannot access Permanent Faculty services.
+  const openService = (service) => {
+  // Visiting Faculty cannot access Permanent Faculty-only services.
   if (service.permanentOnly && !isPermanent) {
     return;
   }
@@ -243,15 +242,20 @@ const openService = (service) => {
     return;
   }
 
-  // Permanent Faculty services.
+  // CA Result Upload is available to BOTH faculty types.
+  if (service.id === "ca") {
+    if (isPermanent) {
+      navigate("/faculty/permanent/ca-results");
+    } else {
+      navigate("/faculty/visiting/ca-results");
+    }
+    return;
+  }
+
+  // Permanent Faculty-only services.
   if (isPermanent) {
     if (service.id === "students") {
       navigate("/faculty/permanent/students");
-      return;
-    }
-
-    if (service.id === "ca") {
-      navigate("/faculty/permanent/ca-results");
       return;
     }
 
@@ -275,15 +279,15 @@ const openService = (service) => {
             display: grid;
             place-content: center;
             justify-items: center;
-            gap: 14px;
+            gap: 16px;
             background: #f5f6fa;
             color: #303b5d;
-            font: 13px Arial;
+            font: 600 14px Inter, Arial, sans-serif;
           }
 
           .fd-loader {
-            width: 40px;
-            height: 40px;
+            width: 44px;
+            height: 44px;
             border: 3px solid #c19a5230;
             border-top-color: #c19a52;
             border-radius: 50%;
@@ -301,10 +305,28 @@ const openService = (service) => {
   return (
     <div className="fd-page">
       <style>{`
+        /* ==========================================================
+           DESIGN TOKENS
+           Navy carries structure and contrast, gold marks actions,
+           soft blue-grey keeps the canvas calm.
+        ========================================================== */
 
-        /* ==================================
-           GLOBAL BACKGROUND
-        ================================== */
+        .fd-page {
+          --navy-950: #151c33;
+          --navy-900: #202945;
+          --navy-800: #2a3558;
+          --navy-700: #303b5d;
+          --navy-600: #4a5780;
+          --navy-100: #e6e9f2;
+          --navy-50: #f5f6fa;
+          --gold-500: #c19a52;
+          --gold-600: #a27b38;
+          --gold-100: #fbf4e7;
+          --ink: #202945;
+          --muted: #4f5a74;
+          --line: #e2d6ba;
+          --canvas: #f5f6fa;
+        }
 
         .fd-page,
         .fd-page * {
@@ -317,30 +339,23 @@ const openService = (service) => {
           min-height: 100vh;
           overflow: hidden;
           background:
-            radial-gradient(
-              ellipse at 8% 8%,
-              #e5eaf5 0%,
-              transparent 38%
-            ),
-            radial-gradient(
-              ellipse at 93% 15%,
-              #f4ead7 0%,
-              transparent 34%
-            ),
-            radial-gradient(
-              ellipse at 80% 92%,
-              #e6edf7 0%,
-              transparent 38%
-            ),
-            linear-gradient(
-              135deg,
-              #f8f9fc 0%,
-              #f3f5fa 48%,
-              #faf8f3 100%
-            );
-          color: #202945;
-          font-family: Inter, Arial, sans-serif;
+            radial-gradient(ellipse at 8% 8%, #e5eaf5 0%, transparent 38%),
+            radial-gradient(ellipse at 93% 15%, #f4ead7 0%, transparent 34%),
+            radial-gradient(ellipse at 80% 92%, #e6edf7 0%, transparent 38%),
+            linear-gradient(135deg, #f8f9fc 0%, #f3f5fa 48%, #faf8f3 100%);
+          color: var(--ink);
+          font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+          -webkit-font-smoothing: antialiased;
+          text-rendering: optimizeLegibility;
         }
+
+        .fd-page button {
+          font-family: inherit;
+        }
+
+        /* ==========================================================
+           BACKGROUND
+        ========================================================== */
 
         .fd-background {
           position: absolute;
@@ -350,26 +365,37 @@ const openService = (service) => {
           pointer-events: none;
         }
 
+        .fd-background-grid {
+          position: absolute;
+          inset: 0;
+          background-image:
+            linear-gradient(#303b5d0a 1px, transparent 1px),
+            linear-gradient(90deg, #303b5d0a 1px, transparent 1px);
+          background-size: 56px 56px;
+          mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
+          -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
+        }
+
         .fd-orb {
           position: absolute;
           border-radius: 50%;
-          filter: blur(85px);
-          animation: fdFloat 15s ease-in-out infinite alternate;
+          filter: blur(90px);
+          animation: fdFloat 16s ease-in-out infinite alternate;
         }
 
         .fd-orb-one {
-          width: 360px;
-          height: 360px;
-          top: -130px;
-          left: -110px;
+          width: 420px;
+          height: 420px;
+          top: -160px;
+          left: -120px;
           background: #cbd7ec;
           opacity: .65;
         }
 
         .fd-orb-two {
-          width: 330px;
-          height: 330px;
-          top: 18%;
+          width: 340px;
+          height: 340px;
+          top: 20%;
           right: -150px;
           background: #e9d3a9;
           opacity: .42;
@@ -377,10 +403,10 @@ const openService = (service) => {
         }
 
         .fd-orb-three {
-          width: 420px;
-          height: 420px;
-          bottom: -210px;
-          left: 34%;
+          width: 440px;
+          height: 440px;
+          bottom: -220px;
+          left: 32%;
           background: #d4dfef;
           opacity: .55;
           animation-delay: -8s;
@@ -398,7 +424,7 @@ const openService = (service) => {
 
         .fd-abstract-ring {
           position: absolute;
-          border: 1px solid #303b5d12;
+          border: 1px solid #0f255714;
           border-radius: 50%;
         }
 
@@ -407,9 +433,7 @@ const openService = (service) => {
           height: 650px;
           top: -330px;
           right: 5%;
-          box-shadow:
-            0 0 0 35px #303b5d05,
-            0 0 0 80px #303b5d04;
+          box-shadow: 0 0 0 40px #0f255706, 0 0 0 90px #0f255704;
         }
 
         .fd-ring-two {
@@ -417,98 +441,84 @@ const openService = (service) => {
           height: 480px;
           bottom: -300px;
           left: 12%;
-          box-shadow:
-            0 0 0 30px #303b5d05,
-            0 0 0 65px #303b5d04;
-        }
-
-        .fd-background-grid {
-          position: absolute;
-          inset: 0;
-          opacity: .35;
-          background-image:
-            linear-gradient(#303b5d08 1px, transparent 1px),
-            linear-gradient(90deg, #303b5d08 1px, transparent 1px);
-          background-size: 65px 65px;
-          mask-image: linear-gradient(to bottom, black, transparent 85%);
+          box-shadow: 0 0 0 30px #0f255706, 0 0 0 65px #0f255704;
         }
 
         @keyframes fdFloat {
-          from {
-            transform: translate3d(0, 0, 0) scale(1);
-          }
-          to {
-            transform: translate3d(35px, -30px, 0) scale(1.12);
-          }
+          from { transform: translate3d(0, 0, 0) scale(1); }
+          to { transform: translate3d(30px, -26px, 0) scale(1.1); }
         }
 
-        /* ==================================
+        /* ==========================================================
            MAIN CONTAINER
-        ================================== */
+        ========================================================== */
 
         .fd-main {
           position: relative;
           z-index: 1;
           width: 100%;
-          max-width: 1600px;
+          max-width: 1640px;
           margin: auto;
-          padding: 30px clamp(20px, 4vw, 65px) 24px;
+          padding: 26px clamp(18px, 4vw, 64px) 26px;
         }
 
-        /* ==================================
+        /* ==========================================================
            TOP BAR
-        ================================== */
+        ========================================================== */
 
         .fd-topbar {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 20px;
-          margin-bottom: 36px;
+          margin-bottom: 32px;
+          padding: 16px 22px;
+          border-radius: 22px;
+          background: linear-gradient(120deg, #1a2240, #2a3558);
+          border: 1px solid #ffffff14;
+          box-shadow: 0 14px 34px #20294530;
         }
 
         .fd-brand {
           display: flex;
           align-items: center;
-          gap: 13px;
+          gap: 14px;
           flex-shrink: 0;
         }
 
         .fd-brand-icon {
-          width: 49px;
-          height: 49px;
+          width: 54px;
+          height: 54px;
           display: grid;
           place-items: center;
-          border: 1.5px solid #c19a5270;
-          border-radius: 15px;
-          background: #ffffffdc;
-          color: #a27b38;
-          box-shadow: 0 5px 16px #2029450b;
-          backdrop-filter: blur(12px);
+          border: 1.5px solid var(--gold-500);
+          border-radius: 16px;
+          background: #ffffff10;
+          color: var(--gold-500);
+          box-shadow: inset 0 0 0 1px #ffffff10;
         }
 
         .fd-brand-name {
-          color: #202945;
-          font-size: 12px;
+          color: #ffffff;
+          font-size: 13px;
           font-weight: 900;
-          line-height: 1.5;
-          letter-spacing: 1px;
+          line-height: 1.45;
+          letter-spacing: 1.2px;
         }
 
         .fd-brand-sub {
           margin-top: 3px;
-          color: #858ba0;
-          font-size: 10px;
-          letter-spacing: .6px;
+          color: var(--gold-500);
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: .8px;
         }
-
-        /* Right side: sign out above, role/date below */
 
         .fd-top-right {
           display: flex;
           flex-direction: column;
           align-items: flex-end;
-          gap: 9px;
+          gap: 10px;
           min-width: 0;
         }
 
@@ -517,24 +527,23 @@ const openService = (service) => {
           align-items: center;
           justify-content: center;
           gap: 9px;
-          min-height: 41px;
+          min-height: 40px;
           padding: 0 16px;
-          border: 1.5px solid #c19a5270;
-          border-radius: 11px;
-          background: #ffffffed;
-          color: #303b5d;
-          font-size: 11px;
+          border: 1.5px solid #ffffff30;
+          border-radius: 12px;
+          background: #ffffff0f;
+          color: #ffffff;
+          font-size: 12px;
           font-weight: 800;
           cursor: pointer;
-          transition: .2s;
+          transition: background .2s, border-color .2s, color .2s, transform .2s;
         }
 
         .fd-logout:hover {
-          border-color: #b78b3e;
-          background: #fbf4e7;
-          color: #98743b;
+          border-color: var(--gold-500);
+          background: var(--gold-500);
+          color: var(--navy-950);
           transform: translateY(-2px);
-          box-shadow: 0 7px 18px #20294512;
         }
 
         .fd-top-meta {
@@ -548,110 +557,114 @@ const openService = (service) => {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          min-height: 42px;
-          padding: 0 16px;
-          border: 1.5px solid #c19a5275;
+          min-height: 46px;
+          padding: 0 18px;
           border-radius: 30px;
-          background: #fbf4e7;
-          color: #98743b;
-          font-size: 10px;
+          background: var(--gold-500);
+          color: var(--navy-950);
+          font-size: 11px;
           font-weight: 900;
-          letter-spacing: .8px;
+          letter-spacing: .9px;
           white-space: nowrap;
         }
-
-        /* Date card */
 
         .fd-date-card {
           display: flex;
           align-items: center;
           gap: 11px;
-          min-height: 61px;
-          padding: 9px 14px;
-          border: 1.5px solid #c19a5275;
-          border-radius: 14px;
-          background: #fffaf0eF;
-          box-shadow: 0 6px 18px #20294509;
+          min-height: 58px;
+          padding: 8px 15px 8px 9px;
+          border: 1px solid #ffffff22;
+          border-radius: 16px;
+          background: #ffffff12;
         }
 
         .fd-date-icon {
-          width: 39px;
-          height: 39px;
+          width: 40px;
+          height: 40px;
           display: grid;
           place-items: center;
           flex-shrink: 0;
-          border: 1px solid #c19a5250;
-          border-radius: 11px;
+          border-radius: 12px;
           background: #ffffff;
-          color: #a27b38;
+          color: var(--navy-800);
         }
 
         .fd-date-content {
           display: flex;
           flex-direction: column;
-          gap: 5px;
+          gap: 4px;
         }
 
         .fd-date-label {
-          color: #a27b38;
-          font-size: 9px;
+          color: var(--gold-500);
+          font-size: 10px;
           font-weight: 900;
           letter-spacing: 1.2px;
         }
 
         .fd-date-value {
-          color: #303b5d;
-          font-size: 12px;
-          font-weight: 850;
+          color: #ffffff;
+          font-size: 13px;
+          font-weight: 800;
           white-space: nowrap;
         }
 
-        /* ==================================
+        /* ==========================================================
            PAGE HEADING
-        ================================== */
+        ========================================================== */
 
         .fd-heading {
-          margin-bottom: 25px;
+          margin-bottom: 24px;
         }
 
         .fd-eyebrow {
           display: flex;
           align-items: center;
           gap: 10px;
-          margin: 0 0 12px;
-          color: #858ba0;
-          font-size: 10px;
+          margin: 0 0 10px;
+          color: var(--navy-600);
+          font-size: 12px;
           font-weight: 900;
-          letter-spacing: 2.2px;
+          letter-spacing: 2px;
         }
 
         .fd-eyebrow:before {
           content: "";
-          width: 27px;
-          height: 2px;
+          width: 28px;
+          height: 3px;
           border-radius: 5px;
-          background: #c19a52;
+          background: var(--gold-500);
         }
 
         .fd-heading h1 {
           margin: 0;
-          color: #202945;
-          font-size: clamp(30px, 4vw, 43px);
+          color: var(--navy-900);
+          font-size: clamp(32px, 4vw, 50px);
           font-weight: 850;
-          letter-spacing: -1.5px;
+          letter-spacing: -1.4px;
         }
 
         .fd-heading p {
-          max-width: 570px;
-          margin: 11px 0 0;
-          color: #858ba0;
-          font-size: 13px;
-          line-height: 1.8;
+          max-width: 620px;
+          margin: 10px 0 0;
+          color: var(--muted);
+          font-size: 15px;
+          font-weight: 500;
+          line-height: 1.7;
         }
 
-        /* ==================================
-           WELCOME BANNER
-        ================================== */
+        .fd-heading p.fd-eyebrow {
+          margin: 0 0 10px;
+          color: var(--navy-600);
+          font-size: 12px;
+          font-weight: 900;
+          line-height: 1.4;
+        }
+
+        /* ==========================================================
+           WELCOME BANNER (the one bold navy moment)
+        ========================================================== */
 
         .fd-welcome {
           position: relative;
@@ -659,29 +672,30 @@ const openService = (service) => {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 20px;
-          margin-bottom: 34px;
-          padding: 29px 32px;
-          border: 1.5px solid #c19a52;
-          border-radius: 18px;
-          background: linear-gradient(115deg, #ffffffed, #f5f7fbe8);
-          backdrop-filter: blur(18px);
-          box-shadow: 0 12px 35px #2029450d;
+          gap: 24px;
+          margin-bottom: 36px;
+          padding: 34px 38px;
+          border-radius: 26px;
+          background:
+            radial-gradient(circle at 90% 0%, #c19a5230 0%, transparent 45%),
+            linear-gradient(115deg, #1a2240 0%, #202945 55%, #303b5d 100%);
+          box-shadow: 0 24px 50px #20294538;
+          border-left: 6px solid var(--gold-500);
         }
 
         .fd-welcome:before {
           content: "";
           position: absolute;
-          width: 280px;
-          height: 280px;
-          right: 10%;
-          top: -200px;
-          border: 1px solid #c19a5250;
+          width: 320px;
+          height: 320px;
+          right: 8%;
+          top: -190px;
+          border: 1px solid #ffffff1c;
           border-radius: 50%;
           box-shadow:
-            0 0 0 25px #c19a5210,
-            0 0 0 55px #c19a5208,
-            0 0 0 85px #c19a5205;
+            0 0 0 28px #ffffff07,
+            0 0 0 60px #ffffff05,
+            0 0 0 95px #ffffff03;
         }
 
         .fd-welcome-content {
@@ -691,72 +705,71 @@ const openService = (service) => {
 
         .fd-welcome h2 {
           margin: 0;
-          color: #202945;
-          font-size: clamp(18px, 2.3vw, 23px);
-          font-weight: 800;
+          color: #ffffff;
+          font-size: clamp(22px, 2.6vw, 32px);
+          font-weight: 850;
+          letter-spacing: -.5px;
         }
 
         .fd-welcome p {
           margin: 10px 0 0;
-          color: #858ba0;
-          font-size: 12px;
-          line-height: 1.8;
+          color: #cdd3e6;
+          font-size: 15px;
+          font-weight: 500;
+          line-height: 1.7;
         }
 
         .fd-welcome-icon {
           position: relative;
           z-index: 1;
-          width: 64px;
-          height: 64px;
+          width: 76px;
+          height: 76px;
           display: grid;
           place-items: center;
           flex-shrink: 0;
-          border: 1.5px solid #c19a5275;
-          border-radius: 18px;
-          background: #fbf4e7;
-          color: #a27b38;
+          border: 1.5px solid var(--gold-500);
+          border-radius: 22px;
+          background: #ffffff12;
+          color: var(--gold-500);
         }
 
-        /* ==================================
+        /* ==========================================================
            SECTION HEADING
-        ================================== */
+        ========================================================== */
 
         .fd-section-heading {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 12px;
-          margin-bottom: 17px;
+          margin-bottom: 18px;
         }
 
         .fd-section-heading h2 {
           margin: 0;
-          color: #202945;
-          font-size: 17px;
-          font-weight: 800;
+          color: var(--navy-900);
+          font-size: 22px;
+          font-weight: 850;
+          letter-spacing: -.3px;
         }
 
         .fd-section-heading span {
-          color: #858ba0;
-          font-size: 11px;
+          padding: 6px 14px;
+          border-radius: 20px;
+          background: var(--navy-900);
+          color: #ffffff;
+          font-size: 12px;
+          font-weight: 800;
         }
 
-        /* ==================================
-           RESPONSIVE SERVICE GRID
-        ================================== */
+        /* ==========================================================
+           SERVICE GRID
+        ========================================================== */
 
         .fd-grid {
           display: grid;
-
-          /*
-            Automatically creates as many columns as
-            can comfortably fit in the available width.
-          */
-
-          grid-template-columns:
-            repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-
-          gap: 18px;
+          grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+          gap: 20px;
           width: 100%;
           align-items: stretch;
         }
@@ -769,255 +782,301 @@ const openService = (service) => {
           align-items: flex-start;
           width: 100%;
           min-width: 0;
-          min-height: 230px;
-          padding: 21px;
-          border: 1.5px solid #c19a5270;
-          border-radius: 16px;
-          background: linear-gradient(145deg, #ffffff, #f8f9fc);
-          box-shadow: 0 8px 25px #2029450d;
+          min-height: 250px;
+          padding: 26px;
+          border: 1.5px solid var(--line);
+          border-radius: 22px;
+          background: #ffffff;
+          box-shadow: 0 10px 26px #2029450f;
           text-align: left;
           cursor: pointer;
-          transition:
-            transform .25s,
-            box-shadow .25s,
-            border-color .25s;
+          transition: transform .25s, box-shadow .25s, border-color .25s, background .25s;
+        }
+
+        .fd-card:before {
+          content: "";
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 100%;
+          height: 5px;
+          background: linear-gradient(90deg, #202945, #c19a52);
         }
 
         .fd-card:after {
           content: "";
           position: absolute;
-          width: 130px;
-          height: 130px;
-          top: -85px;
+          width: 150px;
+          height: 150px;
+          bottom: -95px;
           right: -70px;
-          border: 1px solid #c19a5250;
+          border: 1px solid #0f25571a;
           border-radius: 50%;
-          box-shadow: 0 0 0 17px #c19a520c;
+          box-shadow: 0 0 0 20px #0f25570a;
           pointer-events: none;
+          transition: border-color .25s, box-shadow .25s;
         }
 
         .fd-card:not(:disabled):hover {
-          transform: translateY(-5px);
-          border-color: #a77c32;
-          box-shadow: 0 16px 32px #20294518;
+          transform: translateY(-6px);
+          border-color: var(--navy-700);
+          box-shadow: 0 22px 44px #20294530;
+        }
+
+        .fd-card:not(:disabled):hover:after {
+          border-color: #c19a5266;
+          box-shadow: 0 0 0 20px #c19a5214;
         }
 
         .fd-card:focus-visible {
-          outline: 3px solid #c19a52;
+          outline: 3px solid var(--gold-500);
           outline-offset: 3px;
         }
 
         .fd-card.restricted {
           background: #eef0f4;
           border-color: #c9b98f;
-          opacity: .78;
+          opacity: .8;
           cursor: not-allowed;
           box-shadow: none;
         }
 
+        .fd-card.restricted:before {
+          background: #aab4cb;
+        }
+
         .fd-card-icon {
-          width: 45px;
-          height: 45px;
+          width: 58px;
+          height: 58px;
           display: grid;
           place-items: center;
           flex-shrink: 0;
-          margin-bottom: 17px;
-          border-radius: 13px;
+          margin: 6px 0 18px;
+          border-radius: 17px;
+          border: 1px solid #c19a5240;
         }
 
-        .fd-card-icon.gold {
-          background: #f7f0e3;
-          color: #a27b38;
-        }
+        .fd-card-icon.gold   { background: #f7f0e3; color: #a27b38; }
+        .fd-card-icon.blue   { background: #eaf1fc; color: #5276b5; }
+        .fd-card-icon.purple { background: #f0ecfb; color: #8066b8; }
+        .fd-card-icon.green  { background: #e8f5ee; color: #428b63; }
+        .fd-card-icon.orange { background: #fff0e5; color: #c27a42; }
+        .fd-card-icon.pink   { background: #f9ebf1; color: #b45e83; }
 
-        .fd-card-icon.blue {
-          background: #eaf1fc;
-          color: #5276b5;
-        }
-
-        .fd-card-icon.purple {
-          background: #f0ecfb;
-          color: #8066b8;
-        }
-
-        .fd-card-icon.green {
-          background: #e8f5ee;
-          color: #428b63;
-        }
-
-        .fd-card-icon.orange {
-          background: #fff0e5;
-          color: #c27a42;
-        }
-
-        .fd-card-icon.pink {
-          background: #f9ebf1;
-          color: #b45e83;
+        .fd-card.restricted .fd-card-icon {
+          background: #e1e4ec;
+          color: #8a93a8;
         }
 
         .fd-card-tag {
-          color: #9a855d;
-          font-size: 9px;
+          padding: 4px 11px;
+          border-radius: 20px;
+          background: var(--navy-50);
+          color: var(--navy-700);
+          font-size: 11px;
           font-weight: 900;
-          letter-spacing: 1px;
-          text-transform: uppercase;
+          letter-spacing: .6px;
         }
 
         .fd-card h3 {
-          margin: 9px 0;
-          color: #26314b;
-          font-size: 14px;
+          margin: 12px 0 8px;
+          color: var(--navy-900);
+          font-size: 20px;
           font-weight: 850;
+          letter-spacing: -.3px;
         }
 
         .fd-card p {
           flex: 1;
           width: 100%;
-          min-height: 37px;
+          min-height: 40px;
           margin: 0;
-          color: #8991a1;
-          font-size: 11px;
-          line-height: 1.7;
+          color: var(--muted);
+          font-size: 14px;
+          font-weight: 500;
+          line-height: 1.65;
         }
 
         .fd-card-action {
-          display: flex;
+          display: inline-flex;
           align-items: center;
-          gap: 7px;
-          margin-top: 15px;
-          color: #a17c3e;
-          font-size: 10px;
-          font-weight: 900;
+          gap: 8px;
+          margin-top: 18px;
+          padding: 9px 16px;
+          border-radius: 12px;
+          background: var(--navy-900);
+          color: #ffffff;
+          font-size: 13px;
+          font-weight: 800;
+          transition: background .2s, color .2s, gap .2s;
         }
 
-        .fd-card.restricted .fd-card-action {
-          color: #858b99;
+        .fd-card:not(:disabled):hover .fd-card-action {
+          background: var(--gold-500);
+          color: var(--navy-950);
+          gap: 12px;
         }
 
         .fd-restricted-label {
           display: inline-flex;
           align-items: center;
-          gap: 5px;
-          margin-top: 12px;
-          padding: 6px 9px;
+          gap: 6px;
+          margin-top: 18px;
+          padding: 8px 13px;
           border: 1px solid #c9b98f;
           border-radius: 20px;
           background: #e9e5dc;
-          color: #737b8c;
-          font-size: 9px;
-          font-weight: 900;
+          color: #5b6682;
+          font-size: 12px;
+          font-weight: 800;
         }
 
-        /* ==================================
+        /* ==========================================================
            LOWER PANELS
-        ================================== */
+        ========================================================== */
 
         .fd-lower {
           display: grid;
           grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-          gap: 18px;
-          margin-top: 27px;
+          gap: 20px;
+          margin-top: 30px;
         }
 
         .fd-panel {
           min-width: 0;
-          padding: 22px;
-          border: 1.5px solid #c19a5265;
-          border-radius: 15px;
-          background: #ffffffdf;
-          backdrop-filter: blur(15px);
-          box-shadow: 0 8px 25px #2029450b;
+          padding: 26px;
+          border: 1.5px solid var(--line);
+          border-radius: 22px;
+          background: #ffffff;
+          box-shadow: 0 10px 26px #2029450d;
         }
 
         .fd-panel h3 {
           display: flex;
           align-items: center;
-          gap: 10px;
-          margin: 0 0 15px;
-          color: #202945;
-          font-size: 13px;
+          gap: 11px;
+          margin: 0 0 16px;
+          color: var(--navy-900);
+          font-size: 18px;
+          font-weight: 850;
         }
 
         .fd-panel h3 svg {
-          color: #b18b4b;
+          color: var(--gold-600);
         }
 
         .fd-notice {
           display: flex;
-          gap: 12px;
-          padding: 13px 0;
-          border-top: 1px solid #e9ecf2;
+          gap: 15px;
+          margin-top: 12px;
+          padding: 16px;
+          border: 1px solid var(--line);
+          border-radius: 16px;
+          background: var(--navy-50);
+          transition: border-color .2s, background .2s;
+        }
+
+        .fd-notice:hover {
+          border-color: var(--navy-600);
+          background: #fbf4e7;
         }
 
         .fd-notice-icon {
-          width: 36px;
-          height: 36px;
+          width: 46px;
+          height: 46px;
           display: grid;
           place-items: center;
           flex-shrink: 0;
-          border: 1px solid #c19a5240;
-          border-radius: 10px;
-          background: #fbf4e7;
-          color: #a27b38;
+          border-radius: 13px;
+          background: var(--navy-900);
+          color: var(--gold-500);
         }
 
         .fd-notice strong {
           display: block;
-          color: #303b5d;
-          font-size: 11px;
+          color: var(--navy-900);
+          font-size: 15px;
+          font-weight: 850;
         }
 
         .fd-notice p {
           margin: 5px 0 0;
-          color: #858ba0;
-          font-size: 10px;
-          line-height: 1.8;
+          color: var(--muted);
+          font-size: 13.5px;
+          font-weight: 500;
+          line-height: 1.65;
+        }
+
+        /* Account panel: deep navy for contrast */
+
+        .fd-panel:last-child {
+          border: none;
+          background:
+            radial-gradient(circle at 100% 0%, #c19a5230 0%, transparent 50%),
+            linear-gradient(150deg, #1a2240, #2a3558);
+          box-shadow: 0 20px 44px #20294538;
+        }
+
+        .fd-panel:last-child h3 {
+          color: #ffffff;
+        }
+
+        .fd-panel:last-child h3 svg {
+          color: var(--gold-500);
         }
 
         .fd-account-row {
           display: flex;
           justify-content: space-between;
+          align-items: center;
           gap: 12px;
-          padding: 12px 0;
-          border-top: 1px solid #e9ecf2;
-          font-size: 11px;
+          padding: 14px 0;
+          border-top: 1px solid #ffffff1c;
+          font-size: 14px;
         }
 
         .fd-account-row span {
-          color: #858ba0;
+          color: #b9c2dc;
+          font-weight: 600;
         }
 
         .fd-account-row strong {
-          color: #303b5d;
+          color: #ffffff;
+          font-weight: 800;
           overflow-wrap: anywhere;
           text-align: right;
         }
 
-        /* ==================================
+        /* ==========================================================
            ERROR AND FOOTER
-        ================================== */
+        ========================================================== */
 
         .fd-error {
-          padding: 15px;
+          padding: 16px 20px;
           border: 1px solid #e9bcbc;
-          border-radius: 11px;
-          background: #fff0f0;
-          color: #a43c3c;
-          font-size: 12px;
-          line-height: 1.8;
+          border-left: 5px solid #b23a3a;
+          border-radius: 14px;
+          background: #fff1f1;
+          color: #9c3030;
+          font-size: 14px;
+          font-weight: 600;
+          line-height: 1.7;
         }
 
         .fd-footer {
-          margin-top: 30px;
-          color: #9299aa;
-          font-size: 10px;
+          margin-top: 34px;
+          padding: 16px 0 4px;
+          border-top: 1px solid var(--line);
+          color: var(--muted);
+          font-size: 12px;
+          font-weight: 600;
           text-align: center;
           letter-spacing: .3px;
         }
 
-        /* ==================================
+        /* ==========================================================
            MODALS
-        ================================== */
+        ========================================================== */
 
         .fd-overlay {
           position: fixed;
@@ -1027,43 +1086,45 @@ const openService = (service) => {
           place-items: center;
           padding: 20px;
           background: #20294588;
-          backdrop-filter: blur(9px);
+          backdrop-filter: blur(10px);
           animation: fdfade .2s ease;
         }
 
         .fd-modal {
           width: 100%;
-          max-width: 430px;
-          padding: 29px;
-          border: 1.5px solid #c19a5275;
-          border-radius: 18px;
-          background: white;
-          box-shadow: 0 25px 70px #0003;
+          max-width: 460px;
+          padding: 32px;
+          border-top: 6px solid var(--gold-500);
+          border-radius: 24px;
+          background: #ffffff;
+          box-shadow: 0 30px 80px #00000055;
           animation: fdmodal .25s ease;
         }
 
         .fd-modal-icon {
-          width: 53px;
-          height: 53px;
+          width: 60px;
+          height: 60px;
           display: grid;
           place-items: center;
-          margin-bottom: 17px;
-          border-radius: 15px;
-          background: #f7f0e3;
-          color: #a27b38;
+          margin-bottom: 18px;
+          border-radius: 17px;
+          background: var(--navy-900);
+          color: var(--gold-500);
         }
 
         .fd-modal h2 {
           margin: 0;
-          color: #202945;
-          font-size: 21px;
+          color: var(--navy-900);
+          font-size: 24px;
+          font-weight: 850;
         }
 
         .fd-modal p {
-          margin: 12px 0 22px;
-          color: #778196;
-          font-size: 12px;
-          line-height: 1.8;
+          margin: 12px 0 24px;
+          color: var(--muted);
+          font-size: 15px;
+          font-weight: 500;
+          line-height: 1.7;
         }
 
         .fd-modal-actions {
@@ -1073,27 +1134,47 @@ const openService = (service) => {
         }
 
         .fd-modal-actions button {
-          min-height: 41px;
-          padding: 10px 16px;
-          border: 1px solid #e2e5eb;
-          border-radius: 9px;
-          background: white;
-          color: #4c5870;
-          font-size: 11px;
+          min-height: 46px;
+          padding: 0 22px;
+          border: 1.5px solid var(--line);
+          border-radius: 12px;
+          background: #ffffff;
+          color: var(--navy-800);
+          font-size: 14px;
           font-weight: 800;
           cursor: pointer;
+          transition: transform .15s, background .2s;
+        }
+
+        .fd-modal-actions button:hover {
+          background: var(--navy-50);
+          transform: translateY(-1px);
         }
 
         .fd-modal-actions .primary {
-          border-color: #202945;
-          background: #202945;
-          color: white;
+          border-color: var(--navy-900);
+          background: var(--navy-900);
+          color: #ffffff;
+        }
+
+        .fd-modal-actions .primary:hover {
+          background: var(--navy-700);
         }
 
         .fd-modal-actions .danger {
           border-color: #a83f3f;
           background: #a83f3f;
-          color: white;
+          color: #ffffff;
+        }
+
+        .fd-modal-actions .danger:hover {
+          background: #8e3232;
+        }
+
+        .fd-logout:focus-visible,
+        .fd-modal-actions button:focus-visible {
+          outline: 3px solid var(--gold-500);
+          outline-offset: 3px;
         }
 
         @keyframes fdfade {
@@ -1102,100 +1183,77 @@ const openService = (service) => {
         }
 
         @keyframes fdmodal {
-          from {
-            opacity: 0;
-            transform: translateY(12px) scale(.98);
-          }
-          to {
-            opacity: 1;
-            transform: none;
-          }
+          from { opacity: 0; transform: translateY(12px) scale(.98); }
+          to { opacity: 1; transform: none; }
         }
 
-        /* ==================================
+        /* ==========================================================
+           LARGE SCREENS
+        ========================================================== */
+
+        @media (min-width: 1200px) {
+          .fd-main { max-width: 1760px; }
+          .fd-brand-icon { width: 62px; height: 62px; }
+          .fd-brand-name { font-size: 17px; }
+          .fd-brand-sub { font-size: 13px; }
+          .fd-role { min-height: 52px; font-size: 13px; padding: 0 22px; }
+          .fd-date-card { min-height: 66px; }
+          .fd-date-value { font-size: 15px; }
+          .fd-logout { min-height: 46px; font-size: 14px; padding: 0 22px; }
+          .fd-heading p { font-size: 17px; }
+          .fd-welcome { padding: 42px 46px; }
+          .fd-welcome p { font-size: 17px; }
+          .fd-welcome-icon { width: 92px; height: 92px; }
+          .fd-section-heading h2 { font-size: 26px; }
+          .fd-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; }
+          .fd-card { min-height: 280px; padding: 30px; }
+          .fd-card-icon { width: 66px; height: 66px; }
+          .fd-card h3 { font-size: 23px; }
+          .fd-card p { font-size: 16px; }
+          .fd-card-action { font-size: 14px; }
+          .fd-panel { padding: 30px; }
+          .fd-panel h3 { font-size: 21px; }
+          .fd-notice strong { font-size: 17px; }
+          .fd-notice p { font-size: 15px; }
+          .fd-account-row { font-size: 16px; padding: 17px 0; }
+          .fd-modal { max-width: 560px; padding: 38px; }
+        }
+
+        /* ==========================================================
            RESPONSIVE LAYOUT
-        ================================== */
+        ========================================================== */
 
         @media (max-width: 900px) {
-          .fd-lower {
-            grid-template-columns: 1fr;
-          }
+          .fd-lower { grid-template-columns: 1fr; }
         }
 
         @media (max-width: 650px) {
-          .fd-main {
-            padding: 22px 17px;
-          }
+          .fd-main { padding: 18px 14px; }
 
           .fd-topbar {
             align-items: flex-start;
-            margin-bottom: 28px;
+            margin-bottom: 26px;
+            padding: 14px;
+            border-radius: 18px;
           }
 
-          .fd-brand-icon {
-            width: 43px;
-            height: 43px;
-          }
-
-          .fd-top-meta {
-            gap: 7px;
-          }
-
-          .fd-role {
-            min-height: 37px;
-            padding: 0 10px;
-            font-size: 9px;
-          }
-
-          .fd-date-card {
-            min-height: 54px;
-            gap: 8px;
-            padding: 7px 9px;
-          }
-
-          .fd-date-icon {
-            width: 33px;
-            height: 33px;
-          }
-
-          .fd-date-value {
-            font-size: 10px;
-          }
-
-          .fd-date-label {
-            font-size: 8px;
-          }
-
-          .fd-logout {
-            min-height: 37px;
-            padding: 0 11px;
-            font-size: 10px;
-          }
-
-          .fd-welcome {
-            padding: 22px;
-          }
-
-          .fd-welcome-icon {
-            width: 50px;
-            height: 50px;
-          }
+          .fd-brand-icon { width: 44px; height: 44px; }
+          .fd-top-meta { gap: 7px; }
+          .fd-role { min-height: 38px; padding: 0 11px; font-size: 10px; }
+          .fd-date-card { min-height: 50px; gap: 8px; padding: 6px 10px 6px 7px; }
+          .fd-date-icon { width: 34px; height: 34px; }
+          .fd-date-value { font-size: 11px; }
+          .fd-date-label { font-size: 9px; }
+          .fd-logout { min-height: 36px; padding: 0 12px; font-size: 11px; }
+          .fd-welcome { padding: 24px 22px; border-radius: 20px; }
+          .fd-welcome-icon { width: 54px; height: 54px; border-radius: 16px; }
+          .fd-card { min-height: 220px; padding: 22px; }
         }
 
         @media (max-width: 480px) {
-          .fd-topbar {
-            flex-direction: column;
-            gap: 18px;
-          }
-
-          .fd-top-right {
-            width: 100%;
-            align-items: stretch;
-          }
-
-          .fd-logout {
-            align-self: flex-end;
-          }
+          .fd-topbar { flex-direction: column; gap: 16px; }
+          .fd-top-right { width: 100%; align-items: stretch; }
+          .fd-logout { align-self: flex-end; }
 
           .fd-top-meta {
             display: grid;
@@ -1203,50 +1261,19 @@ const openService = (service) => {
             align-items: center;
           }
 
-          .fd-role {
-            white-space: normal;
-            text-align: center;
-            line-height: 1.5;
-          }
-
-          .fd-date-card {
-            min-width: 0;
-          }
-
-          .fd-date-value {
-            white-space: normal;
-            line-height: 1.4;
-          }
-
-          .fd-welcome {
-            padding: 20px;
-          }
-
-          .fd-welcome h2 {
-            font-size: 18px;
-          }
-
-          .fd-section-heading h2 {
-            font-size: 15px;
-          }
-
-          .fd-modal {
-            padding: 22px;
-          }
+          .fd-role { white-space: normal; text-align: center; line-height: 1.5; }
+          .fd-date-card { min-width: 0; }
+          .fd-date-value { white-space: normal; line-height: 1.4; }
+          .fd-welcome { padding: 20px; }
+          .fd-welcome h2 { font-size: 20px; }
+          .fd-section-heading h2 { font-size: 18px; }
+          .fd-modal { padding: 24px; }
         }
 
         @media (max-width: 340px) {
-          .fd-top-meta {
-            grid-template-columns: 1fr;
-          }
-
-          .fd-role {
-            justify-self: start;
-          }
-
-          .fd-date-card {
-            width: 100%;
-          }
+          .fd-top-meta { grid-template-columns: 1fr; }
+          .fd-role { justify-self: start; }
+          .fd-date-card { width: 100%; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -1256,97 +1283,6 @@ const openService = (service) => {
             transition: none !important;
           }
         }
-
-      
-/* ===========================================================
-   UI UPGRADE: clearer, larger, brighter (appended override)
-   =========================================================== */
-.fd-page, .fd-page button, .fd-page input {
-  font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
-}
-.fd-page { color: #141d38; }
-.fd-heading h1 { font-weight: 850; letter-spacing: -1.2px; color: #141d38; }
-.fd-heading p, .fd-welcome p, .fd-card p, .fd-panel p, .fd-notice p { color: #44506a; font-weight: 500; }
-.fd-eyebrow { color: #5d6882; font-weight: 900; }
-.fd-card {
-  border: 1.5px solid #e2d6ba; background: #ffffff;
-  box-shadow: 0 10px 28px rgba(32,41,69,.10);
-}
-.fd-card:not(:disabled):hover { border-color: #c19a52; box-shadow: 0 18px 40px rgba(32,41,69,.18); }
-.fd-card h3 { color: #141d38; font-weight: 850; }
-.fd-card-action { font-weight: 900; }
-.fd-panel { border: 1.5px solid #e2d6ba; background: #ffffff; box-shadow: 0 10px 28px rgba(32,41,69,.09); }
-.fd-panel h3 { color: #141d38; font-weight: 850; }
-.fd-account-row span { color: #5d6882; font-weight: 600; }
-.fd-account-row strong { color: #141d38; font-weight: 800; }
-.fd-welcome h2 { font-weight: 850; }
-.fd-section-heading h2 { color: #141d38; font-weight: 850; }
-.fd-section-heading span { color: #5d6882; font-weight: 700; }
-.fd-date-card { background: #ffffff; border-color: #c19a52; }
-.fd-date-label { color: #8a6420; }
-.fd-date-value { color: #141d38; }
-.fd-logout:focus-visible, .fd-card:focus-visible, .fd-modal-actions button:focus-visible { outline: 3px solid #c19a52; outline-offset: 3px; }
-
-@media (min-width: 901px) {
-  .fd-main { max-width: 1760px; padding-top: 34px; }
-  .fd-topbar { margin-bottom: 44px; }
-  .fd-brand-icon { width: 64px; height: 64px; border-radius: 18px; }
-  .fd-brand-icon svg { width: 32px; height: 32px; }
-  .fd-brand-name { font-size: 20px; }
-  .fd-brand-sub { font-size: 14px; }
-  .fd-role { min-height: 56px; padding: 0 22px; font-size: 14px; border-radius: 15px; }
-  .fd-date-card { min-height: 76px; gap: 14px; padding: 12px 20px; border-radius: 17px; }
-  .fd-date-icon { width: 50px; height: 50px; border-radius: 14px; }
-  .fd-date-icon svg { width: 25px; height: 25px; }
-  .fd-date-label { font-size: 12px; }
-  .fd-date-value { font-size: 16px; }
-  .fd-logout { min-height: 54px; padding: 0 24px; font-size: 15px; border-radius: 14px; gap: 10px; }
-  .fd-logout svg { width: 20px; height: 20px; }
-  .fd-heading { margin-bottom: 34px; }
-  .fd-eyebrow { font-size: 14px; }
-  .fd-heading h1 { font-size: clamp(40px, 3.4vw, 58px); }
-  .fd-heading p { font-size: 19px; line-height: 1.7; max-width: 900px; }
-  .fd-welcome { padding: 38px 42px; border-radius: 26px; gap: 28px; }
-  .fd-welcome h2 { font-size: clamp(28px, 2.4vw, 38px); }
-  .fd-welcome p { font-size: 18px; line-height: 1.7; }
-  .fd-welcome-icon { width: 92px; height: 92px; border-radius: 26px; }
-  .fd-welcome-icon svg { width: 46px; height: 46px; }
-  .fd-section-heading { margin: 38px 0 22px; }
-  .fd-section-heading h2 { font-size: 28px; }
-  .fd-section-heading span { font-size: 16px; }
-  .fd-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 26px; }
-  .fd-card { min-height: 280px; padding: 32px; border-radius: 26px; }
-  .fd-card-icon { width: 76px; height: 76px; border-radius: 21px; }
-  .fd-card-icon svg { width: 38px; height: 38px; }
-  .fd-card-tag { font-size: 12px; padding: 7px 13px; }
-  .fd-card h3 { font-size: 25px; margin-top: 22px; }
-  .fd-card p { font-size: 17px; line-height: 1.65; }
-  .fd-card-action { font-size: 16px; margin-top: 24px; gap: 10px; }
-  .fd-card-action svg { width: 20px; height: 20px; }
-  .fd-restricted-label { font-size: 13px; }
-  .fd-lower { gap: 26px; margin-top: 38px; }
-  .fd-panel { padding: 32px; border-radius: 24px; }
-  .fd-panel h3 { font-size: 22px; gap: 12px; margin-bottom: 20px; }
-  .fd-panel h3 svg { width: 26px; height: 26px; }
-  .fd-notice { gap: 18px; padding: 20px; border-radius: 16px; }
-  .fd-notice-icon { width: 54px; height: 54px; border-radius: 15px; }
-  .fd-notice-icon svg { width: 26px; height: 26px; }
-  .fd-notice strong { font-size: 18px; }
-  .fd-notice p { font-size: 16px; line-height: 1.65; }
-  .fd-account-row { padding: 18px 0; }
-  .fd-account-row span { font-size: 16px; }
-  .fd-account-row strong { font-size: 17px; }
-  .fd-error { font-size: 16px; padding: 16px 20px; }
-  .fd-footer { font-size: 14px; padding: 30px 0 14px; }
-  .fd-modal { max-width: 620px; padding: 38px; border-radius: 28px; }
-  .fd-modal-icon { width: 76px; height: 76px; border-radius: 22px; }
-  .fd-modal-icon svg { width: 38px; height: 38px; }
-  .fd-modal h2 { font-size: 30px; }
-  .fd-modal p { font-size: 17px; line-height: 1.7; color: #44506a; }
-  .fd-modal-actions { gap: 14px; margin-top: 26px; }
-  .fd-modal-actions button { min-height: 56px; padding: 0 28px; font-size: 16px; border-radius: 14px; font-weight: 850; }
-}
       `}</style>
 
       {/* ABSTRACT BACKGROUND */}
@@ -1371,7 +1307,7 @@ const openService = (service) => {
 
           <div className="fd-brand">
             <div className="fd-brand-icon">
-              <GraduationCap size={24} />
+              <GraduationCap size={26} />
             </div>
 
             <div>
@@ -1471,7 +1407,7 @@ const openService = (service) => {
               </div>
 
               <div className="fd-welcome-icon">
-                <GraduationCap size={30} />
+                <GraduationCap size={34} />
               </div>
 
             </section>
@@ -1511,7 +1447,7 @@ const openService = (service) => {
                   >
 
                     <div className={`fd-card-icon ${service.tone}`}>
-                      <Icon size={21} />
+                      <Icon size={26} />
                     </div>
 
                     <span className="fd-card-tag">
@@ -1524,13 +1460,13 @@ const openService = (service) => {
 
                     {blocked ? (
                       <span className="fd-restricted-label">
-                        <Ban size={12} />
+                        <Ban size={14} />
                         Not Applicable
                       </span>
                     ) : (
                       <span className="fd-card-action">
                         Open section
-                        <ArrowRight size={13} />
+                        <ArrowRight size={15} />
                       </span>
                     )}
 
@@ -1547,14 +1483,14 @@ const openService = (service) => {
               <div className="fd-panel">
 
                 <h3>
-                  <Bell size={17} />
+                  <Bell size={20} />
                   Department Updates
                 </h3>
 
                 <div className="fd-notice">
 
                   <div className="fd-notice-icon">
-                    <BookOpen size={16} />
+                    <BookOpen size={21} />
                   </div>
 
                   <div>
@@ -1571,7 +1507,7 @@ const openService = (service) => {
                 <div className="fd-notice">
 
                   <div className="fd-notice-icon">
-                    <CalendarDays size={16} />
+                    <CalendarDays size={21} />
                   </div>
 
                   <div>
@@ -1592,7 +1528,7 @@ const openService = (service) => {
               <div className="fd-panel">
 
                 <h3>
-                  <ShieldCheck size={17} />
+                  <ShieldCheck size={20} />
                   Account Information
                 </h3>
 
@@ -1647,7 +1583,7 @@ const openService = (service) => {
           >
 
             <div className="fd-modal-icon">
-              <LockKeyhole size={24} />
+              <LockKeyhole size={26} />
             </div>
 
             <h2>{restrictedTitle}</h2>
@@ -1680,7 +1616,7 @@ const openService = (service) => {
           >
 
             <div className="fd-modal-icon">
-              <AlertTriangle size={24} />
+              <AlertTriangle size={26} />
             </div>
 
             <h2>Sign out?</h2>

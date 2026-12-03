@@ -56,4 +56,11 @@ public interface SemesterResultDao {
     // Retrieve all semester-wise SGPA records of a student.
     List<StudentSemesterResult> findSemesterResultsByStudent(
             Student student);
+    
+ // Retrieve all students who have semester results.
+    List<Student> findStudentsWithResults(String courseId);
+    
+    
+    
+    
 }

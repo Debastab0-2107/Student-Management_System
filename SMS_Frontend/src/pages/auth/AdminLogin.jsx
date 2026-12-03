@@ -57,7 +57,7 @@ export default function AdminLogin() {
   return (
     <main className="al-page">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400..900&display=swap');
 
         .al-page {
           min-height: 100vh;
@@ -163,6 +163,178 @@ export default function AdminLogin() {
         @media(max-width:850px) { .al-page{padding:16px}.al-shell{grid-template-columns:.95fr 1.05fr;min-height:650px}.al-visual{padding:30px 25px}.al-form-panel{padding:30px 27px 22px}.al-copy h1{font-size:40px}.al-stats{gap:8px}.al-stat{padding:12px} }
         @media(max-width:680px) { .al-page{padding:0;background:#fff}.al-shell{min-height:100vh;grid-template-columns:1fr;border:0;border-radius:0;box-shadow:none}.al-visual{display:none}.al-form-panel{min-height:100vh;padding:25px clamp(22px,7vw,42px) 22px}.al-mobile-brand{display:flex}.al-form-content{max-width:440px;padding:35px 0}.al-copyright{margin-top:auto} }
         @media(prefers-reduced-motion:reduce){.al-page *{animation:none!important;transition:none!important}}
+
+        /* ============================================================
+           UI UPGRADE  (brighter colours, sharper text, 150% desktop scale)
+           Everything below overrides the rules above. Delete this block
+           to get back to the original look.
+           ============================================================ */
+        .al-page {
+          --ui-navy:#202945;
+          --ui-navy-lift:#2b3a66;
+          --ui-gold:#c19a52;
+          --ui-gold-ink:#8a6218;
+          --ui-gold-pale:#f0dba8;
+          --ui-head:#141d38;
+          --ui-body:#44506a;
+          --ui-line:#cfc09b;
+          --ui-cream:#f8f2e4;
+          --ui-paper:#fffdf8;
+          --ui-red:#a3151f;
+          --ui-green:#17683a;
+          color:var(--ui-body);
+        }
+        .al-page,
+        .al-page *,
+        .al-page *::before,
+        .al-page *::after {
+          font-family:'Inter','Segoe UI',Roboto,Arial,sans-serif !important;
+        }
+        .al-page button, .al-page input, .al-page select, .al-page textarea {
+          font-family:'Inter','Segoe UI',Roboto,Arial,sans-serif !important;
+        }
+        /* gold focus ring on every link / button / input wrapper */
+        .al-page a:focus-visible,
+        .al-page button:focus-visible {
+          outline:3px solid var(--ui-gold);
+          outline-offset:3px;
+          box-shadow:0 0 0 7px rgba(193,154,82,.25);
+        }
+        .al-page input:focus-visible { outline:none; }
+
+        /* ---- colours, weights, borders (all screen sizes) ---- */
+        .al-page .al-shell { background:var(--ui-paper); }
+        .al-page .al-visual { background:#26335f; color:#fff; }
+        .al-page .al-visual::before {
+          background:
+            linear-gradient(145deg, rgba(46,62,110,.86), rgba(32,41,69,.93)),
+            url("https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1400&q=85") center/cover;
+        }
+        .al-page .al-visual::after { background:radial-gradient(circle at 85% 20%, rgba(240,219,168,.28), transparent 32%); }
+        .al-page .al-ring { border-color:rgba(240,219,168,.4); }
+        .al-page .al-brand { color:#fff; font-weight:800; }
+        .al-page .al-brand-icon { border:1.5px solid rgba(240,219,168,.7); background:rgba(240,219,168,.18); color:var(--ui-gold-pale); }
+        .al-page .al-mobile-brand { color:var(--ui-head); font-weight:850; }
+        .al-page .al-mobile-brand .al-brand-icon { background:var(--ui-navy); border-color:var(--ui-navy); color:var(--ui-gold-pale); }
+        .al-page .al-eyebrow { color:var(--ui-gold-pale); font-weight:900; }
+        .al-page .al-copy h1 { color:#fff; font-weight:850; }
+        .al-page .al-copy h1 span { color:var(--ui-gold-pale); }
+        .al-page .al-description { color:#e8edf8; font-weight:500; }
+        .al-page .al-stat { border:1.5px solid rgba(240,219,168,.5); background:rgba(255,255,255,.1); }
+        .al-page .al-stat svg { color:var(--ui-gold-pale); }
+        .al-page .al-stat strong { color:#fff; font-weight:800; }
+        .al-page .al-stat span { color:#dfe6f5; font-weight:500; }
+        .al-page .al-foot { color:#e1e7f5; font-weight:600; }
+        .al-page .al-foot svg { color:var(--ui-gold-pale); }
+
+        .al-page .al-form-panel { background:var(--ui-paper); }
+        .al-page .al-back { color:var(--ui-navy); font-weight:800; }
+        .al-page .al-back:hover { color:var(--ui-head); }
+        .al-page .al-kicker { color:var(--ui-gold-ink); font-weight:900; }
+        .al-page .al-form-content h2 { color:var(--ui-head); font-weight:850; }
+        .al-page .al-form-content h2 span { color:var(--ui-gold-ink); }
+        .al-page .al-subtitle { color:var(--ui-body); font-weight:500; }
+        .al-page .al-form label { color:var(--ui-head); font-weight:800; }
+        .al-page .al-input { border:2px solid var(--ui-gold); background:#fff; color:var(--ui-body); }
+        .al-page .al-input:focus-within {
+          border-color:var(--ui-gold); background:#fff;
+          outline:3px solid var(--ui-gold); outline-offset:2px;
+          box-shadow:0 0 0 7px rgba(193,154,82,.25);
+        }
+        .al-page .al-input input { color:var(--ui-head); font-weight:600; }
+        .al-page .al-input input::placeholder { color:#5f6b85; font-weight:500; opacity:1; }
+        .al-page .al-eye { color:var(--ui-body); }
+        .al-page .al-eye:hover { background:#f3ead3; color:var(--ui-head); }
+        .al-page .al-submit { background:var(--ui-navy); border:2px solid var(--ui-navy); color:#fff; font-weight:800; box-shadow:0 8px 20px rgba(32,41,69,.22); }
+        .al-page .al-submit:hover { background:var(--ui-navy-lift); box-shadow:0 14px 28px rgba(32,41,69,.3); }
+        .al-page .al-submit:disabled { opacity:.75; cursor:not-allowed; }
+        .al-page .al-notice { border:2px solid #7d0f17; background:var(--ui-red); color:#fff; font-weight:700; }
+        .al-page .al-security { border:1.5px solid #d9c28c; background:#fff6df; color:var(--ui-body); font-weight:500; }
+        .al-page .al-security strong { color:var(--ui-head); font-weight:800; }
+        .al-page .al-security svg { color:var(--ui-gold-ink); }
+        .al-page .al-help { color:var(--ui-body); font-weight:600; }
+        .al-page .al-help a { color:var(--ui-gold-ink); font-weight:800; text-decoration:underline; text-underline-offset:3px; }
+        .al-page .al-copyright { color:var(--ui-body); font-weight:600; }
+
+        /* ---- tablet and up: visible page background, shell border, stronger shadow ---- */
+        @media (min-width:681px) {
+          .al-page {
+            background:
+              radial-gradient(circle at 5% 10%, rgba(193,154,82,.3), transparent 28%),
+              radial-gradient(circle at 95% 90%, rgba(43,58,102,.18), transparent 30%),
+              var(--ui-cream);
+          }
+          .al-page .al-shell {
+            border:2px solid var(--ui-line);
+            box-shadow:0 34px 90px rgba(32,41,69,.26), 0 8px 24px rgba(32,41,69,.14);
+          }
+        }
+
+        /* ---- 150% SCALE: desktop only ---- */
+        @media (min-width:901px) {
+          .al-page { padding:36px; font-size:16px; }
+          /* 30% / 70% split, only the right (form) side scrolls */
+          .al-page .al-shell {
+            max-width:1740px; height:calc(100vh - 72px); min-height:520px;
+            border-radius:38px;
+            grid-template-columns:minmax(400px,3fr) minmax(0,7fr);
+          }
+          .al-page .al-visual { padding:54px 45px 42px; overflow-x:hidden; overflow-y:auto; scrollbar-width:thin; }
+          .al-page .al-brand { gap:18px; font-size:16px; letter-spacing:1.2px; line-height:1.5; }
+          .al-page .al-brand-icon { width:69px; height:69px; border-radius:20px; }
+          .al-page .al-brand-icon svg { width:35px; height:35px; }
+          .al-page .al-copy { max-width:none; padding:48px 0; }
+          .al-page .al-eyebrow { gap:14px; margin-bottom:27px; font-size:16px; letter-spacing:2.4px; }
+          .al-page .al-eyebrow svg { width:23px; height:23px; }
+          .al-page .al-copy h1 { font-size:clamp(40px,3.4vw,64px); line-height:1.12; letter-spacing:-1.5px; }
+          .al-page .al-description { max-width:none; margin-top:27px; font-size:20px; line-height:1.75; }
+          .al-page .al-stats { grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:18px; margin-top:39px; }
+          .al-page .al-stat { padding:24px; border-radius:20px; }
+          .al-page .al-stat svg { width:30px; height:30px; }
+          .al-page .al-stat strong { margin-top:18px; font-size:19px; }
+          .al-page .al-stat span { margin-top:8px; font-size:16px; line-height:1.55; }
+          .al-page .al-foot { gap:18px; flex-wrap:wrap; font-size:16px; }
+          .al-page .al-foot span { gap:10px; }
+          .al-page .al-foot svg { width:21px; height:21px; }
+          .al-page .al-ring-one { width:495px; height:495px; }
+          .al-page .al-ring-two { width:375px; height:375px; }
+
+          .al-page .al-form-panel { padding:54px clamp(40px,5vw,96px) 38px; overflow-x:hidden; overflow-y:auto; }
+          .al-page .al-back {
+            gap:12px; padding:12px 22px; font-size:18px;
+            border:1.5px solid var(--ui-line); border-radius:15px; background:#fff;
+          }
+          .al-page .al-back svg { width:24px; height:24px; }
+          .al-page .al-form-content { max-width:620px; padding:60px 0; }
+          .al-page .al-kicker { margin-bottom:21px; font-size:16px; letter-spacing:2.4px; }
+          .al-page .al-form-content h2 { font-size:clamp(44px,3.4vw,58px); line-height:1.2; letter-spacing:-1.5px; }
+          .al-page .al-subtitle { margin:20px 0 42px; font-size:20px; line-height:1.75; }
+          .al-page .al-form { gap:15px; }
+          .al-page .al-form label { margin-top:9px; font-size:18px; }
+          .al-page .al-input { min-height:80px; gap:17px; padding:0 21px; border-radius:17px; }
+          .al-page .al-input svg { width:27px; height:27px; }
+          .al-page .al-input input { height:76px; font-size:20px; }
+          .al-page .al-eye { width:45px; height:45px; border-radius:11px; }
+          .al-page .al-submit { min-height:80px; margin-top:21px; padding:20px 27px; gap:18px; border-radius:17px; font-size:20px; }
+          .al-page .al-submit svg { width:26px; height:26px; }
+          .al-page .al-notice { margin-top:21px; padding:18px 21px; border-radius:15px; font-size:17px; line-height:1.6; }
+          .al-page .al-security { gap:15px; margin-top:33px; padding:20px; border-radius:17px; font-size:17px; line-height:1.6; }
+          .al-page .al-security svg { width:27px; height:27px; }
+          .al-page .al-help { margin-top:30px; font-size:17px; line-height:1.8; }
+          .al-page .al-copyright { padding-top:27px; font-size:16px; }
+        }
+
+        /* ---- desktop but short screen (e.g. 1366x768 laptop): tighten the image panel ---- */
+        @media (min-width:901px) and (max-height:860px) {
+          .al-page .al-visual { padding:36px 40px 30px; }
+          .al-page .al-copy { padding:28px 0; }
+          .al-page .al-copy h1 { font-size:clamp(38px,3vw,52px); }
+          .al-page .al-description { margin-top:18px; font-size:17px; line-height:1.65; }
+          .al-page .al-stats { margin-top:22px; gap:12px; }
+          .al-page .al-stat { padding:16px 18px; }
+          .al-page .al-stat strong { margin-top:10px; }
+          .al-page .al-form-content { padding:36px 0; }
+        }
       `}</style>
 
       <section className="al-shell">
@@ -220,7 +392,7 @@ export default function AdminLogin() {
             </p>
 
             <form className="al-form" onSubmit={handleSubmit}>
-              <label htmlFor="adminIdentifier">Administrator ID or email</label>
+              <label htmlFor="adminIdentifier">Administrator ID </label>
               <div className="al-input">
                 <Mail size={18} />
                 <input
