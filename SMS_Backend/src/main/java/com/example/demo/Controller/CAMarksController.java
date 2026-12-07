@@ -117,10 +117,10 @@ public class CAMarksController {
              * Validate semester format.
              */
             if (semesterId == null
-                    || !semesterId.matches("SEM[1-9][0-9]*")) {
+                    || !semesterId.matches("[1-9][0-9]*")) {
 
                 return ResponseEntity.badRequest()
-                        .body("Semester must look like SEM1, SEM2, etc.");
+                        .body("Semester must look like 1, 2, etc.");
             }
 
             /*

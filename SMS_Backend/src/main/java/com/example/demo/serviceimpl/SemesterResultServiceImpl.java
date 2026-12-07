@@ -144,9 +144,7 @@ public class SemesterResultServiceImpl implements SemesterResultService {
         subjectFilter.setCourseId(student.getCourseId());
 
         // Convert SEM1 to 1 only for the subject database lookup.
-        String subjectSemesterId = semesterId.replaceFirst("^SEM", "");
-
-        subjectFilter.setSemesterId(subjectSemesterId);
+        subjectFilter.setSemesterId(semesterId);
 
         List<Subject> expectedSubjects =
                 semesterResultDao.findActiveSubjects(subjectFilter);
@@ -363,30 +361,27 @@ public class SemesterResultServiceImpl implements SemesterResultService {
     }
 
 
-	private String normalizeSemester(String semester) {
-	
-	    if (semester == null) {
-	        return "";
-	    }
-	
-	    String value = semester.trim()
-	            .toUpperCase()
-	            .replaceAll("\\s+", "");
-	
-	    if (value.matches("\\d+")) {
-	        return "SEM" + value;
-	    }
-	
-	    if (value.startsWith("SEMESTER")) {
-	        value = value.replaceFirst("SEMESTER", "SEM");
-	    }
-	
-	    if (value.matches("SEM\\d+")) {
-	        return value;
-	    }
-	
-	    return value;
-	}
+    private String normalizeSemester(String semester) {
+
+        if (semester == null) {
+            return "";
+        }
+
+        String value = semester.trim()
+                .toUpperCase()
+                .replaceAll("\\s+", "");
+
+        value = value.replaceFirst(
+                "^(SEMESTER|SEM)", ""
+        );
+
+        if (!value.matches("[1-9][0-9]*")) {
+            throw new IllegalArgumentException(
+                    "Invalid semester ID: " + semester);
+        }
+
+        return value;
+    }
 
     
     /**
