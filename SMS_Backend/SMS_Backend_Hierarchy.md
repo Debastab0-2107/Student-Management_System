@@ -168,8 +168,9 @@
 	POST:	http://localhost:8080/auth/teacher/login
 	JSON request body:
 	{
-	  "teacherId": "TEST_RF_2026_002",
-	  "password": "teacher@2026"
+	  "teacherId": "MCA_Faculty_2026_001",
+	  "permanent faculty password": "permanentfaculty@2026"
+	  "visiting faculty password": "visitingfaculty@2026"
 	}
 
 ### POST handler addition in MarksController.java	[Priyanshu]
@@ -496,8 +497,10 @@
 	
 	
 ### Only assigned teacher to a subject can see that ca marks  [Debastab, 02/12/26, 11:06am]
-	1. UPDATED - src/main/java/com/example/demo/serviceimpl/SubjectTeacherAssignmentServiceImpl.java--validateTeacherCanUpload() [step  4 part)U    2. ADDED - src/main/java/com/example/demo/dao/SubjectTeacherAssignmentDao.java--getActiveAssignmentsByTeacherId()
-	3. ADDED - src/main/java/com/example/demo/dao/SubjectTeacherAssignmentDaoIMPl.java--getActiveAssignmentsByTeacherId()	    4. ADDED - src/main/java/com/example/demo/service/SubjectTeacherAssignmentService.java---getActiveAssignmentsByTeacherId
+	1. UPDATED - src/main/java/com/example/demo/serviceimpl/SubjectTeacherAssignmentServiceImpl.java--validateTeacherCanUpload() [step  4 part)U
+    2. ADDED - src/main/java/com/example/demo/dao/SubjectTeacherAssignmentDao.java--getActiveAssignmentsByTeacherId()
+	3. ADDED - src/main/java/com/example/demo/dao/SubjectTeacherAssignmentDaoIMPl.java--getActiveAssignmentsByTeacherId()	
+    4. ADDED - src/main/java/com/example/demo/service/SubjectTeacherAssignmentService.java---getActiveAssignmentsByTeacherId
 	6.ADDED - src/main/java/com/example/demo/service/SubjectTeacherAssignmentServiceImpl.java---getActiveAssignmentsByTeacherId
 	7. ADDED -  src/main/java/com/example/demo/Controller/FacultyCAMarksController.java---getActiveAssignmentsForLoggedInTeacher() --- API for assigned teachers
 	8. CREATED new class :src/main/java/com/example/demo/dto/response/FacultyCAStudentResponse.java
@@ -516,7 +519,11 @@
      21. UPDATED - src/main/java/com/example/demo/daoimpl/CAMarksDaoImpl.java----saveOrUpdateAll(), findBySemesterIdAndCourseId(), findAssignedStudentsWithCAMarks()
      
      
-     
+### Docker File generation	[Priyanshu, 06/12/26, 08:46pm]
+	1. create text file on SMS_BACKEND
+	2. download desktop docker then....
+	3. docker build -t sms-backend .
+	 
      
      
      
