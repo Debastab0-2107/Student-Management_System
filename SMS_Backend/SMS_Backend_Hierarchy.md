@@ -168,9 +168,8 @@
 	POST:	http://localhost:8080/auth/teacher/login
 	JSON request body:
 	{
-	  "teacherId": "MCA_Faculty_2026_001",
-	  "permanent faculty password": "permanentfaculty@2026"
-	  "visiting faculty password": "visitingfaculty@2026"
+	  "teacherId": "TEST_RF_2026_002",
+	  "password": "teacher@2026"
 	}
 
 ### POST handler addition in MarksController.java	[Priyanshu]
@@ -519,11 +518,29 @@
      21. UPDATED - src/main/java/com/example/demo/daoimpl/CAMarksDaoImpl.java----saveOrUpdateAll(), findBySemesterIdAndCourseId(), findAssignedStudentsWithCAMarks()
      
      
-### Docker File generation	[Priyanshu, 06/12/26, 08:46pm]
-	1. create text file on SMS_BACKEND
-	2. download desktop docker then....
-	3. docker build -t sms-backend .
-	 
      
-     
-     
+### Backend security feature adding [ Parambrata , at 12:03 pm ] 
+	   
+	Modified / Existing classes
+		1. Student.java
+		2. Student.hbm.xml
+		3. StudentDao.java
+		4. StudentDaoImpl.java
+		5. StudentService.java
+		6. StudentServiceImpl.java
+		7. AuthService.java
+		8. AuthServiceImpl.java
+		9. JwtUtil.java
+		10. AuthController.java
+		11. JwtAuthenticationFilter.java
+		12. SecurityConfig.java
+	
+	Newly Created classes
+		1. CookieUtil.java
+		2. RateLimitFilter.java
+		
+	Modified configuration file
+		1. application.properties
+	     
+	     
+	     

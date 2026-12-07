@@ -459,6 +459,24 @@ public class StudentServiceImpl implements StudentService {
         return student != null && student.isActive();
     }
     
+ // NEW: Handles token version increment during logout
+    @Override
+    @Transactional
+    public void incrementTokenVersion(Student student) {
+
+        if (student == null
+                || student.getStudentId() == null
+                || student.getStudentId().trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                    "Student information is required");
+        }
+
+        studentDao.incrementTokenVersion(student);
+    }
+    
+    
+    
     @Override
     @Transactional
     public int assignUniversityIdentifiers(

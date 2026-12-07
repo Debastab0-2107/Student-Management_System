@@ -42,6 +42,32 @@ public class JwtUtil {
                 .signWith(signingKey)
                 .compact();
     }
+ // NEW: Generates student JWT with token version//method overloading
+    public String generateToken(
+            String username,
+            String role,
+            long tokenVersion) {
+
+        Date issuedAt = new Date();
+
+        Date expiration = new Date(
+                issuedAt.getTime()
+                        + jwtConfig.getExpiration());
+
+        SecretKey signingKey = getSigningKey();
+
+        return Jwts.builder()
+                .subject(username)
+                .claim("role", role)
+
+                // NEW: Store current token version inside JWT
+                .claim("tokenVersion", tokenVersion)
+
+                .issuedAt(issuedAt)
+                .expiration(expiration)
+                .signWith(signingKey)
+                .compact();
+    }
 
     /*
      * Extracts the username from a valid JWT.
@@ -93,6 +119,27 @@ public class JwtUtil {
                 : null;
     }
 
+ // NEW: Extract token version from JWT
+    public long extractTokenVersion(String token) {
+
+        Object version = Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .get("tokenVersion");
+
+        if (version == null) {
+            return -1;
+        }
+
+        try {
+            return Long.parseLong(version.toString());
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+    
     /*
      * Creates the HMAC signing key from the configured JWT secret.
      *
