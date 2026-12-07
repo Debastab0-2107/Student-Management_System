@@ -128,8 +128,7 @@ public class CAMarksServiceImpl implements CAMarksService {
         caMarks.setStudentId(caMarks.getStudentId().trim());
         caMarks.setTeacherId(caMarks.getTeacherId().trim());
         caMarks.setSubjectId(caMarks.getSubjectId().trim());
-        caMarks.setSem(caMarks.getSem().trim());
-
+        caMarks.setSem(normalizeSemester(caMarks.getSem()));
         if (caMarks.getMarksId() != null
                 && !caMarks.getMarksId().isBlank()) {
 
