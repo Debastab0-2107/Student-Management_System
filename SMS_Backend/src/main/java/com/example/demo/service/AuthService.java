@@ -59,6 +59,11 @@ public interface AuthService {
      * @param studentId authority-assigned student ID
      * @return matching student, or null when not found
      */
+    
+    
+    // NEW: Logs out a student by invalidating existing JWT versions
+    void logoutStudent(String studentId);
+    
     Student findStudentById(String studentId);
     
     /**

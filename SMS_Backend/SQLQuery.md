@@ -271,3 +271,7 @@
     ADD CONSTRAINT uq_ca_student_subject_sem
     UNIQUE (student_id, subject_id, sem);
     
+
+### One column add in student table [ Parambrata ,at 12:04 ]
+     
+     ALTER TABLE student ADD COLUMN token_version BIGINT NOT NULL DEFAULT 0;

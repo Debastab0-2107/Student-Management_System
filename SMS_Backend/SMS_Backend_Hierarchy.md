@@ -496,8 +496,10 @@
 	
 	
 ### Only assigned teacher to a subject can see that ca marks  [Debastab, 02/12/26, 11:06am]
-	1. UPDATED - src/main/java/com/example/demo/serviceimpl/SubjectTeacherAssignmentServiceImpl.java--validateTeacherCanUpload() [step  4 part)U    2. ADDED - src/main/java/com/example/demo/dao/SubjectTeacherAssignmentDao.java--getActiveAssignmentsByTeacherId()
-	3. ADDED - src/main/java/com/example/demo/dao/SubjectTeacherAssignmentDaoIMPl.java--getActiveAssignmentsByTeacherId()	    4. ADDED - src/main/java/com/example/demo/service/SubjectTeacherAssignmentService.java---getActiveAssignmentsByTeacherId
+	1. UPDATED - src/main/java/com/example/demo/serviceimpl/SubjectTeacherAssignmentServiceImpl.java--validateTeacherCanUpload() [step  4 part)U
+    2. ADDED - src/main/java/com/example/demo/dao/SubjectTeacherAssignmentDao.java--getActiveAssignmentsByTeacherId()
+	3. ADDED - src/main/java/com/example/demo/dao/SubjectTeacherAssignmentDaoIMPl.java--getActiveAssignmentsByTeacherId()	
+    4. ADDED - src/main/java/com/example/demo/service/SubjectTeacherAssignmentService.java---getActiveAssignmentsByTeacherId
 	6.ADDED - src/main/java/com/example/demo/service/SubjectTeacherAssignmentServiceImpl.java---getActiveAssignmentsByTeacherId
 	7. ADDED -  src/main/java/com/example/demo/Controller/FacultyCAMarksController.java---getActiveAssignmentsForLoggedInTeacher() --- API for assigned teachers
 	8. CREATED new class :src/main/java/com/example/demo/dto/response/FacultyCAStudentResponse.java
@@ -517,6 +519,28 @@
      
      
      
-     
-     
-     
+### Backend security feature adding [ Parambrata , at 12:03 pm ] 
+	   
+	Modified / Existing classes
+		1. Student.java
+		2. Student.hbm.xml
+		3. StudentDao.java
+		4. StudentDaoImpl.java
+		5. StudentService.java
+		6. StudentServiceImpl.java
+		7. AuthService.java
+		8. AuthServiceImpl.java
+		9. JwtUtil.java
+		10. AuthController.java
+		11. JwtAuthenticationFilter.java
+		12. SecurityConfig.java
+	
+	Newly Created classes
+		1. CookieUtil.java
+		2. RateLimitFilter.java
+		
+	Modified configuration file
+		1. application.properties
+	     
+	     
+	     

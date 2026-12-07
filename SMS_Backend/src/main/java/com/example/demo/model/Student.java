@@ -153,6 +153,9 @@ public class Student {
     private String universityRollNo; //univ roll no
     private String universityRegistrationNo; //univ reg no.
     
+     // NEW: Stores the current token version of this student
+    private long tokenVersion = 0;
+    
     public Student() {
     }
 
@@ -497,6 +500,15 @@ public class Student {
         this.universityRegistrationNo = universityRegistrationNo;
     }
     
+   // NEW: Returns the current token version
+    public long getTokenVersion() {
+        return tokenVersion;
+    }
+
+    // NEW: Updates the token version
+    public void setTokenVersion(long tokenVersion) {
+        this.tokenVersion = tokenVersion;
+    }
     
     @Override
     public String toString() {

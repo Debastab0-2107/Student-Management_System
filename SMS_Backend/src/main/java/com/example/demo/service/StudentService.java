@@ -132,6 +132,9 @@ public interface StudentService {
 
     boolean isStudentActive(String studentId); //for checking the status of student
     
+ // NEW: Increments token version during student logout
+    void incrementTokenVersion(Student student);
+    
     int assignUniversityIdentifiers(
             List<UniversityIdentifierExcelRow> rows);
 
