@@ -153,5 +153,8 @@ public interface StudentDao {
 	        String courseId,
 	        String semesterId
 	);
+	
+	// NEW: Increments the student's token version during logout
+	void incrementTokenVersion(Student student);
 
 }
