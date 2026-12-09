@@ -275,3 +275,69 @@
 ### One column add in student table [ Parambrata ,at 12:04 ]
      
      ALTER TABLE student ADD COLUMN token_version BIGINT NOT NULL DEFAULT 0;
+     
+     
+### Database changes [Priyanshu, 08/12/26, 03:12am]
+	START TRANSACTION;
+	-- 1. CA marks
+	UPDATE ca_marks SET sem = TRIM(
+	    REPLACE(
+	        REPLACE(UPPER(sem), 'SEMESTER', ''),
+	        'SEM', ''
+	    )
+	)
+	WHERE UPPER(TRIM(sem))REGEXP '^(SEM|SEMESTER)[[:space:]]*[0-9]+$';
+	
+	-- 2. Subject-wise results
+	UPDATE student_subject_result SET semester_id = TRIM(
+	    REPLACE(
+	        REPLACE(UPPER(semester_id), 'SEMESTER', ''),
+	        'SEM', ''
+	    )
+	)
+	WHERE UPPER(TRIM(semester_id))
+	REGEXP '^(SEM|SEMESTER)[[:space:]]*[0-9]+$';
+	
+	-- 3. Semester-wise results
+	UPDATE student_semester_result SET semester_id = TRIM(
+	    REPLACE(
+	        REPLACE(UPPER(semester_id), 'SEMESTER', ''),
+	        'SEM', ''
+	    )
+	)
+	WHERE UPPER(TRIM(semester_id))REGEXP '^(SEM|SEMESTER)[[:space:]]*[0-9]+$';
+	
+	-- 4. Subject master
+	UPDATE subject SET semester_id = TRIM(
+	    REPLACE(
+	        REPLACE(UPPER(semester_id), 'SEMESTER', ''),
+	        'SEM', ''
+	    )
+	)
+	WHERE UPPER(TRIM(semester_id)) REGEXP '^(SEM|SEMESTER)[[:space:]]*[0-9]+$';
+	
+	-- 5. Student master
+	UPDATE student
+	SET current_semester_id = TRIM(
+	    REPLACE(
+	        REPLACE(UPPER(current_semester_id), 'SEMESTER', ''),
+	        'SEM', ''
+	    )
+	)
+	WHERE UPPER(TRIM(current_semester_id)) REGEXP '^(SEM|SEMESTER)[[:space:]]*[0-9]+$';
+	COMMIT;
+	
+### Verify the tables 
+	SELECT sem, COUNT(*) FROM ca_marks GROUP BY sem;SELECT semester_id, COUNT(*) FROM student_subject_result GROUP BY semester_id;SELECT semester_id, COUNT(*) FROM student_semester_result GROUP BY semester_id;SELECT semester_id, COUNT(*) FROM subject GROUP BY semester_id;SELECT current_semester_id, COUNT(*) FROM student GROUP BY current_semester_id;
+	
+### Update the tables [Priyanshu, 08/12/26, 03:35am]
+	START TRANSACTION;
+	
+	1. UPDATE ca_marks SET sem = TRIM(REGEXP_REPLACE(UPPER(sem), '^SEMESTER[[:space:]]*|^SEM[[:space:]]*', ''))WHERE UPPER(TRIM(sem)) REGEXP '^SEM(ESTER)?[[:space:]]*[0-9]+$';
+	2. UPDATE student_subject_result SET semester_id = TRIM(REGEXP_REPLACE(UPPER(semester_id), '^SEMESTER[[:space:]]*|^SEM[[:space:]]*', ''))WHERE UPPER(TRIM(semester_id)) REGEXP '^SEM(ESTER)?[[:space:]]*[0-9]+$';
+	3. UPDATE student_semester_result SET semester_id = TRIM(REGEXP_REPLACE(UPPER(semester_id), '^SEMESTER[[:space:]]*|^SEM[[:space:]]*', ''))WHERE UPPER(TRIM(semester_id)) REGEXP '^SEM(ESTER)?[[:space:]]*[0-9]+$';
+	4. UPDATE subject SET semester_id = TRIM(REGEXP_REPLACE(UPPER(semester_id), '^SEMESTER[[:space:]]*|^SEM[[:space:]]*', ''))WHERE UPPER(TRIM(semester_id)) REGEXP '^SEM(ESTER)?[[:space:]]*[0-9]+$';		[###OPTIONAL###]
+	5. UPDATE student SET current_semester_id = TRIM(REGEXP_REPLACE(UPPER(current_semester_id), '^SEMESTER[[:space:]]*|^SEM[[:space:]]*', ''))WHERE UPPER(TRIM(current_semester_id)) REGEXP '^SEM(ESTER)?[[:space:]]*[0-9]+$';	[###OPTIONAL###]
+	
+### Hibernate generates a query that MySQL cannot execute. [Priyanshu, 08/12/26, 03:56am]
+	-- ALTER TABLE student ADD COLUMN token_version BIGINT NOT NULL DEFAULT 0;

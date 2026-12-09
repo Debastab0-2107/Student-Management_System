@@ -51,11 +51,11 @@ public class AdminCAMarksController {
             @RequestParam(required = false) String courseId) {
 
         if (semesterId == null ||
-                !semesterId.matches("SEM[1-9][0-9]*")) {
+                !semesterId.trim().matches("[1-9][0-9]*")) {
 
             return ResponseEntity.badRequest().body(
                     Map.of("message",
-                            "Invalid semester ID. Use SEM1, SEM2, etc."));
+                            "Invalid semester ID. Use 1, 2, etc."));
         }
 
         List<CAMarks> marks;

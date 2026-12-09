@@ -1,4 +1,4 @@
-# Backend Security
+                  # Backend Security
 
 ## 1. JWT Token Version (Token Revocation)
 
@@ -16,7 +16,7 @@
 
 - **Student:** Implemented.
 - **Admin:** Implemented.
-- **Faculty:** Pending.
+- **Faculty:** Implemented.
 - JWT is stored in an HttpOnly cookie named `sms_token` instead of being returned to the frontend for storage in `localStorage`.
 - JavaScript cannot directly read the HttpOnly authentication cookie.
 - The browser automatically sends the cookie with eligible requests.
@@ -61,6 +61,18 @@ The following work is required in React:
 ### Safe UI rendering
   
 ###And add more security feature if you want
+	
+### Need this knowledge first	[Priyanshu, 08/12/26, 01:50am]
+	--Your authentication has changed from JWT returned in the response body to JWT stored in an HTTPOnly cookie. 
+	--The new XSRF-TOKEN cookie is a separate security token. It is not your login JWT.
+	Item			Purpose													Where it goes
+	XSRF-TOKEN		Protects POST/PUT/PATCH/DELETE requests against CSRF	Cookie
+	X-XSRF-TOKEN	Sends the CSRF token back to Spring Security			Request header
+	sms_token		Contains the actual JWT after successful login			HTTPOnly cookie
 
-
-
+	The most important distinction:
+	- XSRF-TOKEN does not authenticate you.
+	- X-XSRF-TOKEN does not contain your JWT.
+	- sms_token contains your actual JWT and is used for authentication.
+	
+	Previously, your application exposed the JWT in the response body. Now it stores it in a cookie, which is why you don't see the token as ordinary JSON anymore.

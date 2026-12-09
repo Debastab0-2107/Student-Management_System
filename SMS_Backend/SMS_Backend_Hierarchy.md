@@ -156,9 +156,10 @@
 
 ### Teacher Credentials through Admin's JWT token	[Priyanshu]
 	POST:	http://localhost:8080/admin/teacher-credentials
+	permanentfaculty@2026 or/ visitingfaculty@2026
 	{
 	  "teacherId": "TEST_RF_2026_002",
-	  "initialPassword": "teacher@2026"
+	  "initialPassword": "permanentfaculty@2026"
 	}	
 	
 ### Add teacher authorization file in Controller package	[Priyanshu]
@@ -542,5 +543,28 @@
 	Modified configuration file
 		1. application.properties
 	     
-	     
-	     
+### HTTPOnly JWT Cookie authentication for the Teacher login by storing the JWT in the existing sms_token cookie and removing it from the response body, while preserving existing authentication logic. [Priyanshu , 07/12/26, 08:50pm] 	
+	1. Updated TeacherAuthController.java
+	2. Updated SecurityConfig.java	     
+
+### Token view Changes when teacher/student login [Priyanshu , 07/12/26, 09:00pm]      
+	--Status should be 200 OK for valid credentials.
+	--Response body should not contain token.
+	--Check Postman's Cookies section for sms_token.
+	--Confirm that the cookie has the HttpOnly attribute.
+	
+
+### Database changes (SEM1 to 1) [Priyanshu, 08/12/26, 03:09am]
+	1. ca_marks
+	2. student_semester_result
+	3. student_subject_result
+	4. EXTRA COLUMN ADDED token_version IN STUDENT TABLE
+	
+### Back-end changes [Priyanshu, 08/12/26, 03:30am]
+	1. update CAMarksServiceImpl.java
+	2. update CAMarksController.java
+	3. update AdminCAMarksController.java
+	4. update SemesterResultServiceImpl.java Replaced the complete normalizeSemester() method
+	
+### testing done till single user perspective [Priyanshu, 08/12/26, 04:20am]
+	

@@ -21,7 +21,6 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import java.util.function.Supplier;
 
 
 
@@ -76,12 +75,14 @@ public class SecurityConfig {
                 // PUBLIC LOGIN ENDPOINTS
                 // ==================================
 
-                .requestMatchers(
-                    "/auth/login",
-                    "/auth/student/login",
-                    "/error"
-                ).permitAll()
+                
 
+            		.requestMatchers(
+            		        "/auth/login",
+            		        "/auth/student/login",
+            		        "/auth/teacher/login",
+            		        "/auth/csrf"
+            		    ).permitAll()
                 // ==================================
                 // STUDENT LOGOUT
                 // STUDENT ONLY
