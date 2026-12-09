@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,6 +16,7 @@ import com.example.demo.service.AuthService;
 import com.example.demo.util.CookieUtil;
 
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.web.csrf.CsrfToken;
 
 /**
  * AuthController
@@ -88,6 +90,18 @@ public class AuthController {
         }
     }
 
+    
+ // Initialize CSRF token for Student, Admin and Teacher
+    @GetMapping("/csrf")
+    public ResponseEntity<?> getCsrfToken(CsrfToken csrfToken) {
+
+        // Force generation of the CSRF token
+        csrfToken.getToken();
+
+        return ResponseEntity.ok(
+            Map.of("message", "CSRF token initialized")
+        );
+    }
     // ==========================================
     // STUDENT LOGIN
     // ==========================================
