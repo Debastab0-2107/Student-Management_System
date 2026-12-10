@@ -567,4 +567,12 @@
 	4. update SemesterResultServiceImpl.java Replaced the complete normalizeSemester() method
 	
 ### testing done till single user perspective [Priyanshu, 08/12/26, 04:20am]
+
+
+### JUST MAKING THE URL ca-marks toi internal-marks [Debastab, 12/12/26, 12:20am]
+	1. CAMarksController.java
+	2. FacultyCAMarksController.java
+	3. FacultyStudentController.java
+	4. StudentController.java
+	5. AdminCAMarksController.java
 	

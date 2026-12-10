@@ -1,4 +1,14 @@
-import { useState } from "react";
+/*
+ * AFTER ADDING THE CSTF THING:
+ * FACULTY LOGIN — COOKIE-BASED AUTHENTICATION
+ *
+ * 1. api.js obtains the CSRF token before sending the login request.
+ * 2. Backend verifies the Faculty ID and password.
+ * 3. Backend stores the JWT in the HttpOnly "sms_token" cookie.
+ * 4. Frontend stores only faculty ID, role and password-change metadata.
+ * 5. Frontend fetches the faculty profile to identify the faculty type.
+ * 6. Permanent and Visiting Faculty are redirected to their respective dashboards.
+ */import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import {
@@ -26,6 +36,8 @@ export default function FacultyLogin() {
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
 
+
+  // Remove old JWT storage and clear only client-side session metadata.
   function clearFacultySession() {
     const keys = [
       "sms_token",
@@ -36,8 +48,8 @@ export default function FacultyLogin() {
     ];
 
     keys.forEach((key) => {
-      sessionStorage.removeItem(key);
       localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
     });
   }
 
@@ -45,39 +57,39 @@ export default function FacultyLogin() {
     event.preventDefault();
     setNotice("");
 
-    if (!identifier.trim() || !password) {
+    const cleanTeacherId = identifier.trim();
+
+    if (!cleanTeacherId || !password) {
       setNotice("Please enter your Faculty ID and password.");
       return;
     }
 
     setLoading(true);
 
-    // Remove any previous user's session from both storages.
+    // Clear old browser-side metadata before starting a new login.
     clearFacultySession();
 
     try {
       // STEP 1: Authenticate the faculty member.
+      // api.js automatically adds the CSRF header.
       const response = await api.post("/auth/teacher/login", {
-        teacherId: identifier.trim(),
+        teacherId: cleanTeacherId,
         password,
       });
 
+      // JWT is stored in the backend's HttpOnly cookie.
+      // Never expect or store a JWT from the response.
       const {
-        token,
         teacherId,
         role,
         mustChangePassword,
       } = response.data;
 
-      if (!token || !teacherId || role !== "TEACHER") {
-        throw new Error(
-          "Invalid faculty login response from server."
-        );
+      if (!teacherId || role !== "TEACHER") {
+        throw new Error("Invalid faculty login response from server.");
       }
 
-      // STEP 2: Save the authenticated session in localStorage.
-      // This matches the api.js interceptor.
-      localStorage.setItem("sms_token", token);
+      // STEP 2: Store only non-secret session metadata.
       localStorage.setItem("sms_role", "TEACHER");
       localStorage.setItem("sms_teacher_id", teacherId);
 
@@ -86,7 +98,7 @@ export default function FacultyLogin() {
         String(Boolean(mustChangePassword))
       );
 
-      // STEP 3: Fetch the faculty profile using the JWT token.
+      // STEP 3: Fetch faculty profile using the HttpOnly cookie.
       const profileResponse = await api.get("/faculty/profile");
       const profile = profileResponse.data;
 
@@ -96,19 +108,21 @@ export default function FacultyLogin() {
         );
       }
 
-      // STEP 4: Identify the faculty type returned by the backend.
+      // STEP 4: Identify faculty type from the backend profile.
       const facultyType = String(profile.facultyType)
         .trim()
         .toUpperCase();
 
-      const isPermanent =
-        facultyType === "REGULAR" ||
-        facultyType === "PERMANENT" ||
-        facultyType === "PERMANENT FACULTY";
+      const isPermanent = [
+        "REGULAR",
+        "PERMANENT",
+        "PERMANENT FACULTY",
+      ].includes(facultyType);
 
-      const isVisiting =
-        facultyType === "VISITING" ||
-        facultyType === "VISITING FACULTY";
+      const isVisiting = [
+        "VISITING",
+        "VISITING FACULTY",
+      ].includes(facultyType);
 
       if (!isPermanent && !isVisiting) {
         throw new Error(
@@ -116,31 +130,32 @@ export default function FacultyLogin() {
         );
       }
 
-      // STEP 5: Save the verified faculty type.
+      // STEP 5: Store the verified faculty type.
       localStorage.setItem("sms_faculty_type", facultyType);
 
-      // STEP 6: Navigate to the appropriate dashboard.
-      // Both dashboard URLs render FacultyDashboard.jsx.
+      // STEP 6: Redirect to the correct faculty dashboard.
       navigate(
         isPermanent
           ? "/faculty/permanent/dashboard"
           : "/faculty/visiting/dashboard",
         { replace: true }
       );
-
     } catch (error) {
-      console.error("Faculty login error:", error);
-
       clearFacultySession();
 
       const status = error.response?.status;
+      const serverMessage = error.response?.data?.message;
 
-      if (status === 401 || status === 403) {
+      if (status === 401) {
         setNotice(
-          "Invalid Faculty ID or password. Please try again."
+          serverMessage || "Invalid Faculty ID or password. Please try again."
         );
-      } else if (error.response?.data?.message) {
-        setNotice(error.response.data.message);
+      } else if (status === 429) {
+        setNotice(
+          serverMessage || "Too many login attempts. Please try again later."
+        );
+      } else if (serverMessage) {
+        setNotice(serverMessage);
       } else {
         setNotice(
           error.message ||
@@ -151,6 +166,7 @@ export default function FacultyLogin() {
       setLoading(false);
     }
   }
+
 
   return (
     <main className="pfl-page">

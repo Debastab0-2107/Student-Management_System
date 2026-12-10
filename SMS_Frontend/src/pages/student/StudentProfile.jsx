@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 
 import api from "../../services/api";
+import { clearAuthSession } from "../../services/auth";
 import { useStudentLayout } from "../../components/layout/StudentLayout";
 
 // ======================================================
@@ -324,9 +325,7 @@ export default function StudentProfile() {
           error?.response?.status === 401 ||
           error?.response?.status === 403
         ) {
-          localStorage.removeItem("sms_token");
-          localStorage.removeItem("sms_role");
-          localStorage.removeItem("sms_student_id");
+          clearAuthSession();
 
           window.location.href = "/login/student";
           return;

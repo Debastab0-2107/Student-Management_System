@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { hasRole } from "../../services/auth";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeft, CalendarDays, Clock3, MapPin, BookOpen,
@@ -18,10 +19,7 @@ export default function FacultyRoutine() {
   const [selectedDay, setSelectedDay] = useState("All");
 
   useEffect(() => {
-    if (
-      !localStorage.getItem("sms_token") ||
-      localStorage.getItem("sms_role") !== "TEACHER"
-    ) {
+    if (!hasRole("TEACHER")) {
       navigate("/login/faculty", { replace: true });
     }
   }, [navigate]);

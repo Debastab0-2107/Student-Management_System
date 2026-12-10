@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import api from "../../services/api";
+import { hasRole, clearAuthSession } from "../../services/auth";
 
 import {
   GraduationCap,
@@ -50,26 +51,14 @@ export default function FacultyDashboard() {
   }).format(new Date());
 
   const clearSession = () => {
-    [
-      "sms_token",
-      "sms_role",
-      "sms_teacher_id",
-      "sms_must_change_password",
-      "sms_faculty_type",
-    ].forEach((key) => {
-      localStorage.removeItem(key);
-      sessionStorage.removeItem(key);
-    });
+    clearAuthSession();
   };
 
   useEffect(() => {
     let active = true;
 
     async function loadProfile() {
-      const token = localStorage.getItem("sms_token");
-      const role = localStorage.getItem("sms_role");
-
-      if (!token || role !== "TEACHER") {
+      if (!hasRole("TEACHER")) {
         navigate(loginPath, { replace: true });
         return;
       }
@@ -245,9 +234,9 @@ export default function FacultyDashboard() {
   // CA Result Upload is available to BOTH faculty types.
   if (service.id === "ca") {
     if (isPermanent) {
-      navigate("/faculty/permanent/ca-results");
+      navigate("/faculty/permanent/internal-marks");
     } else {
-      navigate("/faculty/visiting/ca-results");
+      navigate("/faculty/visiting/internal-marks");
     }
     return;
   }

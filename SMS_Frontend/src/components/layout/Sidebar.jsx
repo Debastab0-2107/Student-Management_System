@@ -25,7 +25,7 @@ const NAV_GROUPS = [
       { label: "Dashboard", to: "/student/dashboard", icon: LayoutDashboard },
       { label: "Class routine", to: "/student/routine", icon: CalendarRange },
       { label: "My profile", to: "/student/profile", icon: UserRound },
-      { label: "Internal marks", to: "/student/ca-marks", icon: ClipboardList },
+      { label: "Internal marks", to: "/student/internal-marks", icon: ClipboardList },
       {
         label: "University marks",
         to: "/student/university-marks",

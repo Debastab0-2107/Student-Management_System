@@ -1,4 +1,23 @@
+
+/*
+ * MAIN APPLICATION ROUTING
+ *
+ * 1. Public pages and login pages remain accessible without a role.
+ * 2. Student routes require STUDENT role metadata.
+ * 3. Admin routes require ADMIN role metadata.
+ * 4. Faculty routes require TEACHER role metadata and the correct faculty type.
+ * 5. ProtectedRoute prevents normal browser Back/Forward navigation from
+ *    rendering protected routes after client-side session metadata is cleared.
+ *
+ * IMPORTANT:
+ * These are frontend navigation checks. The backend must validate the
+ * HttpOnly sms_token cookie on every protected API request.
+ */
+
 import { Route, Routes } from "react-router-dom";
+
+// AUTHENTICATION
+import ProtectedRoute from "./pages/auth/ProtectedRoute";
 
 // PUBLIC PAGES
 import LandingPage from "./pages/landing/LandingPage";
@@ -35,7 +54,7 @@ import StudentManagement, {
 
 import AdminSemesterResults from "./pages/admin/AdminSemesterResults";
 
-// NEW: ADMIN INTERNAL (CA) MARKS
+// ADMIN INTERNAL (CA) MARKS
 import AdminCAMarks from "./pages/admin/AdminCAMarks";
 
 // FACULTY PAGES
@@ -50,31 +69,48 @@ import FacultyCAMarks from "./pages/faculty/FacultyCAMarks";
 export default function App() {
   return (
     <Routes>
-      {/* PUBLIC */}
+      {/* PUBLIC PAGES */}
       <Route path="/" element={<LandingPage />} />
       <Route path="/programs" element={<ProgramsPage />} />
       <Route path="/contact" element={<ContactPage />} />
 
-      {/* LOGIN */}
+      {/* LOGIN PAGES */}
       <Route path="/login/student" element={<StudentLogin />} />
       <Route path="/login/admin" element={<AdminLogin />} />
       <Route path="/login/faculty" element={<FacultyLogin />} />
 
-      {/* STUDENT */}
-      <Route path="/student" element={<StudentLayout />}>
+      {/* STUDENT ROUTES */}
+      <Route
+        path="/student"
+        element={
+          <ProtectedRoute role="STUDENT">
+            <StudentLayout />
+          </ProtectedRoute>
+        }
+      >
         <Route path="dashboard" element={<StudentDashboard />} />
         <Route path="profile" element={<StudentProfile />} />
         <Route path="routine" element={<ClassRoutine />} />
         <Route path="course-overview" element={<CourseOverview />} />
         <Route path="announcements" element={<Announcements />} />
-        <Route path="university-marks" element={<StudentSemesterResults />} />
+        <Route
+          path="university-marks"
+          element={<StudentSemesterResults />}
+        />
         <Route path="notices" element={<Announcements />} />
         <Route path=":feature" element={<StudentFeaturePage />} />
-        <Route path="ca-marks" element={<StudentCAResult />} />
+        <Route path="internal-marks" element={<StudentCAResult />} />
       </Route>
 
-      {/* ADMIN */}
-      <Route path="/admin" element={<AdminLayout />}>
+      {/* ADMIN ROUTES */}
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute role="ADMIN">
+            <AdminLayout />
+          </ProtectedRoute>
+        }
+      >
         <Route path="dashboard" element={<AdminDashboard />} />
 
         <Route path="students" element={<StudentManagement />} />
@@ -86,9 +122,9 @@ export default function App() {
           element={<AdminSemesterResults />}
         />
 
-        {/* NEW: ADMIN INTERNAL (CA) MARKS */}
+        {/* ADMIN INTERNAL (CA) MARKS */}
         <Route
-          path="ca-marks"
+          path="internal-marks"
           element={<AdminCAMarks />}
         />
 
@@ -102,66 +138,116 @@ export default function App() {
         />
       </Route>
 
-      {/* PERMANENT FACULTY */}
+      {/* PERMANENT FACULTY ROUTES */}
       <Route
         path="/faculty/permanent/dashboard"
-        element={<FacultyDashboard />}
+        element={
+          <ProtectedRoute role="TEACHER" facultyType="PERMANENT">
+            <FacultyDashboard />
+          </ProtectedRoute>
+        }
       />
 
       <Route
         path="/faculty/permanent/profile"
-        element={<FacultyProfile />}
+        element={
+          <ProtectedRoute role="TEACHER" facultyType="PERMANENT">
+            <FacultyProfile />
+          </ProtectedRoute>
+        }
       />
 
       <Route
         path="/faculty/permanent/notices"
-        element={<FacultyNotices />}
+        element={
+          <ProtectedRoute role="TEACHER" facultyType="PERMANENT">
+            <FacultyNotices />
+          </ProtectedRoute>
+        }
       />
 
       <Route
         path="/faculty/permanent/routine"
-        element={<FacultyRoutine />}
+        element={
+          <ProtectedRoute role="TEACHER" facultyType="PERMANENT">
+            <FacultyRoutine />
+          </ProtectedRoute>
+        }
       />
 
       <Route
         path="/faculty/permanent/students"
-        element={<FacultyStudents />}
+        element={
+          <ProtectedRoute role="TEACHER" facultyType="PERMANENT">
+            <FacultyStudents />
+          </ProtectedRoute>
+        }
       />
 
       <Route
         path="/faculty/permanent/semester-results"
-        element={<FacultySemesterResults />}
+        element={
+          <ProtectedRoute role="TEACHER" facultyType="PERMANENT">
+            <FacultySemesterResults />
+          </ProtectedRoute>
+        }
       />
 
+      {/* PERMANENT FACULTY INTERNAL MARKS */}
       <Route
-        path="/faculty/permanent/ca-results"
-        element={<FacultyCAMarks />}
+        path="/faculty/permanent/internal-marks"
+        element={
+          <ProtectedRoute role="TEACHER" facultyType="PERMANENT">
+            <FacultyCAMarks />
+          </ProtectedRoute>
+        }
       />
 
-      {/* VISITING FACULTY */}
+      {/* VISITING FACULTY ROUTES */}
       <Route
         path="/faculty/visiting/dashboard"
-        element={<FacultyDashboard />}
+        element={
+          <ProtectedRoute role="TEACHER" facultyType="VISITING">
+            <FacultyDashboard />
+          </ProtectedRoute>
+        }
       />
 
       <Route
         path="/faculty/visiting/profile"
-        element={<FacultyProfile />}
+        element={
+          <ProtectedRoute role="TEACHER" facultyType="VISITING">
+            <FacultyProfile />
+          </ProtectedRoute>
+        }
       />
 
       <Route
         path="/faculty/visiting/notices"
-        element={<FacultyNotices />}
+        element={
+          <ProtectedRoute role="TEACHER" facultyType="VISITING">
+            <FacultyNotices />
+          </ProtectedRoute>
+        }
       />
 
       <Route
         path="/faculty/visiting/routine"
-        element={<FacultyRoutine />}
+        element={
+          <ProtectedRoute role="TEACHER" facultyType="VISITING">
+            <FacultyRoutine />
+          </ProtectedRoute>
+        }
       />
 
+      {/* VISITING FACULTY INTERNAL MARKS */}
       <Route
-        path="/faculty/visiting/ca-results"
-        element={<FacultyCAMarks />}
+        path="/faculty/visiting/internal-marks"
+        element={
+          <ProtectedRoute role="TEACHER" facultyType="VISITING">
+            <FacultyCAMarks />
+          </ProtectedRoute>
+        }
       />
 
       {/* FALLBACK */}

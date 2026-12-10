@@ -66,7 +66,7 @@ export default function StudentCAResult() {
       // The backend obtains the student's identity from the authenticated JWT.
       const [profileResponse, marksResponse] = await Promise.all([
         api.get("/student/profile"),
-        api.get("/student/ca-marks"),
+        api.get("/student/internal-marks"),
       ]);
       const student = profileResponse.data || {};
       const studentMarks = safeArray(marksResponse.data);

@@ -34,6 +34,7 @@ import {
   SearchX,
 } from "lucide-react";
 import api from "../../services/api";
+import { hasRole, clearAuthSession } from "../../services/auth";
 
 const COLORS = {
   navy: "#202945",
@@ -222,10 +223,7 @@ export default function FacultyStudents() {
 
   // Only Permanent Faculty can use this page.
   async function loadStudents() {
-    const token = localStorage.getItem("sms_token");
-    const role = localStorage.getItem("sms_role");
-
-    if (!token || role !== "TEACHER") {
+    if (!hasRole("TEACHER")) {
       navigate("/login/faculty", { replace: true });
       return;
     }
@@ -296,16 +294,7 @@ export default function FacultyStudents() {
 
       if (statusCode === 401 || statusCode === 403) {
         if (statusCode === 401) {
-          [
-            "sms_token",
-            "sms_role",
-            "sms_teacher_id",
-            "sms_faculty_type",
-            "sms_must_change_password",
-          ].forEach((key) => {
-            localStorage.removeItem(key);
-            sessionStorage.removeItem(key);
-          });
+          clearAuthSession();
 
           navigate("/login/faculty", { replace: true });
           return;

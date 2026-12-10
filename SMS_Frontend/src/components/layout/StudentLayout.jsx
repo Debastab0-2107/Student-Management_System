@@ -1,4 +1,12 @@
-
+/*
+ * NEWLY CREATED AFTER THE SCRF THING
+ *
+ * STUDENT LAYOUT
+ *
+ * Provides the student sidebar, page content, notifications and logout confirmation.
+ * Authentication metadata is cleared through the shared auth helper.
+ * The backend HttpOnly cookie must be invalidated by a server logout endpoint.
+ */
 import {
   createContext,
   useCallback,
@@ -16,6 +24,8 @@ import {
 } from "lucide-react";
 
 import Sidebar from "./Sidebar";
+import { clearAuthSession } from "../../services/auth";
+
 
 const StudentLayoutContext = createContext(null);
 
@@ -71,17 +81,15 @@ export default function StudentLayout() {
     };
   }, [mobileNavOpen]);
 
-  // Finish logout after confirmation.
-  function finishLogout() {
-    localStorage.removeItem("sms_token");
-    localStorage.removeItem("sms_role");
-    localStorage.removeItem("sms_student_id");
+// Clear student-side session metadata and return to the student login page.
+function finishLogout() {
+  clearAuthSession();
 
-    setLogoutPrompt(false);
-    setMobileNavOpen(false);
+  setLogoutPrompt(false);
+  setMobileNavOpen(false);
 
-    navigate("/login/student", { replace: true });
-  }
+  navigate("/login/student", { replace: true });
+}
 
   const value = {
     openSidebar,
