@@ -62,7 +62,7 @@ public class FacultyStudentController {
      *
      * GET /faculty/ca-marks
      */
-    @GetMapping("/ca-marks")
+    @GetMapping("/internal-marks")
     public ResponseEntity<List<Map<String, Object>>>
             getAllCAMarks() {
 
@@ -77,7 +77,7 @@ public class FacultyStudentController {
      *
      * GET /faculty/students/{studentId}/ca-marks
      */
-    @GetMapping("/students/{studentId}/ca-marks")
+    @GetMapping("/students/{studentId}/internal-marks")
     public ResponseEntity<List<Map<String, Object>>>
             getStudentCAMarks(
                     @PathVariable String studentId) {

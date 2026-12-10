@@ -156,9 +156,10 @@
 
 ### Teacher Credentials through Admin's JWT token	[Priyanshu]
 	POST:	http://localhost:8080/admin/teacher-credentials
+	permanentfaculty@2026 or/ visitingfaculty@2026
 	{
 	  "teacherId": "TEST_RF_2026_002",
-	  "initialPassword": "teacher@2026"
+	  "initialPassword": "permanentfaculty@2026"
 	}	
 	
 ### Add teacher authorization file in Controller package	[Priyanshu]
@@ -496,8 +497,10 @@
 	
 	
 ### Only assigned teacher to a subject can see that ca marks  [Debastab, 02/12/26, 11:06am]
-	1. UPDATED - src/main/java/com/example/demo/serviceimpl/SubjectTeacherAssignmentServiceImpl.java--validateTeacherCanUpload() [step  4 part)U    2. ADDED - src/main/java/com/example/demo/dao/SubjectTeacherAssignmentDao.java--getActiveAssignmentsByTeacherId()
-	3. ADDED - src/main/java/com/example/demo/dao/SubjectTeacherAssignmentDaoIMPl.java--getActiveAssignmentsByTeacherId()	    4. ADDED - src/main/java/com/example/demo/service/SubjectTeacherAssignmentService.java---getActiveAssignmentsByTeacherId
+	1. UPDATED - src/main/java/com/example/demo/serviceimpl/SubjectTeacherAssignmentServiceImpl.java--validateTeacherCanUpload() [step  4 part)U
+    2. ADDED - src/main/java/com/example/demo/dao/SubjectTeacherAssignmentDao.java--getActiveAssignmentsByTeacherId()
+	3. ADDED - src/main/java/com/example/demo/dao/SubjectTeacherAssignmentDaoIMPl.java--getActiveAssignmentsByTeacherId()	
+    4. ADDED - src/main/java/com/example/demo/service/SubjectTeacherAssignmentService.java---getActiveAssignmentsByTeacherId
 	6.ADDED - src/main/java/com/example/demo/service/SubjectTeacherAssignmentServiceImpl.java---getActiveAssignmentsByTeacherId
 	7. ADDED -  src/main/java/com/example/demo/Controller/FacultyCAMarksController.java---getActiveAssignmentsForLoggedInTeacher() --- API for assigned teachers
 	8. CREATED new class :src/main/java/com/example/demo/dto/response/FacultyCAStudentResponse.java
@@ -517,6 +520,58 @@
      
      
      
-     
-     
-     
+### Backend security feature adding [ Parambrata , at 12:03 pm ] 
+	   
+	Modified / Existing classes
+		1. Student.java
+		2. Student.hbm.xml
+		3. StudentDao.java
+		4. StudentDaoImpl.java
+		5. StudentService.java
+		6. StudentServiceImpl.java
+		7. AuthService.java
+		8. AuthServiceImpl.java
+		9. JwtUtil.java
+		10. AuthController.java
+		11. JwtAuthenticationFilter.java
+		12. SecurityConfig.java
+	
+	Newly Created classes
+		1. CookieUtil.java
+		2. RateLimitFilter.java
+		
+	Modified configuration file
+		1. application.properties
+	     
+### HTTPOnly JWT Cookie authentication for the Teacher login by storing the JWT in the existing sms_token cookie and removing it from the response body, while preserving existing authentication logic. [Priyanshu , 07/12/26, 08:50pm] 	
+	1. Updated TeacherAuthController.java
+	2. Updated SecurityConfig.java	     
+
+### Token view Changes when teacher/student login [Priyanshu , 07/12/26, 09:00pm]      
+	--Status should be 200 OK for valid credentials.
+	--Response body should not contain token.
+	--Check Postman's Cookies section for sms_token.
+	--Confirm that the cookie has the HttpOnly attribute.
+	
+
+### Database changes (SEM1 to 1) [Priyanshu, 08/12/26, 03:09am]
+	1. ca_marks
+	2. student_semester_result
+	3. student_subject_result
+	4. EXTRA COLUMN ADDED token_version IN STUDENT TABLE
+	
+### Back-end changes [Priyanshu, 08/12/26, 03:30am]
+	1. update CAMarksServiceImpl.java
+	2. update CAMarksController.java
+	3. update AdminCAMarksController.java
+	4. update SemesterResultServiceImpl.java Replaced the complete normalizeSemester() method
+	
+### testing done till single user perspective [Priyanshu, 08/12/26, 04:20am]
+
+
+### JUST MAKING THE URL ca-marks toi internal-marks [Debastab, 12/12/26, 12:20am]
+	1. CAMarksController.java
+	2. FacultyCAMarksController.java
+	3. FacultyStudentController.java
+	4. StudentController.java
+	5. AdminCAMarksController.java

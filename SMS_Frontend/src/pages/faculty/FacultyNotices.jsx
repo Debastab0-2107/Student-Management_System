@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { hasRole } from "../../services/auth";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   Bell, CalendarDays, X, Info, ArrowLeft,
@@ -19,10 +20,7 @@ export default function FacultyNotices() {
   const [activeCategory, setActiveCategory] = useState("All");
 
   useEffect(() => {
-    if (
-      !localStorage.getItem("sms_token") ||
-      localStorage.getItem("sms_role") !== "TEACHER"
-    ) {
+    if (!hasRole("TEACHER")) {
       navigate("/login/faculty", { replace: true });
     }
   }, [navigate]);

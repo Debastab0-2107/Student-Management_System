@@ -42,12 +42,21 @@ export default function AdminCAMarks() {
       }
 
       const loadSemester = async (sem) => {
-        const response = await api.get(`/admin/ca-marks/semester/${sem}`, {
-          params,
-        });
-        const data = Array.isArray(response.data) ? response.data : [];
-        return data.map((item) => ({ ...item, _sem: item.semesterId || sem }));
-      };
+  // Backend expects numeric semester IDs: 1, 2, 3...
+  const semesterNumber = sem.replace("SEM", "");
+
+  const response = await api.get(
+    `/admin/internal-marks/semester/${semesterNumber}`,
+    { params }
+  );
+
+  const data = Array.isArray(response.data) ? response.data : [];
+
+  return data.map((item) => ({
+    ...item,
+    _sem: item.semesterId || sem,
+  }));
+};
 
       if (semester === ALL) {
         // Load every semester in parallel and combine the results.

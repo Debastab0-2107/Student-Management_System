@@ -1,164 +1,216 @@
-package com.example.demo.config;
 
+package com.example.demo.config;
+import org.springframework.beans.factory.annotation.Value;
+import java.util.List;
+import java.util.function.Supplier;
+
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.security.web.csrf.CsrfTokenRequestHandler;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler;
+import org.springframework.util.StringUtils;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-//import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-//import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import java.util.List;
-//import com.example.demo.security.JwtAuthenticationFilter;
 
-/**
- * SecurityConfig
- *
- * Configures Spring Security for the Student Management System.
- *
- * The application uses JWT-based stateless authentication.
- *
- * Authentication flow:
- *
- * Login request
- *     ↓
- * AuthController
- *     ↓
- * AuthService
- *     ↓
- * JWT generated
- *     ↓
- * Client sends JWT in Authorization header
- *     ↓
- * JwtAuthenticationFilter
- *     ↓
- * Spring Security
- *
- * Role-specific access:
- *
- * ADMIN
- *     → /admin/**
- *
- * STUDENT
- *     → /student/**
- *
- * Other existing application endpoints remain authenticated unless
- * explicitly permitted below.
- */
+
+
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    /*
-     * JWT filter responsible for reading and validating the JWT
-     * from incoming requests.
-     */
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    /**
-* Creates the security configuration.
-     *
-     * @param jwtAuthenticationFilter JWT authentication filter
-     */
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter) {
 
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
-    /**
-     * Configures the application's HTTP security rules.
-     *
-     * Authentication endpoints are publicly accessible because a
-     * user must be able to log in before obtaining a JWT.
-     *
-     * Student endpoints require the STUDENT role.
-     *
-     * Admin endpoints require the ADMIN role.
-     *
-     * All remaining application endpoints require authentication.
-     *
-     * @param http Spring Security HTTP security configuration
-     * @return configured security filter chain
-     * @throws Exception when security configuration fails
-     */
-    //SecurityFilterChain replaced by Debastab Das 
+    // ==========================================
+    // COMMON SECURITY CONFIGURATION
+    // Student, Admin and Faculty
+    // ==========================================
 
-@Bean
-public SecurityFilterChain securityFilterChain(
-        HttpSecurity http) throws Exception {
+    @Bean
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http ,
+            @Value("${security.rate-limit.max-attempts}")
+            int maxAttempts,
 
-    http
-        // Allow the React frontend to make cross-origin requests.
-        .cors(cors -> {})
+            @Value("${security.rate-limit.window-millis}")
+            long windowMillis ) throws Exception {
 
-        // JWT-based stateless authentication.
-        .csrf(csrf -> csrf.disable())
+        http
 
-        .sessionManagement(session ->
-            session.sessionCreationPolicy(
-                SessionCreationPolicy.STATELESS))
+            // Enable CORS for React frontend cookie requests
+            .cors(cors -> {})
 
-        .authorizeHttpRequests(auth -> auth
-            // Login endpoints must be accessible before obtaining a JWT.
-            .requestMatchers("/auth/**", "/error").permitAll()
+         // UPDATED: Enable CSRF protection for HttpOnly cookie authentication
+            .csrf(csrf -> csrf
+                .csrfTokenRepository(
+                    CookieCsrfTokenRepository.withHttpOnlyFalse()
+                )
+                .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler())
+            )
 
-            .requestMatchers("/admin/**", "/api/admin/**").hasRole("ADMIN")
+            // JWT authentication remains stateless
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(
+                    SessionCreationPolicy.STATELESS))
 
-            .requestMatchers("/student/**").hasRole("STUDENT")
+            .authorizeHttpRequests(auth -> auth
+
+                // ==================================
+                // PUBLIC LOGIN ENDPOINTS
+                // ==================================
+
+                
+
+            		.requestMatchers(
+            		        "/auth/login",
+            		        "/auth/student/login",
+            		        "/auth/teacher/login",
+            		        "/auth/csrf"
+            		    ).permitAll()
+                // ==================================
+                // STUDENT LOGOUT
+                // STUDENT ONLY
+                // ==================================
+
+                .requestMatchers("/auth/student/logout")
+                .hasRole("STUDENT")
+
+                // ==================================
+                // ADMIN ACCESS
+                // ==================================
+
+                .requestMatchers(
+                    "/admin/**",
+                    "/api/admin/**"
+                ).hasRole("ADMIN")
+
+                // ==================================
+                // STUDENT ACCESS
+                // ==================================
+
+                .requestMatchers("/student/**")
+                .hasRole("STUDENT")
+
+                // ==================================
+                // FACULTY ACCESS
+                // ==================================
+
+                .requestMatchers("/faculty/**")
+                .hasRole("TEACHER")
+
+                // ==================================
+                // OTHER ENDPOINTS
+                // ==================================
+
+                .anyRequest().authenticated()
+            )
+         // Read JWT from HttpOnly cookie
+            .addFilterBefore(
+                jwtAuthenticationFilter,
+                UsernamePasswordAuthenticationFilter.class
+            )
+            .addFilterBefore(
+            	    new RateLimitFilter(maxAttempts, windowMillis),
+            	    JwtAuthenticationFilter.class
+            	);
             
-            .requestMatchers("/faculty/**").hasRole("TEACHER")
 
-            .anyRequest().authenticated()
-        )
+        return http.build();
+    }
 
-        .addFilterBefore(
-            jwtAuthenticationFilter,
-            UsernamePasswordAuthenticationFilter.class
+    // ==========================================
+    // COMMON CORS CONFIGURATION
+    // Student, Admin and Faculty
+    // ==========================================
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+
+        CorsConfiguration config = new CorsConfiguration();
+
+        // React frontend origin
+        config.setAllowedOrigins(
+            List.of("http://localhost:5173")
         );
 
-    return http.build();
-}
+        // Allowed HTTP methods
+        config.setAllowedMethods(
+            List.of(
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE",
+                "OPTIONS"
+            )
+        );
 
-@Bean
-public CorsConfigurationSource corsConfigurationSource() {
-    CorsConfiguration config = new CorsConfiguration();
+        // Allowed request headers
+        config.setAllowedHeaders(
+        	    List.of("Authorization", "Content-Type", "Accept", "X-XSRF-TOKEN")
+        		);
 
-    config.setAllowedOrigins(
-        List.of("http://localhost:5173")
-    );
+        // IMPORTANT: Required for browser cookies
+        config.setAllowCredentials(true);
 
-    config.setAllowedMethods(
-        List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-    );
+        UrlBasedCorsConfigurationSource source =
+                new UrlBasedCorsConfigurationSource();
 
-    config.setAllowedHeaders(
-        List.of("Authorization", "Content-Type", "Accept")
-    );
+        source.registerCorsConfiguration("/**", config);
 
-    config.setAllowCredentials(true);
+        return source;
+    }
+ // UPDATED: Handles CSRF tokens for React frontend
+    private static final class SpaCsrfTokenRequestHandler
+            implements CsrfTokenRequestHandler {
 
-    UrlBasedCorsConfigurationSource source =
-        new UrlBasedCorsConfigurationSource();
+        private final CsrfTokenRequestHandler plain =
+                new CsrfTokenRequestAttributeHandler();
 
-    source.registerCorsConfiguration("/**", config);
+        private final CsrfTokenRequestHandler xor =
+                new XorCsrfTokenRequestAttributeHandler();
 
-    return source;
-}
+        @Override
+        public void handle(
+                jakarta.servlet.http.HttpServletRequest request,
+                jakarta.servlet.http.HttpServletResponse response,
+                Supplier<CsrfToken> csrfToken) {
 
-    /**
-     * Creates the application's BCrypt password encoder.
-     *
-     * BCrypt is used for student passwords so that the actual
-     * password is never stored in the database.
-     *
-     * @return BCrypt password encoder
-     */
-    
+            // Keep Spring Security's default BREACH protection
+            xor.handle(request, response, csrfToken);
+
+            // Generate the CSRF cookie
+            csrfToken.get();
+        }
+
+        @Override
+        public String resolveCsrfTokenValue(
+                jakarta.servlet.http.HttpServletRequest request,
+                CsrfToken csrfToken) {
+
+            String headerValue = request.getHeader(
+                    csrfToken.getHeaderName());
+
+            // React sends the plain token in the request header
+            return StringUtils.hasText(headerValue)
+                    ? plain.resolveCsrfTokenValue(request, csrfToken)
+                    : xor.resolveCsrfTokenValue(request, csrfToken);
+        }
+    }
 }

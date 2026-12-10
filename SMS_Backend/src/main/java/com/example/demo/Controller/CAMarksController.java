@@ -38,7 +38,7 @@ import com.example.demo.service.SubjectTeacherAssignmentService;
  * The upload URL no longer accepts CA1 or CA2.
  */
 @RestController
-@RequestMapping("/ca-marks")
+@RequestMapping("/internal-marks")
 public class CAMarksController {
 
     private static final Logger logger =
@@ -65,10 +65,10 @@ public class CAMarksController {
      * Uploads CA marks for a particular semester.
      *
      * HTTP method: POST
-     * Endpoint: /ca-marks/upload/{semesterId}
-     *
-     * Example:
-     * /ca-marks/upload/SEM1
+* Endpoint: /internal-marks/upload/{semesterId}
+*
+* Example:
+* /internal-marks/upload/1
      *
      * Request:
      * Multipart form-data
@@ -117,10 +117,10 @@ public class CAMarksController {
              * Validate semester format.
              */
             if (semesterId == null
-                    || !semesterId.matches("SEM[1-9][0-9]*")) {
+                    || !semesterId.matches("[1-9][0-9]*")) {
 
                 return ResponseEntity.badRequest()
-                        .body("Semester must look like SEM1, SEM2, etc.");
+                        .body("Semester value mismatching between SEM1 and 1 ");
             }
 
             /*

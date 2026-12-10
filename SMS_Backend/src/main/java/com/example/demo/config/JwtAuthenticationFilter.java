@@ -1,6 +1,7 @@
 package com.example.demo.config;
 
 import java.io.IOException;
+import java.util.List;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -10,8 +11,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.example.demo.util.JwtUtil;
 import com.example.demo.service.StudentService;
+import com.example.demo.model.Student;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -69,97 +73,122 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain)
             throws ServletException, IOException {
 
-        /*
-         * Read the Authorization header.
-         */
-        String authorizationHeader =
-                request.getHeader("Authorization");
+    	// ==========================================
+        // COMMON: READ JWT FROM HTTPONLY COOKIE
+        // Student, Admin and Faculty
+        // ==========================================
+    	String token = null;
 
-        /*
-         * Continue normally when no Authorization header
-         * has been supplied.
-         *
-         * Public endpoints such as /auth/login can therefore
-         * still be reached.
-         */
-        if (authorizationHeader == null
-                || !authorizationHeader.startsWith("Bearer ")) {
+        Cookie[] cookies = request.getCookies();
 
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+
+                if ("sms_token".equals(cookie.getName())) {
+                    token = cookie.getValue();
+                    break;
+                }
+            }
+        }
+
+        if (token == null || token.trim().isEmpty()) {
             filterChain.doFilter(request, response);
             return;
         }
+  
 
-        /*
-         * Remove "Bearer " from the beginning of the header
-         * to obtain the actual JWT.
-         */
-        String token =
-                authorizationHeader.substring(7);
+     // ==========================================
+        // COMMON: VALIDATE JWT
+        // Student, Admin and Faculty
+        // ==========================================
 
-        /*
-         * Validate the token before trusting its contents.
-         */
         if (jwtUtil.isTokenValid(token)) {
 
-            /*
-             * Extract the authenticated username.
-             */
-            String username =
-                    jwtUtil.extractUsername(token);
+            String username = jwtUtil.extractUsername(token);
 
-            /*
-             * Extract the user's role from the token.
-             */
-            String role =
-                    jwtUtil.extractRole(token);
-            
-            /*
-             * Check the latest database status for every
-             * request authenticated using a STUDENT JWT.
-             */
-            if ("STUDENT".equalsIgnoreCase(role)
-                    && !studentService.isStudentActive(username)) {
+            String role = jwtUtil.extractRole(token);
 
-                SecurityContextHolder.clearContext();
+            // ==========================================
+            // STUDENT ONLY:
+            // Active status + tokenVersion validation
+            // ==========================================
 
-                response.sendError(
-                        HttpServletResponse.SC_UNAUTHORIZED,
-                        "Student account is inactive");
+            if ("STUDENT".equalsIgnoreCase(role)) {
 
-                return;
+                Student student =
+                        studentService.findByStudentId(username);
+
+                if (student == null || !student.isActive()) {
+
+                    SecurityContextHolder.clearContext();
+
+                    response.sendError(
+                            HttpServletResponse.SC_UNAUTHORIZED,
+                            "Student account is inactive or not found");
+
+                    return;
+                }
+
+                long jwtVersion =
+                        jwtUtil.extractTokenVersion(token);
+
+                long databaseVersion =
+                        student.getTokenVersion();
+
+                if (jwtVersion < 0
+                        || jwtVersion != databaseVersion) {
+
+                    SecurityContextHolder.clearContext();
+
+                    response.sendError(
+                            HttpServletResponse.SC_UNAUTHORIZED,
+                            "Token has been revoked. Please login again");
+
+                    return;
+                }
             }
-            
-            /*
-             * Create a Spring Security authority.
-             *
-             * Spring Security role conventions use the
-             * ROLE_ prefix.
-             */
-            SimpleGrantedAuthority authority =
-                    new SimpleGrantedAuthority(
-                            "ROLE_" + role);
 
-            /*
-             * Create an authenticated SecurityContext entry.
-             */
+            // ==========================================
+            // FACULTY:
+            // Common JWT validation only for now
+            // No tokenVersion check
+            // ==========================================
+
+            else if ("TEACHER".equalsIgnoreCase(role)) {
+
+                // No additional database validation for now
+            }
+
+            // ==========================================
+            // ADMIN:
+            // Common JWT validation only for now
+            // No tokenVersion check
+            // ==========================================
+
+            else if ("ADMIN".equalsIgnoreCase(role)) {
+
+                // No additional database validation for now
+            }
+
+            // ==========================================
+            // COMMON: SET SPRING SECURITY AUTHENTICATION
+            // Student, Admin and Faculty
+            // ==========================================
+
+            SimpleGrantedAuthority authority =
+                    new SimpleGrantedAuthority("ROLE_" + role);
+
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(
                             username,
                             null,
-                            java.util.List.of(authority));
+                            List.of(authority));
 
-            /*
-             * Store the authentication for the current request.
-             */
             SecurityContextHolder
                     .getContext()
                     .setAuthentication(authentication);
         }
 
-        /*
-         * Continue through the remaining security filters
-         * and eventually to the controller.
-         */
         filterChain.doFilter(request, response);
     }
 }

@@ -1,3 +1,4 @@
+
 package com.example.demo.Controller;
 
 import java.util.List;
@@ -12,7 +13,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.demo.util.CookieUtil;
 import com.example.demo.util.JwtUtil;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 /** Teacher login using the application's existing JWT infrastructure. */
 @RestController
@@ -34,10 +38,16 @@ public class TeacherAuthController {
 
     /** POST /auth/teacher/login */
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody TeacherLoginRequest request) {
-        if (request == null || isBlank(request.getTeacherId()) || isBlank(request.getPassword())) {
+    public ResponseEntity<?> login(
+            @RequestBody TeacherLoginRequest request,
+            HttpServletResponse response) {
+
+        if (request == null
+                || isBlank(request.getTeacherId())
+                || isBlank(request.getPassword())) {
             return ResponseEntity.badRequest().body(
-                    Map.of("message", "Teacher ID and password are required"));
+                    Map.of("message",
+                            "Teacher ID and password are required"));
         }
 
         String teacherId = request.getTeacherId().trim();
@@ -55,18 +65,24 @@ public class TeacherAuthController {
         if (rows.isEmpty() || !passwordEncoder.matches(
                 request.getPassword(), rows.get(0).passwordHash())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
-                    Map.of("message", "Invalid teacher ID or password"));
+                    Map.of("message",
+                            "Invalid teacher ID or password"));
         }
 
         CredentialRow credential = rows.get(0);
+
         String token = jwtUtil.generateToken(teacherId, "TEACHER");
 
+        // Store Teacher JWT in the existing HTTPOnly cookie
+        CookieUtil.addTokenCookie(response, token);
+
+        // Do not expose JWT in the response body
         return ResponseEntity.ok(Map.of(
                 "message", "Teacher login successful",
-                "token", token,
                 "teacherId", teacherId,
                 "role", "TEACHER",
-                "mustChangePassword", credential.mustChangePassword()));
+                "mustChangePassword",
+                credential.mustChangePassword()));
     }
 
     private boolean isBlank(String value) {
@@ -79,11 +95,24 @@ public class TeacherAuthController {
 
         public TeacherLoginRequest() {}
 
-        public String getTeacherId() { return teacherId; }
-        public void setTeacherId(String teacherId) { this.teacherId = teacherId; }
-        public String getPassword() { return password; }
-        public void setPassword(String password) { this.password = password; }
+        public String getTeacherId() {
+            return teacherId;
+        }
+
+        public void setTeacherId(String teacherId) {
+            this.teacherId = teacherId;
+        }
+
+        public String getPassword() {
+            return password;
+        }
+
+        public void setPassword(String password) {
+            this.password = password;
+        }
     }
 
-    private record CredentialRow(String passwordHash, boolean mustChangePassword) {}
+    private record CredentialRow(
+            String passwordHash,
+            boolean mustChangePassword) {}
 }

@@ -145,7 +145,8 @@
 	GET http://localhost:8080/admin/ca-marks/semester/SEM1?courseId=MCA
 
 ### Teacher view CA Marks with the filter of particular course name [Priyanshu, 01/12/26, 12:03pm]
-	GET http://localhost:8080/faculty/ca-marks/semester/SEM1?courseId=MCA
+	GET http://localhost:8080/faculty/ca-marks/semester/1?courseId=MCA
+	GET http://localhost:8080/faculty/ca-marks/semester/1?courseId=BCA
 	
 **### Faculty CA Marks – Assigned Teacher Access and Marks Management [Debastab, 02/12/26, 03:38pm]**
 

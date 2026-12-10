@@ -163,6 +163,12 @@
 
 		<property name="universityRegistrationNo"
           column="university_registration_no"/>
+          
+          <!-- NEW: Maps student's token version to database -->
+			<property name="tokenVersion"
+			          column="token_version"
+			          type="long"
+			          not-null="true"/>
 		
     </class>
 

@@ -1,3 +1,13 @@
+/*
+ * AFTER DOING THE CSRF THING:
+ * STUDENT LOGIN — COOKIE-BASED AUTHENTICATION
+ *
+ * 1. api.js automatically obtains the CSRF token before this login request.
+ * 2. Backend verifies the Student ID and password.
+ * 3. Backend stores the JWT in the HttpOnly "sms_token" cookie.
+ * 4. Frontend stores only the student's role and ID, never the JWT.
+ * 5. Browser automatically sends the cookie with subsequent API requests.
+ */
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -25,6 +35,7 @@ export default function StudentLogin() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
@@ -44,13 +55,15 @@ export default function StudentLogin() {
         password,
       });
 
-      const { token, role } = response.data;
+      // JWT is now stored in the backend's HttpOnly cookie.
+      // The response body contains role metadata, not the JWT.
+      const { role } = response.data;
 
-      if (!token || role !== "STUDENT") {
+      if (role !== "STUDENT") {
         throw new Error("The server returned an unexpected login response.");
       }
 
-      localStorage.setItem("sms_token", token);
+      // Store only non-sensitive student session metadata.
       localStorage.setItem("sms_role", role);
       localStorage.setItem("sms_student_id", cleanStudentId);
 
@@ -76,6 +89,7 @@ export default function StudentLogin() {
       setLoading(false);
     }
   };
+
 
   return (
     <main className="sl-page">

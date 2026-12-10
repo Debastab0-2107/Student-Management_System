@@ -272,10 +272,36 @@ public class AuthServiceImpl implements AuthService {
          * authenticated requests can identify the student through
          * Authentication.getName().
          */
+     // UPDATED: Include current database token version in JWT
         return jwtUtil.generateToken(
                 student.getStudentId(),
-                "STUDENT");
+                "STUDENT",
+                student.getTokenVersion());
     }
+    
+ // NEW: Student logout using token versioning
+    @Override
+    @Transactional
+    public void logoutStudent(String studentId) {
+
+        if (isBlank(studentId)) {
+            throw new IllegalArgumentException(
+                    "Student ID is required");
+        }
+
+        // Find the student using StudentService
+        Student student =
+                studentService.findByStudentId(studentId);
+
+        if (student == null) {
+            throw new IllegalArgumentException(
+                    "Student not found");
+        }
+
+        // Increment database token version
+        studentService.incrementTokenVersion(student);
+    }
+    
 
     /**
      * Finds a student by student ID.

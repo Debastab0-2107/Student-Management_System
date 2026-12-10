@@ -362,10 +362,7 @@ public class StudentDaoImpl implements StudentDao {
 
 
 	@Override
-	public int deactivateBatch(
-	        String sessionId,
-	        String courseId,
-	        String semesterId) {
+	public int deactivateBatch(String sessionId, String courseId, String semesterId) {
 	
 	    String hql =
 	        "UPDATE Student s " +
@@ -383,6 +380,36 @@ public class StudentDaoImpl implements StudentDao {
 	            .setParameter("semesterId", semesterId)
 	            .executeUpdate();
 	}
+	
+	// NEW: Increment student's token version during logout
+	@Override
+	public void incrementTokenVersion(Student student) {
+
+	    if (student == null
+	            || student.getStudentId() == null
+	            || student.getStudentId().trim().isEmpty()) {
+
+	        throw new IllegalArgumentException(
+	                "Student information is required");
+	    }
+
+	    Session session = sessionFactory.getCurrentSession();
+
+	    String hql =
+	            "UPDATE Student s "
+	            + "SET s.tokenVersion = s.tokenVersion + 1 "
+	            + "WHERE s.studentId = :studentId";
+
+	    int updatedRows = session.createMutationQuery(hql)
+	            .setParameter("studentId", student.getStudentId())
+	            .executeUpdate();
+
+	    if (updatedRows == 0) {
+	        throw new IllegalArgumentException(
+	                "Student not found: " + student.getStudentId());
+	    }
+	}
+	
 
 	
 }
