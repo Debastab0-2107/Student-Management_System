@@ -1,6 +1,8 @@
 // File: src/pages/landing/LandingPage.jsx
 // Redesigned college landing page: login-first hero, 3D tilt + CSS 3D cubes,
-// scroll reveals, count-up stats and pop-up (modal) details for almost everything.
+// scroll reveals, count-up stats, pop-up (modal) details for almost everything,
+// a college-campus picture (inline SVG, or your own photo) and a redesigned middle section
+// (stats band, bento services, ID-card portals with steps, colourful campus tiles).
 // Only needs: react, react-router-dom, lucide-react (already in your project).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -23,6 +25,10 @@ const CONTACT = {
   hours: "Mon – Sat, 9:30 AM – 5:00 PM",
 };
 
+/* OPTIONAL: path to a real photo of your college (e.g. put campus.jpg in /public and use "/campus.jpg").
+   Leave empty "" to show the drawn campus picture instead. */
+const CAMPUS_PHOTO = "";
+
 const roles = [
   {
     role: "student", title: "Student Portal", to: "/login/student", icon: GraduationCap, tone: "sky",
@@ -39,6 +45,12 @@ const roles = [
     description: "Manage student records, academic information, and institutional activities.",
     perks: ["Manage student records", "Academic administration", "Institution-wide controls"],
   },
+];
+
+const steps = [
+  { title: "Choose your role", text: "Student, faculty or administrator, each has its own login." },
+  { title: "Enter your credentials", text: "Sign in securely with the details issued by your institute." },
+  { title: "Open your workspace", text: "Results, attendance, records and notices, all in one place." },
 ];
 
 const services = [
@@ -96,6 +108,9 @@ const facilities = [
     intro: "Home to seminars, guest lectures, fests and celebrations.",
     points: ["Seminars and guest lectures", "Cultural programmes", "Modern audio-visual setup"] },
 ];
+
+/* Colour pattern for the campus tiles (navy / paper / gold, checkerboard feel) */
+const tileVariants = ["is-navy", "is-paper", "is-gold", "is-gold", "is-navy", "is-paper"];
 
 const notices = [
   { icon: Megaphone, tone: "gold", title: "Admissions open for the new session", tag: "Admissions",
@@ -212,6 +227,138 @@ function Cube({ size, style }) {
     <div className="rp-cube" style={{ "--s": `${size}px`, ...style }} aria-hidden="true">
       <i /><i /><i /><i /><i /><i />
     </div>
+  );
+}
+
+/* ---- Campus picture (inline SVG, navy / gold / cream) ---- */
+function CampusWindows({ x, y, cols, rows }) {
+  const out = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      out.push(<rect key={`${r}-${c}`} x={x + c * 40} y={y + r * 38} width="14" height="22" rx="7" fill="#292e4d" opacity=".82" />);
+    }
+  }
+  return <g>{out}</g>;
+}
+
+function CampusTree({ x, s = 1 }) {
+  return (
+    <g transform={`translate(${x} 392) scale(${s}) translate(0 -392)`}>
+      <rect x="-5" y="338" width="10" height="54" fill="#8a5a14" />
+      <circle cx="0" cy="318" r="34" fill="#5f7e58" />
+      <circle cx="-20" cy="334" r="24" fill="#7d9a73" />
+      <circle cx="21" cy="332" r="26" fill="#7d9a73" />
+    </g>
+  );
+}
+
+function CampusScene({ className = "", sky = false }) {
+  return (
+    <svg className={className} viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" role="img"
+      aria-label="DPP Institute of Technology campus" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="cs-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#bfc6e0" />
+          <stop offset=".6" stopColor="#f6e9cc" />
+          <stop offset="1" stopColor="#fff8ea" />
+        </linearGradient>
+        <linearGradient id="cs-wall" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#e2cf9f" />
+          <stop offset=".5" stopColor="#f3e6c8" />
+          <stop offset="1" stopColor="#e2cf9f" />
+        </linearGradient>
+        <linearGradient id="cs-dome" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ead9b3" />
+          <stop offset="1" stopColor="#c8a66a" />
+        </linearGradient>
+      </defs>
+
+      {sky && (
+        <g>
+          <rect width="1200" height="420" fill="url(#cs-sky)" />
+          <circle cx="1010" cy="92" r="46" fill="#ead9b3" opacity=".9" />
+          <circle cx="1010" cy="92" r="70" fill="#ead9b3" opacity=".3" />
+          <g fill="#fff" opacity=".85">
+            <ellipse cx="220" cy="80" rx="60" ry="16" /><ellipse cx="262" cy="70" rx="40" ry="14" />
+            <ellipse cx="820" cy="140" rx="54" ry="13" /><ellipse cx="852" cy="132" rx="34" ry="11" />
+          </g>
+        </g>
+      )}
+
+      {/* lawn + path */}
+      <rect x="0" y="386" width="1200" height="34" fill="#7d9a73" opacity={sky ? 1 : 0.55} />
+      <polygon points="560,386 640,386 720,420 480,420" fill="#e2cf9f" />
+
+      {/* outer wings */}
+      <rect x="120" y="300" width="150" height="86" fill="url(#cs-wall)" stroke="#8a5a14" strokeOpacity=".35" />
+      <rect x="930" y="300" width="150" height="86" fill="url(#cs-wall)" stroke="#8a5a14" strokeOpacity=".35" />
+      <rect x="112" y="292" width="166" height="10" fill="#292e4d" />
+      <rect x="922" y="292" width="166" height="10" fill="#292e4d" />
+      <CampusWindows x={146} y={318} cols={3} rows={1} />
+      <CampusWindows x={956} y={318} cols={3} rows={1} />
+
+      {/* inner wings */}
+      <rect x="260" y="238" width="250" height="148" fill="url(#cs-wall)" stroke="#8a5a14" strokeOpacity=".35" />
+      <rect x="690" y="238" width="250" height="148" fill="url(#cs-wall)" stroke="#8a5a14" strokeOpacity=".35" />
+      <rect x="250" y="226" width="270" height="14" fill="#292e4d" />
+      <rect x="680" y="226" width="270" height="14" fill="#292e4d" />
+      <rect x="250" y="240" width="270" height="4" fill="#c8a66a" />
+      <rect x="680" y="240" width="270" height="4" fill="#c8a66a" />
+      <CampusWindows x={284} y={262} cols={5} rows={2} />
+      <CampusWindows x={714} y={262} cols={5} rows={2} />
+
+      {/* central block + pediment */}
+      <rect x="500" y="196" width="200" height="190" fill="url(#cs-wall)" stroke="#8a5a14" strokeOpacity=".4" />
+      <polygon points="486,196 600,128 714,196" fill="#f3e6c8" stroke="#8a5a14" strokeOpacity=".5" strokeWidth="2" />
+      <polygon points="514,192 600,141 686,192" fill="none" stroke="#c8a66a" strokeWidth="3" />
+      <circle cx="600" cy="176" r="10" fill="#292e4d" />
+      <circle cx="600" cy="176" r="4" fill="#ead9b3" />
+
+      {/* columns */}
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <g key={i}>
+          <rect x={516 + i * 33} y="200" width="14" height="168" fill="#fff8ea" stroke="#8a5a14" strokeOpacity=".35" />
+          <rect x={512 + i * 33} y="196" width="22" height="8" fill="#c8a66a" />
+          <rect x={512 + i * 33} y="364" width="22" height="8" fill="#c8a66a" />
+        </g>
+      ))}
+      {/* door */}
+      <path d="M580 386 V318 a20 20 0 0 1 40 0 V386 Z" fill="#191d35" />
+      <path d="M600 298 V386" stroke="#c8a66a" strokeWidth="2" />
+
+      {/* steps */}
+      <rect x="486" y="372" width="228" height="8" fill="#e2cf9f" />
+      <rect x="474" y="380" width="252" height="8" fill="#ead9b3" />
+
+      {/* clock tower + dome + flag */}
+      <rect x="566" y="78" width="68" height="56" fill="#f3e6c8" stroke="#8a5a14" strokeOpacity=".5" />
+      <rect x="560" y="72" width="80" height="8" fill="#292e4d" />
+      <circle cx="600" cy="106" r="17" fill="#fff" stroke="#292e4d" strokeWidth="3" />
+      <path d="M600 106 V95 M600 106 L608 111" stroke="#292e4d" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M568 72 a32 32 0 0 1 64 0 Z" fill="url(#cs-dome)" stroke="#8a5a14" strokeOpacity=".5" />
+      <path d="M600 40 V14" stroke="#292e4d" strokeWidth="3" />
+      <path d="M600 14 L632 24 L600 34 Z" fill="#c8a66a" stroke="#8a5a14" strokeOpacity=".6" />
+
+      {/* trees */}
+      <CampusTree x={70} s={0.95} />
+      <CampusTree x={200} s={0.8} />
+      <CampusTree x={1000} s={0.8} />
+      <CampusTree x={1130} s={0.95} />
+    </svg>
+  );
+}
+
+/* Framed banner. Shows your real photo when CAMPUS_PHOTO is set, otherwise the drawn campus. */
+function CampusBanner({ photo = "" }) {
+  return (
+    <figure className="rp-campusbanner">
+      {photo ? <img src={photo} alt="DPP Institute of Technology campus" loading="lazy" /> : <CampusScene sky />}
+      <figcaption>
+        <span>Our campus</span>
+        <b>DPP Institute of Technology</b>
+        <p>A place to learn, build and belong.</p>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -402,12 +549,14 @@ function LandingPage() {
         .rp-page h1, .rp-page h2, .rp-page h3 { font-family: Fraunces, Georgia, serif; margin: 0; letter-spacing: -0.01em; }
         .rp-page :focus-visible { outline: 3px solid var(--rp-gold); outline-offset: 3px; border-radius: 8px; }
         .rp-container { width: min(1200px, calc(100% - 48px)); margin: 0 auto; }
-        .rp-section { scroll-margin-top: 84px; padding: 76px 0; position: relative; }
+        .rp-section { scroll-margin-top: 84px; padding: 84px 0; position: relative; }
         .rp-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: .14em;
           text-transform: uppercase; color: var(--rp-bronze); }
         .rp-eyebrow svg { width: 16px; height: 16px; }
-        .rp-head { max-width: 700px; margin: 0 auto 44px; text-align: center; }
+        .rp-head { max-width: 700px; margin: 0 auto 48px; text-align: center; }
         .rp-head h2 { font-size: clamp(28px, 3.4vw, 42px); line-height: 1.12; font-weight: 600; color: var(--rp-navy-dark); margin-top: 10px; }
+        .rp-head h2::after { content: ""; display: block; width: 64px; height: 4px; border-radius: 4px; margin: 16px auto 0;
+          background: linear-gradient(90deg, var(--rp-gold), var(--rp-bronze)); }
         .rp-head p { margin: 14px 0 0; font-size: 16px; line-height: 1.7; color: var(--rp-muted); }
 
         /* Reveal */
@@ -489,6 +638,20 @@ function LandingPage() {
         .rp-cube i:nth-child(6) { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
         @keyframes rp-spin { from { transform: rotateX(20deg) rotateY(0deg); } to { transform: rotateX(380deg) rotateY(360deg); } }
         @keyframes rp-float { 50% { translate: 0 -14px; } }
+
+        /* Campus picture: faded skyline in the hero + framed banner in the Campus section */
+        .rp-hero-scene { position: absolute; left: 0; right: 0; bottom: 60px; width: 100%; height: 300px; opacity: .5; pointer-events: none;
+          mask-image: linear-gradient(to top, #000 55%, transparent); -webkit-mask-image: linear-gradient(to top, #000 55%, transparent); }
+        .rp-campusbanner { position: relative; margin: 0 0 28px; border-radius: 28px; overflow: hidden; min-height: 280px;
+          border: 1px solid rgba(138,90,20,.35); background: #f6e9cc;
+          box-shadow: 0 8px 0 var(--rp-navy-dark), 0 30px 50px rgba(25,29,53,.25); }
+        .rp-campusbanner svg, .rp-campusbanner img { display: block; width: 100%; height: 100%; min-height: 280px; max-height: 420px; object-fit: cover; }
+        .rp-campusbanner::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+          background: linear-gradient(90deg, rgba(25,29,53,.82) 0%, rgba(25,29,53,.38) 42%, transparent 70%); }
+        .rp-campusbanner figcaption { position: absolute; z-index: 1; left: 32px; bottom: 28px; max-width: 420px; color: #fff; }
+        .rp-campusbanner figcaption span { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--rp-gold-light); }
+        .rp-campusbanner figcaption b { display: block; margin-top: 6px; font-family: Fraunces, Georgia, serif; font-size: clamp(22px, 3vw, 32px); font-weight: 600; line-height: 1.15; }
+        .rp-campusbanner figcaption p { margin: 8px 0 0; font-size: 15px; color: rgba(255,255,255,.85); }
 
         .rp-hero-grid { position: relative; display: grid; grid-template-columns: .88fr 1.12fr; align-items: center; gap: 56px; padding-bottom: 64px; }
         .rp-pill { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 8px; border-radius: 999px;
@@ -573,58 +736,87 @@ function LandingPage() {
         .rp-ticker-btn:hover { background: var(--rp-gold); color: var(--rp-navy-dark); }
         .rp-ticker-btn svg { width: 20px; height: 20px; }
 
-        /* Stats */
-        .rp-stats { padding: 0; margin-top: -1px; background: linear-gradient(90deg, var(--rp-navy) 0%, var(--rp-navy-light) 100%); color: #fff; }
-        .rp-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
-        .rp-stat { display: flex; align-items: center; gap: 16px; padding: 30px 24px; border-left: 1px solid rgba(255,255,255,.12); }
+        /* Stats band */
+        .rp-stats { padding: 0; background: linear-gradient(90deg, var(--rp-navy) 0%, var(--rp-navy-light) 100%); color: #fff; position: relative; overflow: hidden; }
+        .rp-stats::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+          background: radial-gradient(rgba(234,217,179,.12) 1.2px, transparent 1.4px) 0 0 / 22px 22px; }
+        .rp-stats-grid { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); }
+        .rp-stat { display: flex; align-items: center; gap: 16px; padding: 34px 24px; border-left: 1px solid rgba(255,255,255,.12); }
         .rp-stat:first-child { border-left: 0; }
-        .rp-stat-icon { flex: none; width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; background: rgba(234,217,179,.14); color: var(--rp-gold-light); }
+        .rp-stat-icon { flex: none; width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center;
+          background: linear-gradient(180deg, var(--rp-gold-light), var(--rp-gold)); color: var(--rp-navy-dark); box-shadow: 0 5px 0 #9d8049; }
         .rp-stat-icon svg { width: 24px; height: 24px; }
-        .rp-stat b { display: block; font-family: Fraunces, Georgia, serif; font-size: 36px; line-height: 1; font-weight: 600; color: var(--rp-gold-light); }
-        .rp-stat span { display: block; margin-top: 6px; font-size: 13.5px; color: rgba(255,255,255,.75); font-weight: 600; }
+        .rp-stat b { display: block; font-family: Fraunces, Georgia, serif; font-size: 38px; line-height: 1; font-weight: 600; color: var(--rp-gold-light); }
+        .rp-stat div > span { display: block; margin-top: 7px; font-size: 13.5px; color: rgba(255,255,255,.78); font-weight: 600; }
 
-        /* Cards that open pop-ups */
-        .rp-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-        .rp-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-        .rp-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; width: 100%; height: 100%; text-align: left; cursor: pointer;
-          padding: 24px; border-radius: 22px; background: #fff; border: 1px solid var(--rp-border); color: inherit;
-          box-shadow: 0 2px 0 var(--rp-border), 0 18px 34px rgba(41,46,77,.08); overflow: hidden; transition: box-shadow .25s, border-color .25s; }
-        .rp-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--tone); }
-        .rp-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
-          background: radial-gradient(240px circle at var(--gx, 50%) var(--gy, 0%), var(--tone-bg), transparent 70%); }
-        .rp-tilt:hover .rp-card { border-color: var(--tone); box-shadow: 0 2px 0 var(--tone), 0 26px 44px rgba(41,46,77,.16); }
-        .rp-tilt:hover .rp-card::after { opacity: 1; }
-        .rp-card > * { position: relative; z-index: 1; }
-        .rp-card-icon { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; margin-bottom: 16px; background: var(--tone-bg); color: var(--tone); transform: translateZ(36px); transition: background .2s, color .2s; }
-        .rp-tilt:hover .rp-card-icon { background: var(--tone); color: #fff; }
-        .rp-card-icon svg { width: 24px; height: 24px; }
-        .rp-card h3 { font-size: 19px; font-weight: 600; color: var(--rp-navy-dark); transform: translateZ(22px); }
-        .rp-card p { margin: 7px 0 14px; font-size: 14px; line-height: 1.55; color: var(--rp-muted); }
-        .rp-card-tag { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--tone); margin-bottom: 8px; }
-        .rp-card-more { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; color: var(--tone); }
-        .rp-card-more svg { width: 16px; height: 16px; transition: transform .2s; }
-        .rp-card:hover .rp-card-more svg { transform: translateX(4px); }
-
-        .rp-services { background: #fff; }
-        .rp-services .rp-card { background: var(--rp-bg); }
-        .rp-center-cta { display: flex; justify-content: center; margin-top: 36px; }
+        /* Services: bento grid */
+        .rp-services { background:
+          radial-gradient(rgba(138,90,20,.16) 1.2px, transparent 1.4px) 0 0 / 24px 24px,
+          linear-gradient(180deg, #fff 0%, var(--rp-cream) 100%); }
+        .rp-bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+        .rp-span2 { grid-column: span 2; }
+        .rp-bento .rp-reveal, .rp-bento .rp-tilt { height: 100%; }
+        .rp-bcard { position: relative; display: flex; flex-direction: column; align-items: flex-start; width: 100%; height: 100%; min-height: 210px;
+          padding: 24px; text-align: left; cursor: pointer; color: var(--rp-navy-dark); background: #fff; border: 1px solid var(--rp-border); border-radius: 24px; overflow: hidden;
+          box-shadow: 0 2px 0 var(--rp-border), 0 18px 34px rgba(41,46,77,.08); transition: box-shadow .25s, border-color .25s; }
+        .rp-bcard::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--tone); }
+        .rp-bcard > * { position: relative; z-index: 1; }
+        .rp-bcard:hover { border-color: var(--tone); box-shadow: 0 2px 0 var(--tone), 0 26px 44px rgba(41,46,77,.16); }
+        .rp-bcard-icon { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; margin-bottom: 16px; background: var(--tone-bg); color: var(--tone); transform: translateZ(36px); transition: background .2s, color .2s; }
+        .rp-bcard:hover .rp-bcard-icon { background: var(--tone); color: #fff; }
+        .rp-bcard-icon svg { width: 24px; height: 24px; }
+        .rp-bcard h3 { font-size: 19px; font-weight: 600; color: var(--rp-navy-dark); transform: translateZ(22px); }
+        .rp-bcard p { margin: 7px 0 14px; font-size: 14px; line-height: 1.55; color: var(--rp-muted); }
+        .rp-bcard-more { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; color: var(--tone); }
+        .rp-bcard-more svg { width: 16px; height: 16px; transition: transform .2s; }
+        .rp-bcard:hover .rp-bcard-more svg { transform: translateX(4px); }
+        .rp-bcard.is-big { min-height: 310px; padding: 32px; }
+        .rp-bcard.is-big::before { display: none; }
+        .rp-bcard.is-big h3 { font-size: 30px; }
+        .rp-bcard.is-big p { font-size: 15.5px; margin-bottom: 18px; }
+        .rp-bcard-points { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 9px; font-size: 14px; font-weight: 600; }
+        .rp-bcard-points li { display: flex; align-items: center; gap: 9px; }
+        .rp-bcard-points svg { width: 16px; height: 16px; flex: none; }
+        .rp-bcard .rp-bcard-ghost { position: absolute; z-index: 0; right: -18px; bottom: -24px; width: 200px; height: 200px; opacity: .09; stroke-width: 1.1; }
+        .rp-bcard.is-navy { background: linear-gradient(150deg, var(--rp-navy-light) 0%, var(--rp-navy-dark) 100%); border-color: transparent; color: #fff;
+          box-shadow: 0 8px 0 var(--rp-navy-dark), 0 30px 50px rgba(25,29,53,.35); }
+        .rp-bcard.is-navy h3 { color: #fff; }
+        .rp-bcard.is-navy p { color: rgba(255,255,255,.78); }
+        .rp-bcard.is-navy .rp-bcard-icon, .rp-bcard.is-navy:hover .rp-bcard-icon { background: linear-gradient(180deg, var(--rp-gold-light), var(--rp-gold)); color: var(--rp-navy-dark); box-shadow: 0 5px 0 #9d8049; }
+        .rp-bcard.is-navy .rp-bcard-points svg, .rp-bcard.is-navy .rp-bcard-more { color: var(--rp-gold-light); }
+        .rp-bcard.is-gold { background: linear-gradient(150deg, #fdf5df 0%, var(--rp-gold-light) 65%, #dcc28a 100%); border-color: rgba(138,90,20,.3);
+          box-shadow: 0 8px 0 #b79a60, 0 30px 50px rgba(138,90,20,.22); }
+        .rp-bcard.is-gold p { color: #5d5230; }
+        .rp-bcard.is-gold .rp-bcard-icon, .rp-bcard.is-gold:hover .rp-bcard-icon { background: var(--rp-navy); color: var(--rp-gold-light); box-shadow: 0 5px 0 var(--rp-navy-dark); }
+        .rp-bcard.is-gold .rp-bcard-points svg { color: var(--rp-bronze); }
+        .rp-bcard.is-gold .rp-bcard-more { color: var(--rp-navy); }
+        .rp-cta-tile { height: 100%; min-height: 210px; padding: 30px; border-radius: 24px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px;
+          background: rgba(255,248,234,.75); border: 2px dashed rgba(138,90,20,.55); color: var(--rp-navy-dark); }
+        .rp-cta-tile h3 { font-size: 26px; font-weight: 600; }
+        .rp-cta-tile p { margin: 8px 0 18px; font-size: 15px; line-height: 1.6; color: var(--rp-muted); max-width: 380px; }
 
         /* Portals */
         .rp-portals { background: linear-gradient(170deg, var(--rp-navy) 0%, var(--rp-navy-dark) 100%); color: #fff; overflow: hidden; }
+        .rp-portals::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+          background: radial-gradient(520px 320px at 90% 0%, rgba(200,166,106,.22), transparent 70%), radial-gradient(rgba(234,217,179,.09) 1.2px, transparent 1.4px) 0 0 / 26px 26px; }
         .rp-portals .rp-eyebrow { color: var(--rp-gold-light); }
         .rp-portals .rp-head h2 { color: #fff; }
         .rp-portals .rp-head p { color: rgba(255,255,255,.72); }
         .rp-portal-grid { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
-        .rp-portal { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 360px; padding: 30px; border-radius: 24px;
-          background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.18);
+        .rp-portal { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 380px; padding: 30px; border-radius: 26px;
+          background: linear-gradient(160deg, rgba(255,255,255,.15), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.2);
           box-shadow: 0 30px 60px rgba(8,10,24,.45); overflow: hidden; }
         .rp-portal::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
           background: radial-gradient(260px circle at var(--gx, 50%) var(--gy, 0%), rgba(234,217,179,.28), transparent 70%); }
+        .rp-portal::after { content: ""; position: absolute; left: 30px; top: 0; width: 90px; height: 5px; border-radius: 0 0 6px 6px; background: linear-gradient(90deg, var(--rp-gold-light), var(--rp-gold)); }
         .rp-tilt:hover .rp-portal::before { opacity: 1; }
         .rp-portals.is-flash .rp-portal { animation: rp-flash 1.1s ease-out 2; }
         @keyframes rp-flash { 50% { border-color: var(--rp-gold-light); box-shadow: 0 0 0 4px rgba(234,217,179,.35), 0 30px 60px rgba(8,10,24,.45); } }
-        .rp-portal-icon { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; margin-bottom: 22px; background: linear-gradient(180deg, var(--rp-gold-light), var(--rp-gold)); color: var(--rp-navy-dark); box-shadow: 0 7px 0 #9d8049; transform: translateZ(50px); }
+        .rp-portal-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+        .rp-portal-icon { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; background: linear-gradient(180deg, var(--rp-gold-light), var(--rp-gold)); color: var(--rp-navy-dark); box-shadow: 0 7px 0 #9d8049; transform: translateZ(50px); }
         .rp-portal-icon svg { width: 28px; height: 28px; }
+        .rp-portal-chip { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(234,217,179,.5); color: var(--rp-gold-light); font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+        .rp-portal-num { position: absolute; right: 24px; top: 96px; font-family: Fraunces, Georgia, serif; font-size: 96px; line-height: 1; font-weight: 700; color: rgba(234,217,179,.08); pointer-events: none; }
         .rp-portal h3 { font-size: 25px; font-weight: 600; transform: translateZ(30px); }
         .rp-portal p { margin: 10px 0 16px; font-size: 14.5px; line-height: 1.65; color: rgba(255,255,255,.74); }
         .rp-portal ul { margin: 0 0 22px; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 13.5px; font-weight: 600; color: rgba(255,255,255,.88); }
@@ -634,16 +826,47 @@ function LandingPage() {
           background: linear-gradient(180deg, var(--rp-gold-light), var(--rp-gold)); color: var(--rp-navy-dark); font-weight: 800; font-size: 14.5px; box-shadow: 0 5px 0 #9d8049; }
         .rp-portal-go svg { width: 20px; height: 20px; transition: transform .2s; }
         .rp-portal:hover .rp-portal-go svg { transform: translate(3px, -3px); }
+        .rp-steps { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 52px; }
+        .rp-step { position: relative; display: flex; align-items: flex-start; gap: 16px; padding: 20px 22px; border-radius: 20px;
+          background: rgba(255,255,255,.06); border: 1px dashed rgba(234,217,179,.45); }
+        .rp-step-n { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-family: Fraunces, Georgia, serif; font-size: 20px; font-weight: 700;
+          background: linear-gradient(180deg, var(--rp-gold-light), var(--rp-gold)); color: var(--rp-navy-dark); box-shadow: 0 4px 0 #9d8049; }
+        .rp-step b { display: block; font-family: Fraunces, Georgia, serif; font-size: 17px; font-weight: 600; color: #fff; }
+        .rp-step em { display: block; margin-top: 4px; font-style: normal; font-size: 13.5px; line-height: 1.55; color: rgba(255,255,255,.7); }
 
         /* Campus */
-        .rp-campus { background: linear-gradient(180deg, #fff 0%, var(--rp-cream) 100%); }
-        .rp-fac { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-        .rp-fac .rp-card { flex-direction: row; align-items: center; gap: 18px; padding: 20px 22px; }
-        .rp-fac .rp-card-icon { margin: 0; flex: none; }
-        .rp-fac .rp-card p { margin: 4px 0 0; }
+        .rp-campus { background: linear-gradient(180deg, var(--rp-cream) 0%, #fff 100%); }
+        .rp-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+        .rp-tiles .rp-reveal, .rp-tiles .rp-tilt { height: 100%; }
+        .rp-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; width: 100%; height: 100%; min-height: 210px; padding: 26px;
+          text-align: left; cursor: pointer; border-radius: 24px; overflow: hidden; border: 1px solid var(--rp-border); background: #fff; color: var(--rp-navy-dark);
+          box-shadow: 0 2px 0 var(--rp-border), 0 18px 34px rgba(41,46,77,.08); transition: box-shadow .25s, border-color .25s; }
+        .rp-tile > * { position: relative; z-index: 1; }
+        .rp-tile-num { position: absolute !important; z-index: 0 !important; right: 20px; top: 8px; font-family: Fraunces, Georgia, serif; font-size: 78px; line-height: 1; font-weight: 700; opacity: .1; pointer-events: none; }
+        .rp-tile-icon { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; margin-bottom: 18px; transform: translateZ(36px); }
+        .rp-tile-icon svg { width: 26px; height: 26px; }
+        .rp-tile h3 { font-size: 22px; font-weight: 600; transform: translateZ(22px); }
+        .rp-tile p { margin: 6px 0 16px; font-size: 14px; line-height: 1.55; }
+        .rp-tile-more { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; }
+        .rp-tile-more svg { width: 16px; height: 16px; transition: transform .2s; }
+        .rp-tile:hover .rp-tile-more svg { transform: translate(3px, -3px); }
+        .rp-tile.is-paper .rp-tile-icon { background: var(--tone-bg); color: var(--tone); }
+        .rp-tile.is-paper p { color: var(--rp-muted); }
+        .rp-tile.is-paper .rp-tile-more { color: var(--tone); }
+        .rp-tile.is-paper:hover { border-color: var(--tone); box-shadow: 0 2px 0 var(--tone), 0 26px 44px rgba(41,46,77,.16); }
+        .rp-tile.is-navy { background: linear-gradient(150deg, var(--rp-navy-light) 0%, var(--rp-navy-dark) 100%); border-color: transparent; color: #fff;
+          box-shadow: 0 6px 0 var(--rp-navy-dark), 0 24px 40px rgba(25,29,53,.3); }
+        .rp-tile.is-navy .rp-tile-icon { background: linear-gradient(180deg, var(--rp-gold-light), var(--rp-gold)); color: var(--rp-navy-dark); box-shadow: 0 5px 0 #9d8049; }
+        .rp-tile.is-navy p { color: rgba(255,255,255,.76); }
+        .rp-tile.is-navy .rp-tile-more { color: var(--rp-gold-light); }
+        .rp-tile.is-gold { background: linear-gradient(150deg, #fdf5df 0%, var(--rp-gold-light) 70%, #dcc28a 100%); border-color: rgba(138,90,20,.3);
+          box-shadow: 0 6px 0 #b79a60, 0 24px 40px rgba(138,90,20,.2); }
+        .rp-tile.is-gold .rp-tile-icon { background: var(--rp-navy); color: var(--rp-gold-light); box-shadow: 0 5px 0 var(--rp-navy-dark); }
+        .rp-tile.is-gold p { color: #5d5230; }
+        .rp-tile.is-gold .rp-tile-more { color: var(--rp-navy); }
 
         /* Help banner + footer */
-        .rp-contact { padding: 0 0 76px; }
+        .rp-contact { padding: 0 0 76px; background: #fff; }
         .rp-banner { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 42px 48px; border-radius: 28px; overflow: hidden;
           background: linear-gradient(120deg, var(--rp-navy) 0%, var(--rp-navy-light) 100%); color: #fff; box-shadow: 0 10px 0 var(--rp-navy-dark), 0 34px 54px rgba(25,29,53,.3); }
         .rp-banner h2 { font-size: clamp(24px, 2.8vw, 34px); font-weight: 600; }
@@ -719,16 +942,20 @@ function LandingPage() {
           .rp-topbar-in .rp-hide-sm { display: none; }
           .rp-hero { padding-top: 140px; }
           .rp-hero-grid { grid-template-columns: 1fr; gap: 44px; }
-          .rp-stats-grid, .rp-grid-4 { grid-template-columns: repeat(2, 1fr); }
+          .rp-stats-grid { grid-template-columns: repeat(2, 1fr); }
           .rp-stat:nth-child(3) { border-left: 0; }
-          .rp-grid-3, .rp-fac, .rp-portal-grid { grid-template-columns: 1fr 1fr; }
+          .rp-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .rp-tiles, .rp-portal-grid { grid-template-columns: 1fr 1fr; }
+          .rp-steps { grid-template-columns: 1fr; }
           .rp-footer-main { grid-template-columns: 1fr 1fr; }
           .rp-banner { flex-direction: column; align-items: flex-start; padding: 32px 26px; }
         }
         @media (max-width: 640px) {
           .rp-container { width: min(1200px, calc(100% - 32px)); }
           .rp-section { padding: 56px 0; }
-          .rp-grid-3, .rp-fac, .rp-portal-grid, .rp-grid-4 { grid-template-columns: 1fr; }
+          .rp-bento, .rp-tiles, .rp-portal-grid { grid-template-columns: 1fr; }
+          .rp-span2 { grid-column: auto; }
+          .rp-bcard.is-big { min-height: 0; padding: 26px; }
           .rp-hub { padding: 24px 20px; }
           .rp-hub h2 { font-size: 25px; }
           .rp-brand-sub { display: none; }
@@ -738,7 +965,10 @@ function LandingPage() {
           .rp-ticker-label span { display: none; }
           .rp-stat { padding: 20px 14px; gap: 10px; }
           .rp-stat b { font-size: 28px; }
+          .rp-stat-icon { width: 44px; height: 44px; }
           .rp-dock-login span { display: none; }
+          .rp-hero-scene { height: 220px; opacity: .4; }
+          .rp-campusbanner figcaption { left: 18px; bottom: 18px; right: 18px; }
         }
         /* Scale the whole page up on large screens (matches the look of 125-150% browser zoom) */
         .rp-page { --z: 1; }
@@ -810,6 +1040,9 @@ function LandingPage() {
             <Cube size={38} style={{ right: "3%", bottom: "20%", animationDelay: "-10s, -4s" }} />
           </div>
 
+          {/* College campus skyline behind the hero content */}
+          <CampusScene className="rp-hero-scene" />
+
           <div className="rp-container rp-hero-grid">
             <Reveal>
               <span className="rp-pill"><span><Sparkles /></span>A smarter academic experience</span>
@@ -862,10 +1095,24 @@ function LandingPage() {
           <NoticeTicker items={notices} onOpen={setModal} />
         </section>
 
-        {/* ---------------- Stats ---------------- */}
+        {/* ---------------- Stats band ---------------- */}
+        <section className="rp-stats">
+          <div className="rp-container">
+            <div className="rp-stats-grid">
+              {stats.map(({ to, suffix, label, icon: Icon }) => (
+                <div className="rp-stat" key={label}>
+                  <span className="rp-stat-icon"><Icon /></span>
+                  <div>
+                    <b><CountUp to={to} suffix={suffix} /></b>
+                    <span>{label}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
-
-        {/* ---------------- Services ---------------- */}
+        {/* ---------------- Services: bento grid ---------------- */}
         <section id="services" className="rp-section rp-services">
           <div className="rp-container">
             <Reveal className="rp-head">
@@ -873,22 +1120,38 @@ function LandingPage() {
               <h2>Everything you need, one tap away</h2>
               <p>Select any service to see what it covers and how the portal helps.</p>
             </Reveal>
-            <div className="rp-grid-4">
+            <div className="rp-bento">
               {services.map((s, i) => {
                 const Icon = s.icon;
+                const big = i < 2;
                 return (
-                  <Reveal key={s.title} delay={(i % 4) * 70}>
-                    <Tilt max={9}>
-                      <button type="button" className={`rp-card rp-tone-${s.tone}`} onClick={() => setModal(s)}>
-                        <span className="rp-card-icon"><Icon /></span>
+                  <Reveal key={s.title} delay={(i % 4) * 70} className={big ? "rp-span2" : ""}>
+                    <Tilt max={big ? 5 : 9}>
+                      <button type="button"
+                        className={`rp-bcard rp-tone-${s.tone}${big ? ` is-big ${i === 0 ? "is-navy" : "is-gold"}` : ""}`}
+                        onClick={() => setModal(s)}>
+                        {big && <Icon className="rp-bcard-ghost" aria-hidden="true" />}
+                        <span className="rp-bcard-icon"><Icon /></span>
                         <h3>{s.title}</h3>
                         <p>{s.short}</p>
-                        <span className="rp-card-more">Learn more <ArrowRight /></span>
+                        {big && (
+                          <ul className="rp-bcard-points">
+                            {s.points.map((p) => (<li key={p}><Check />{p}</li>))}
+                          </ul>
+                        )}
+                        <span className="rp-bcard-more">Learn more <ArrowRight /></span>
                       </button>
                     </Tilt>
                   </Reveal>
                 );
               })}
+              <Reveal className="rp-span2" delay={140}>
+                <div className="rp-cta-tile">
+                  <h3>Ready to dive in?</h3>
+                  <p>Sign in to see your results, attendance, records and notices in one place.</p>
+                  <button type="button" className="rp-btn rp-btn-navy" onClick={() => go("portals")}>Sign in <ArrowRight /></button>
+                </div>
+              </Reveal>
             </div>
           </div>
         </section>
@@ -910,13 +1173,31 @@ function LandingPage() {
                 <Reveal key={role} delay={i * 110}>
                   <Tilt max={9}>
                     <Link to={to} className={`rp-portal rp-tone-${tone}`}>
-                      <span className="rp-portal-icon"><Icon /></span>
+                      <span className="rp-portal-num" aria-hidden="true">0{i + 1}</span>
+                      <span className="rp-portal-top">
+                        <span className="rp-portal-icon"><Icon /></span>
+                        <span className="rp-portal-chip">{role}</span>
+                      </span>
                       <h3>{title}</h3>
                       <p>{description}</p>
                       <ul>{perks.map((p) => (<li key={p}><Check />{p}</li>))}</ul>
                       <span className="rp-portal-go">Go to login <ArrowUpRight /></span>
                     </Link>
                   </Tilt>
+                </Reveal>
+              ))}
+            </div>
+
+            <div className="rp-steps">
+              {steps.map((s, i) => (
+                <Reveal key={s.title} delay={i * 100}>
+                  <div className="rp-step">
+                    <span className="rp-step-n">{i + 1}</span>
+                    <div>
+                      <b>{s.title}</b>
+                      <em>{s.text}</em>
+                    </div>
+                  </div>
                 </Reveal>
               ))}
             </div>
@@ -931,15 +1212,22 @@ function LandingPage() {
               <h2>More than classrooms</h2>
               <p>Facilities designed for learning, living and growing together.</p>
             </Reveal>
-            <div className="rp-fac">
+
+            {/* College campus picture (set CAMPUS_PHOTO at the top of this file to use your own photo) */}
+            <Reveal><CampusBanner photo={CAMPUS_PHOTO} /></Reveal>
+
+            <div className="rp-tiles">
               {facilities.map((f, i) => {
                 const Icon = f.icon;
                 return (
                   <Reveal key={f.title} delay={(i % 3) * 80}>
                     <Tilt max={7}>
-                      <button type="button" className={`rp-card rp-tone-${f.tone}`} onClick={() => setModal(f)}>
-                        <span className="rp-card-icon"><Icon /></span>
-                        <span><h3>{f.title}</h3><p>{f.short}</p></span>
+                      <button type="button" className={`rp-tile rp-tone-${f.tone} ${tileVariants[i % tileVariants.length]}`} onClick={() => setModal(f)}>
+                        <span className="rp-tile-num" aria-hidden="true">0{i + 1}</span>
+                        <span className="rp-tile-icon"><Icon /></span>
+                        <h3>{f.title}</h3>
+                        <p>{f.short}</p>
+                        <span className="rp-tile-more">Details <ArrowUpRight /></span>
                       </button>
                     </Tilt>
                   </Reveal>

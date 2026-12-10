@@ -27,6 +27,7 @@ import {
 import { useStudentLayout } from "../../components/layout/StudentLayout";
 import { getClassesForDay, SECTION_NAMES } from "./routineData";
 import api from "../../services/api";
+import { hasRole, clearAuthSession } from "../../services/auth";
 
 function getInitials(name = "Student") {
   return (
@@ -64,10 +65,7 @@ export default function StudentDashboard() {
     let active = true;
 
     async function loadProfile() {
-      const token = localStorage.getItem("sms_token");
-      const role = localStorage.getItem("sms_role");
-
-      if (!token || role !== "STUDENT") {
+      if (!hasRole("STUDENT")) {
         navigate("/login/student", { replace: true });
         return;
       }
@@ -84,9 +82,7 @@ export default function StudentDashboard() {
         const status = error.response?.status;
 
         if (status === 401 || status === 403) {
-          localStorage.removeItem("sms_token");
-          localStorage.removeItem("sms_role");
-          localStorage.removeItem("sms_student_id");
+          clearAuthSession();
 
           navigate("/login/student", { replace: true });
           return;
@@ -2239,7 +2235,7 @@ export default function StudentDashboard() {
                   <button
                     type="button"
                     className="ad-mark-card ca"
-                    onClick={() => navigate("/student/ca-marks")}
+                    onClick={() => navigate("/student/internal-marks")}
                   >
 
                     <span className="ad-mark-icon">

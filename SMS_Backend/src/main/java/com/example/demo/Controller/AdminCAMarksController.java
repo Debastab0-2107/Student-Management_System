@@ -22,7 +22,7 @@ import com.example.demo.service.StudentService;
 
 
 @RestController
-@RequestMapping("/admin/ca-marks")
+@RequestMapping("/admin/internal-marks")
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminCAMarksController {
 
