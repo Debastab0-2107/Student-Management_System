@@ -120,7 +120,7 @@ public class CAMarksController {
                     || !semesterId.matches("[1-9][0-9]*")) {
 
                 return ResponseEntity.badRequest()
-                        .body("Semester value mismatching between SEM1 and 1 ");
+                        .body("Semester must look like SEM1, SEM2, etc.");
             }
 
             /*
