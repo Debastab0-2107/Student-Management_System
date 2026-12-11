@@ -568,3 +568,19 @@
 	
 ### testing done till single user perspective [Priyanshu, 08/12/26, 04:20am]
 	
+### listen one thing that i finally understand, just agree either clarify clearly [Priyanshu, 09/12/26, 01:28am]
+	1. teacher1 login- under a clear new request[teacher1 credentials]
+	2. teacher2 login- under a clear new request[teacher2 credentials]]
+	3. teacher3 login- under a clear new request[teacher3 credentials]]
+	4. teacher4 login- under a clear new request[teacher4 credentials]]
+	5. teacher1 student view- under a clear new request[teacher1 bearer(sms_token) token]
+	6. teacher2 student view- under a clear new request[teacher2 bearer(sms_token) token]
+	7. teacher3 student view- under a clear new request[teacher3 bearer(sms_token) token]
+	8. teacher4 student view- under a clear new request[teacher4 bearer(sms_token) token]
+
+### testing done till multiple teacher perspective [Priyanshu, 09/12/26, 02:00am]
+### Special URL:
+	1. POST http://localhost:8080/auth/teacher/login
+	2. GET http://localhost:8080/faculty/results?courseId=BCA	or MCA
+	
+	
