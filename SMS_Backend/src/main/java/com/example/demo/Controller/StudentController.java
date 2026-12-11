@@ -285,7 +285,7 @@ public class StudentController {
 	 * Student ID is extracted from JWT.
 	 * Course ID is retrieved from the Student table.
 	 */
-	@GetMapping("/ca-marks")
+	@GetMapping("/internal-marks")
 	public ResponseEntity<?> getMyCAMarks(Authentication authentication) {
 	
 	    String studentId = getAuthenticatedStudentId(authentication);

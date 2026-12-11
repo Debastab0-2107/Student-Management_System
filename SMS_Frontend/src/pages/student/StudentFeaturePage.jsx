@@ -5,7 +5,7 @@ const FEATURES = {
     title: "My Profile",
     description: "View your student profile and personal details.",
   },
-  "ca-marks": {
+  "internal-marks": {
     title: "Internal Marks",
     description: "View your continuous assessment marks.",
   },

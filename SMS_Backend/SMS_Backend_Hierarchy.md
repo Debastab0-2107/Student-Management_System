@@ -567,6 +567,7 @@
 	4. update SemesterResultServiceImpl.java Replaced the complete normalizeSemester() method
 	
 ### testing done till single user perspective [Priyanshu, 08/12/26, 04:20am]
+<<<<<<< HEAD
 	
 ### listen one thing that i finally understand, just agree either clarify clearly [Priyanshu, 09/12/26, 01:28am]
 	1. teacher1 login- under a clear new request[teacher1 credentials]
@@ -583,4 +584,14 @@
 	1. POST http://localhost:8080/auth/teacher/login
 	2. GET http://localhost:8080/faculty/results?courseId=BCA	or MCA
 	
+=======
+
+
+### JUST MAKING THE URL ca-marks toi internal-marks [Debastab, 12/12/26, 12:20am]
+	1. CAMarksController.java
+	2. FacultyCAMarksController.java
+	3. FacultyStudentController.java
+	4. StudentController.java
+	5. AdminCAMarksController.java
+>>>>>>> origin/main
 	

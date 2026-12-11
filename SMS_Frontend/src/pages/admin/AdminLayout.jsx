@@ -1,4 +1,5 @@
 import api from "../../services/api";
+import { clearAuthSession } from "../../services/auth";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
@@ -77,14 +78,6 @@ export default function AdminLayout() {
   };
 }, []);
   
-  useEffect(() => {
-    const token = localStorage.getItem("sms_token");
-    const role = localStorage.getItem("sms_role");
-
-    if (!token || role !== "ADMIN") {
-      navigate("/login/admin", { replace: true });
-    }
-  }, [navigate]);
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -98,12 +91,15 @@ export default function AdminLayout() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  function handleLogout() {
-    localStorage.removeItem("sms_token");
-    localStorage.removeItem("sms_role");
-    localStorage.removeItem("sms_student_id");
-    navigate("/login/admin", { replace: true });
-  }
+  // Clear Admin session metadata and return to the Admin login page.
+function handleLogout() {
+  clearAuthSession();
+
+  setLogoutConfirmOpen(false);
+  setSidebarOpen(false);
+
+  navigate("/login/admin", { replace: true });
+}
 
   return (
     <div className="admin-shell">

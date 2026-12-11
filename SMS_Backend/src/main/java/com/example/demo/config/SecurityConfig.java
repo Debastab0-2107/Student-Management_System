@@ -77,12 +77,12 @@ public class SecurityConfig {
 
                 
 
-                .requestMatchers(
-                	    "/auth/login",
-                	    "/auth/student/login",
-                	    "/auth/teacher/login",
-                	    "/error"
-                	).permitAll()
+            		.requestMatchers(
+            		        "/auth/login",
+            		        "/auth/student/login",
+            		        "/auth/teacher/login",
+            		        "/auth/csrf"
+            		    ).permitAll()
                 // ==================================
                 // STUDENT LOGOUT
                 // STUDENT ONLY

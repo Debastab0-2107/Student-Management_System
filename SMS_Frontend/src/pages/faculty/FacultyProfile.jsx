@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import api from "../../services/api";
+import { hasRole, clearAuthSession } from "../../services/auth";
 import {
   ArrowLeft, UserRound, Mail, Phone, GraduationCap,
   BriefcaseBusiness, Pencil, LockKeyhole, Eye, EyeOff,
@@ -34,26 +35,14 @@ export default function FacultyProfile() {
   });
 
   function clearSession() {
-    [
-      "sms_token",
-      "sms_role",
-      "sms_teacher_id",
-      "sms_must_change_password",
-      "sms_faculty_type",
-    ].forEach((key) => {
-      localStorage.removeItem(key);
-      sessionStorage.removeItem(key);
-    });
+    clearAuthSession();
   }
 
   useEffect(() => {
     let active = true;
 
     async function loadProfile() {
-      if (
-        !localStorage.getItem("sms_token") ||
-        localStorage.getItem("sms_role") !== "TEACHER"
-      ) {
+      if (!hasRole("TEACHER")) {
         navigate("/login/faculty", { replace: true });
         return;
       }

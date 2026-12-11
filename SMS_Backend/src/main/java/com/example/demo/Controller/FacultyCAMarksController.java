@@ -37,7 +37,7 @@ import org.springframework.security.core.Authentication;
  * endpoints defined in this controller.
  */
 @RestController
-@RequestMapping("/faculty/ca-marks")
+@RequestMapping("/faculty/internal-marks")
 @PreAuthorize("hasRole('TEACHER')")
 public class FacultyCAMarksController {
 

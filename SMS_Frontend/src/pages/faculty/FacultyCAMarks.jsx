@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import api from "../../services/api";
+import { hasRole, clearAuthSession } from "../../services/auth";
 
 import {
   AlertTriangle,
@@ -29,14 +30,6 @@ import {
 const MAX_MARKS = 25;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const LOGIN_PATH = "/login/faculty";
-
-const SESSION_KEYS = [
-  "sms_token",
-  "sms_role",
-  "sms_teacher_id",
-  "sms_must_change_password",
-  "sms_faculty_type",
-];
 
 // "SEM1", "sem 1" and "1" all become "1".
 const normaliseSemester = (value) =>
@@ -122,20 +115,14 @@ export default function FacultyCAMarks() {
   /* ---------------------------- Session ---------------------------- */
 
   const endSession = useCallback(() => {
-    SESSION_KEYS.forEach((key) => {
-      localStorage.removeItem(key);
-      sessionStorage.removeItem(key);
-    });
+    clearAuthSession();
     navigate(LOGIN_PATH, { replace: true });
   }, [navigate]);
 
   /* ------------------------ Load assignments ------------------------ */
 
   useEffect(() => {
-    if (
-      !localStorage.getItem("sms_token") ||
-      localStorage.getItem("sms_role") !== "TEACHER"
-    ) {
+    if (!hasRole("TEACHER")) {
       navigate(LOGIN_PATH, { replace: true });
       return undefined;
     }
@@ -145,7 +132,7 @@ export default function FacultyCAMarks() {
     async function loadAssignments() {
       try {
         // Only this teacher's active assignments come back.
-        const response = await api.get("/faculty/ca-marks/assignments");
+        const response = await api.get("/faculty/internal-marks/assignments");
         const rows = Array.isArray(response.data) ? response.data : [];
 
         // The assignment list has no semester, so read it from each subject.
@@ -229,7 +216,7 @@ export default function FacultyCAMarks() {
       try {
         // The server checks that this teacher is assigned to the subject.
         const response = await api.get(
-          `/faculty/ca-marks/subject/${encodeURIComponent(
+          `/faculty/internal-marks/subject/${encodeURIComponent(
             subject.subjectId
           )}/students`,
           {
@@ -301,10 +288,11 @@ export default function FacultyCAMarks() {
     };
   }, [rows]);
 
-  const visibleRows = useMemo(() => {
-    const query = search.trim().toLowerCase();
+const visibleRows = useMemo(() => {
+  const query = search.trim().toLowerCase();
 
-    return rows.filter((row) => {
+  return rows
+    .filter((row) => {
       if (filter === "uploaded" && row.original === null) return false;
       if (filter === "pending" && row.original !== null) return false;
 
@@ -314,8 +302,15 @@ export default function FacultyCAMarks() {
         String(row.studentId || "").toLowerCase().includes(query) ||
         String(row.name || "").toLowerCase().includes(query)
       );
-    });
-  }, [rows, search, filter]);
+    })
+    .sort((a, b) =>
+      String(a.studentId || "").localeCompare(
+        String(b.studentId || ""),
+        undefined,
+        { numeric: true, sensitivity: "base" }
+      )
+    );
+}, [rows, search, filter]);
 
   /* ----------------------------- Actions ---------------------------- */
 
@@ -365,10 +360,10 @@ export default function FacultyCAMarks() {
       formData.append("file", file);
 
       const response = await api.post(
-        `/ca-marks/upload/SEM${selected.semesterNum}`,
-        formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
-      );
+  `/internal-marks/upload/${selected.semesterNum}`,
+  formData,
+  { headers: { "Content-Type": "multipart/form-data" } }
+);
 
       setNotice({
         type: "success",

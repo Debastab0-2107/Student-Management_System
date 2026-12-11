@@ -1,3 +1,13 @@
+/*
+ * AFTER DOING THE CSRF THING:
+ * ADMIN LOGIN — COOKIE-BASED AUTHENTICATION
+ *
+ * 1. api.js obtains the CSRF token before sending the login request.
+ * 2. Backend verifies the administrator's credentials.
+ * 3. Backend stores the JWT in the HttpOnly "sms_token" cookie.
+ * 4. Frontend stores only the ADMIN role, never the JWT.
+ * 5. Browser automatically sends the authentication cookie with API requests.
+ */
 import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import { useState } from "react";
@@ -22,37 +32,64 @@ export default function AdminLogin() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(event) {
+
+async function handleSubmit(event) {
   event.preventDefault();
   setNotice("");
+
+  const cleanIdentifier = identifier.trim();
+
+  if (!cleanIdentifier || !password) {
+    setNotice("Please enter your administrator ID and password.");
+    return;
+  }
+
   setLoading(true);
 
   try {
     const response = await api.post("/auth/login", {
-      username: identifier.trim(),
+      username: cleanIdentifier,
       password,
     });
 
-    const { token, role } = response.data;
+    // JWT is stored in the backend's HttpOnly cookie.
+    // The response body contains only login information and role.
+    const { role } = response.data;
 
-    if (!token || role !== "ADMIN") {
+    if (role !== "ADMIN") {
       throw new Error("Invalid Admin login response from server.");
     }
 
-    localStorage.setItem("sms_token", token);
+    // Store only non-sensitive session metadata.
     localStorage.setItem("sms_role", "ADMIN");
 
     navigate("/admin/dashboard", { replace: true });
   } catch (error) {
-    setNotice(
-      error.response?.data?.message ||
-      error.message ||
-      "Admin login failed. Please check your credentials."
-    );
+    const status = error.response?.status;
+    const serverMessage = error.response?.data?.message;
+
+    if (!error.response && error.message) {
+      setNotice(error.message);
+    } else if (!error.response) {
+      setNotice(
+        "Cannot connect to the server. Please check that the backend is running."
+      );
+    } else if (status === 401) {
+      setNotice(serverMessage || "Invalid administrator ID or password.");
+    } else if (status === 429) {
+      setNotice(
+        serverMessage || "Too many login attempts. Please try again later."
+      );
+    } else {
+      setNotice(
+        serverMessage || error.message || "Admin login failed. Please try again."
+      );
+    }
   } finally {
     setLoading(false);
   }
 }
+
 
   return (
     <main className="al-page">

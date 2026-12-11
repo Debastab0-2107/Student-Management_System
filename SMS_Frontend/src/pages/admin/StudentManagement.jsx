@@ -1618,7 +1618,7 @@ export default function StudentManagement() {
             {/* NEW: INTERNAL MARKS (CA MARKS) */}
             <Link
               className="sm-operation"
-              to="/admin/ca-marks"
+              to="/admin/internal-marks"
               onClick={() => setNotice({ type: "", text: "" })}
             >
               <div className="sm-operation-icon">
