@@ -76,3 +76,24 @@ The following work is required in React:
 	- sms_token contains your actual JWT and is used for authentication.
 	
 	Previously, your application exposed the JWT in the response body. Now it stores it in a cookie, which is why you don't see the token as ordinary JSON anymore.
+
+### Multiple teacher's login and then API's end-point checking	[Priyanshu, 09/12/26, 01:30am]
+	Stage 1: Four separate teacher login requests
+	Request				Method	Credentials				Expected
+	Teacher 1 Login		POST	Teacher 1 credentials	JWT
+	Teacher 2 Login		POST	Teacher 2 credentials	JWT
+	Teacher 3 Login		POST	Teacher 3 credentials	JWT
+	Teacher 4 Login		POST	Teacher 4 credentials	JWT
+
+	Each login request should obtain that teacher's own sms_token.
+	
+	Stage 2: Four separate teacher student-view requests
+	Request					Method	Authentication
+	Teacher 1 Student View	GET		Teacher 1's sms_token
+	Teacher 2 Student View	GET		Teacher 2's sms_token
+	Teacher 3 Student View	GET		Teacher 3's sms_token
+	Teacher 4 Student View	GET		Teacher 4's sms_token
+	
+
+				
+	

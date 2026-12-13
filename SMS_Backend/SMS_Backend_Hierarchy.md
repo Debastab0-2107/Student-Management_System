@@ -567,6 +567,24 @@
 	4. update SemesterResultServiceImpl.java Replaced the complete normalizeSemester() method
 	
 ### testing done till single user perspective [Priyanshu, 08/12/26, 04:20am]
+<<<<<<< HEAD
+	
+### listen one thing that i finally understand, just agree either clarify clearly [Priyanshu, 09/12/26, 01:28am]
+	1. teacher1 login- under a clear new request[teacher1 credentials]
+	2. teacher2 login- under a clear new request[teacher2 credentials]]
+	3. teacher3 login- under a clear new request[teacher3 credentials]]
+	4. teacher4 login- under a clear new request[teacher4 credentials]]
+	5. teacher1 student view- under a clear new request[teacher1 bearer(sms_token) token]
+	6. teacher2 student view- under a clear new request[teacher2 bearer(sms_token) token]
+	7. teacher3 student view- under a clear new request[teacher3 bearer(sms_token) token]
+	8. teacher4 student view- under a clear new request[teacher4 bearer(sms_token) token]
+
+### testing done till multiple teacher perspective [Priyanshu, 09/12/26, 02:00am]
+### Special URL:
+	1. POST http://localhost:8080/auth/teacher/login
+	2. GET http://localhost:8080/faculty/results?courseId=BCA	or MCA
+	
+=======
 
 
 ### JUST MAKING THE URL ca-marks toi internal-marks [Debastab, 12/12/26, 12:20am]
@@ -575,4 +593,76 @@
 	3. FacultyStudentController.java
 	4. StudentController.java
 	5. AdminCAMarksController.java
+>>>>>>> origin/main
 	
+### The purpose of the faculty_password_reset_tokens table is to temporarily store password-reset requests for faculty members without changing the existing faculty login or credential tables. [Priyanshu, 13/12/26, 09:35pm]
+	
+	CREATE TABLE faculty_password_reset_tokens (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    teacher_id VARCHAR(50) NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    used TINYINT(1) NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT 	CURRENT_TIMESTAMP,
+
+    UNIQUE KEY uk_reset_token_hash (token_hash),
+    INDEX idx_reset_teacher_id (teacher_id),
+    INDEX idx_reset_expiry (expires_at),
+
+    CONSTRAINT fk_reset_faculty
+        FOREIGN KEY (teacher_id)
+        REFERENCES faculty(teacher_id)
+        ON DELETE CASCADE
+
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 	COLLATE=utf8mb4_0900_ai_ci;
+	
+	DESC faculty_password_reset_tokens;
+	SHOW CREATE TABLE faculty_password_reset_tokens;
+	
+### Your existing FacultyDaoImpl uses Hibernate, while TeacherPasswordController uses JdbcTemplate for operations on teacher_credentials.
+
+### For the new reset-token table [Priyanshu, 13/12/26 to 14/12/26, 09:50pm-03:10am]
+	1. Create FacultyPasswordReset.java
+	2. Create FacultyPasswordResetDao.java
+	3. Create FacultyPasswordResetDaoImpl.java
+	4. Create FacultyPasswordResetService.java
+	5. Create FacultyEmailService.java
+	6. Create FacultyPasswordResetServiceImpl.java
+	7. Add the email dependency
+	8. Add the frontend reset URL
+	9. Create FacultyEmailServiceImpl.java
+	10. Add SMTP configuration to application.properties
+	11. Add email credentials to your .env
+	12. Update .env.example.example
+	13. Create FacultyPasswordResetController.java
+	14. Update SecurityConfig.java
+	15. GlobalExceptionHandler.java
+	
+### Console-based forgot & reset is implemented and tested [Priyanshu, 14/12/26, 03:03am]
+	1. Faculty Forgot Password
+	Body → raw → JSON:
+	{
+	    "teacherId": "BCA_Faculty_2026_001",
+	    "email": "dpp202526@gmail.com"
+	}
+	
+	2. Faculty Reset Password
+	Body → raw → JSON:
+	{
+	    "token": "PASTE_RESET_TOKEN_FROM_STS_CONSOLE",
+	    "newPassword": "NewPassword@123"
+	}
+	Expected response:
+	{
+	    "message": "Faculty password has been reset successfully"
+	}
+	
+### What was the actual problem?	[Priyanshu, 14/12/26, 03:13am]
+Your application was trying to connect to Gmail's SMTP server, but Gmail rejected the login credentials.
+
+	Possible reasons include:
+	1. Using your normal Gmail password instead of a Google App Password.
+	2. Incorrect Google App Password (it must be the generated 16-character password).
+	3. Two-Step Verification not enabled on the Google account.
+	4. Incorrect spring.mail.username or spring.mail.password environment variables.
+	5. Incorrect SMTP configuration.

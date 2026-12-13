@@ -107,12 +107,23 @@ public class SecurityConfig {
                 .requestMatchers("/student/**")
                 .hasRole("STUDENT")
 
-                // ==================================
-                // FACULTY ACCESS
-                // ==================================
+             // ==================================
+             // FACULTY PASSWORD RECOVERY
+             // PUBLIC ENDPOINTS
+             // ==================================
 
-                .requestMatchers("/faculty/**")
-                .hasRole("TEACHER")
+             .requestMatchers(
+                 "/faculty/password/forgot",
+                 "/faculty/password/reset"
+             ).permitAll()
+
+             // ==================================
+             // FACULTY ACCESS
+             // TEACHER ONLY
+             // ==================================
+
+             .requestMatchers("/faculty/**")
+             .hasRole("TEACHER")
 
                 // ==================================
                 // OTHER ENDPOINTS
