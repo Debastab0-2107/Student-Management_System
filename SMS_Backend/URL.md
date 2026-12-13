@@ -157,3 +157,7 @@
     **Note:** All endpoints require the logged-in teacher's Bearer JWT token.
 	
 	
+### 1. Faculty Forgot Password	[Priyanshu, 14/12/26, 03:10pm]
+	POST http://localhost:8080/faculty/password/forgot
+###	2. Faculty Reset Password	[Priyanshu, 14/12/26, 03:10pm]
+	POST http://localhost:8080/faculty/password/reset

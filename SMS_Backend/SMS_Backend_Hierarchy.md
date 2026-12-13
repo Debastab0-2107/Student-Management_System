@@ -595,3 +595,74 @@
 	5. AdminCAMarksController.java
 >>>>>>> origin/main
 	
+### The purpose of the faculty_password_reset_tokens table is to temporarily store password-reset requests for faculty members without changing the existing faculty login or credential tables. [Priyanshu, 13/12/26, 09:35pm]
+	
+	CREATE TABLE faculty_password_reset_tokens (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    teacher_id VARCHAR(50) NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    used TINYINT(1) NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT 	CURRENT_TIMESTAMP,
+
+    UNIQUE KEY uk_reset_token_hash (token_hash),
+    INDEX idx_reset_teacher_id (teacher_id),
+    INDEX idx_reset_expiry (expires_at),
+
+    CONSTRAINT fk_reset_faculty
+        FOREIGN KEY (teacher_id)
+        REFERENCES faculty(teacher_id)
+        ON DELETE CASCADE
+
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 	COLLATE=utf8mb4_0900_ai_ci;
+	
+	DESC faculty_password_reset_tokens;
+	SHOW CREATE TABLE faculty_password_reset_tokens;
+	
+### Your existing FacultyDaoImpl uses Hibernate, while TeacherPasswordController uses JdbcTemplate for operations on teacher_credentials.
+
+### For the new reset-token table [Priyanshu, 13/12/26 to 14/12/26, 09:50pm-03:10am]
+	1. Create FacultyPasswordReset.java
+	2. Create FacultyPasswordResetDao.java
+	3. Create FacultyPasswordResetDaoImpl.java
+	4. Create FacultyPasswordResetService.java
+	5. Create FacultyEmailService.java
+	6. Create FacultyPasswordResetServiceImpl.java
+	7. Add the email dependency
+	8. Add the frontend reset URL
+	9. Create FacultyEmailServiceImpl.java
+	10. Add SMTP configuration to application.properties
+	11. Add email credentials to your .env
+	12. Update .env.example.example
+	13. Create FacultyPasswordResetController.java
+	14. Update SecurityConfig.java
+	15. GlobalExceptionHandler.java
+	
+### Console-based forgot & reset is implemented and tested [Priyanshu, 14/12/26, 03:03am]
+	1. Faculty Forgot Password
+	Body → raw → JSON:
+	{
+	    "teacherId": "BCA_Faculty_2026_001",
+	    "email": "dpp202526@gmail.com"
+	}
+	
+	2. Faculty Reset Password
+	Body → raw → JSON:
+	{
+	    "token": "PASTE_RESET_TOKEN_FROM_STS_CONSOLE",
+	    "newPassword": "NewPassword@123"
+	}
+	Expected response:
+	{
+	    "message": "Faculty password has been reset successfully"
+	}
+	
+### What was the actual problem?	[Priyanshu, 14/12/26, 03:13am]
+Your application was trying to connect to Gmail's SMTP server, but Gmail rejected the login credentials.
+
+	Possible reasons include:
+	1. Using your normal Gmail password instead of a Google App Password.
+	2. Incorrect Google App Password (it must be the generated 16-character password).
+	3. Two-Step Verification not enabled on the Google account.
+	4. Incorrect spring.mail.username or spring.mail.password environment variables.
+	5. Incorrect SMTP configuration.

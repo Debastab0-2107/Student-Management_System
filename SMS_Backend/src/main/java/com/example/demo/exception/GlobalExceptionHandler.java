@@ -71,6 +71,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleRuntimeException(
             RuntimeException exception) {
 
+        // Print actual exception in STS Console
+        exception.printStackTrace();
+        
         Map<String, Object> response = new HashMap<>();
 
         response.put("success", false);
