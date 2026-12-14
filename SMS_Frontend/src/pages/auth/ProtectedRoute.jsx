@@ -13,6 +13,7 @@
  * The backend must still validate the HttpOnly authentication cookie.
  */
 
+import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 
 function getSessionValue(key) {
@@ -47,6 +48,21 @@ export default function ProtectedRoute({
   children,
 }) {
   const location = useLocation();
+  const [, setAuthTick] = useState(0);
+
+  // Re-check auth when a page is restored from browser back/forward cache.
+  useEffect(() => {
+    function recheck() {
+      setAuthTick((value) => value + 1);
+    }
+
+    window.addEventListener("pageshow", recheck);
+    window.addEventListener("popstate", recheck);
+    return () => {
+      window.removeEventListener("pageshow", recheck);
+      window.removeEventListener("popstate", recheck);
+    };
+  }, []);
 
   const currentRole = getSessionValue("sms_role");
 

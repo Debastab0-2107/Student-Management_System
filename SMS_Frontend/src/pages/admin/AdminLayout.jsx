@@ -91,6 +91,22 @@ export default function AdminLayout() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  // Intercept browser back navigation so the dashboard doesn't silently return
+  // to the landing page; show the existing logout confirmation instead.
+  useEffect(() => {
+    const marker = { smsGuard: "admin" };
+    window.history.pushState(marker, "", window.location.href);
+
+    function handlePopState() {
+      window.history.pushState(marker, "", window.location.href);
+      setLogoutConfirmOpen(true);
+      setSidebarOpen(false);
+    }
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
   // Clear Admin session metadata and return to the Admin login page.
 function handleLogout() {
   clearAuthSession();

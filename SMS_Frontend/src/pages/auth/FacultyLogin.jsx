@@ -8,7 +8,7 @@
  * 4. Frontend stores only faculty ID, role and password-change metadata.
  * 5. Frontend fetches the faculty profile to identify the faculty type.
  * 6. Permanent and Visiting Faculty are redirected to their respective dashboards.
- */import { useState } from "react";
+ */import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import {
@@ -33,6 +33,23 @@ export default function FacultyLogin() {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    setIdentifier("");
+    setPassword("");
+    setNotice("");
+    setShowPassword(false);
+    const handlePageShow = (event) => {
+      if (event.persisted) {
+        setIdentifier("");
+        setPassword("");
+        setNotice("");
+        setShowPassword(false);
+      }
+    };
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, []);
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -171,885 +188,183 @@ export default function FacultyLogin() {
   return (
     <main className="pfl-page">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400..900&display=swap');
-
-        .pfl-page {
-          --pfl-navy:#101b35;
-          --pfl-gold:#c5a05a;
-          min-height:100vh;
-          padding:24px;
-          display:grid;
-          place-items:center;
-          overflow:hidden;
-          position:relative;
-          background:
-            radial-gradient(circle at 5% 10%,rgba(216,180,106,.19),transparent 26%),
-            radial-gradient(circle at 92% 90%,rgba(48,71,113,.1),transparent 28%),
-            #f7f5ef;
-          color:#17223b;
-          font-family:'DM Sans',sans-serif;
-          box-sizing:border-box;
-        }
-
-        .pfl-page *, .pfl-page *::before, .pfl-page *::after {
-          box-sizing:border-box;
-        }
-
-        .pfl-shell {
-          width:100%;
-          max-width:1160px;
-          min-height:680px;
-          display:grid;
-          grid-template-columns:1fr 1fr;
-          overflow:hidden;
-          border:1px solid rgba(255,255,255,.9);
-          border-radius:25px;
-          background:#fff;
-          box-shadow:0 28px 80px rgba(16,27,53,.12);
-          animation:pfl-enter .65s ease both;
-        }
-
-        @keyframes pfl-enter {
-          from { opacity:0; transform:translateY(14px); }
-          to { opacity:1; transform:translateY(0); }
-        }
-
-        .pfl-form-panel {
-          display:flex;
-          flex-direction:column;
-          min-width:0;
-          padding:36px clamp(27px,4.2vw,52px) 25px;
-          background:linear-gradient(145deg,#fff 0%,#fff 68%,#fcfaf4 100%);
-        }
-
-        .pfl-back {
-          display:flex;
-          align-items:center;
-          gap:8px;
-          width:fit-content;
-          color:#707b90;
-          font-size:12px;
-          font-weight:600;
-          text-decoration:none;
-          transition:color .2s,transform .2s;
-        }
-
-        .pfl-back:hover {
-          color:#101b35;
-          transform:translateX(-3px);
-        }
-
-        .pfl-mobile-brand {
-          display:none;
-          align-items:center;
-          gap:10px;
-          margin-bottom:30px;
-          color:#101b35;
-          font:800 12px 'Manrope',sans-serif;
-        }
-
-        .pfl-brand-icon {
-          width:44px;
-          height:44px;
-          display:grid;
-          place-items:center;
-          flex-shrink:0;
-          border-radius:13px;
-          background:#f3ead6;
-          color:#8d6c2f;
-        }
-
-        .pfl-content {
-          width:100%;
-          max-width:385px;
-          margin:auto;
-          padding:42px 0;
-        }
-
-        .pfl-kicker {
-          display:flex;
-          align-items:center;
-          gap:9px;
-          margin:0 0 15px;
-          color:#a27c37;
-          font-size:10px;
-          font-weight:800;
-          letter-spacing:2.1px;
-        }
-
-        .pfl-kicker::before {
-          content:"";
-          width:23px;
-          height:2px;
-          border-radius:3px;
-          background:#c5a05a;
-        }
-
-        .pfl-content h1 {
-          margin:0;
-          color:#101b35;
-          font:800 clamp(31px,3.2vw,40px)/1.18 'Manrope',sans-serif;
-          letter-spacing:-1.6px;
-        }
-
-        .pfl-content h1 span {
-          color:#b18b45;
-        }
-
-        .pfl-subtitle {
-          margin:14px 0 29px;
-          color:#7a8498;
-          font-size:13px;
-          line-height:1.9;
-        }
-
-        .pfl-form {
-          display:flex;
-          flex-direction:column;
-          gap:10px;
-        }
-
-        .pfl-form label {
-          margin:6px 0 0;
-          color:#303b52;
-          font-size:12px;
-          font-weight:700;
-        }
-
-        .pfl-input {
-          min-height:53px;
-          display:flex;
-          align-items:center;
-          gap:11px;
-          padding:0 14px;
-          border:1px solid #e3e6ec;
-          border-radius:11px;
-          background:#fcfcfd;
-          color:#929bb0;
-          transition:border-color .2s,box-shadow .2s,background .2s;
-        }
-
-        .pfl-input:focus-within {
-          border-color:#c5a05a;
-          box-shadow:0 0 0 4px rgba(197,160,90,.14);
-          background:white;
-        }
-
-        .pfl-input input {
-          width:100%;
-          min-width:0;
-          height:51px;
-          padding:0;
-          border:0;
-          outline:0;
-          background:transparent;
-          color:#17223b;
-          font:13px 'DM Sans',sans-serif;
-        }
-
-        .pfl-input input::placeholder {
-          color:#a5adbc;
-        }
-
-        .pfl-eye {
-          width:30px;
-          height:30px;
-          display:grid;
-          place-items:center;
-          flex-shrink:0;
-          border:0;
-          border-radius:7px;
-          background:transparent;
-          color:#8993a7;
-          cursor:pointer;
-        }
-
-        .pfl-eye:hover {
-          background:#f1eee6;
-          color:#101b35;
-        }
-
-        .pfl-submit {
-          min-height:53px;
-          display:flex;
-          align-items:center;
-          justify-content:center;
-          gap:12px;
-          margin-top:14px;
-          padding:13px 18px;
-          border:1px solid #101b35;
-          border-radius:11px;
-          background:#101b35;
-          color:white;
-          font:700 13px 'DM Sans',sans-serif;
-          cursor:pointer;
-          transition:transform .2s,box-shadow .2s,background .2s;
-        }
-
-        .pfl-submit:hover:not(:disabled) {
-          transform:translateY(-2px);
-          background:#1a2a4b;
-          box-shadow:0 10px 22px rgba(16,27,53,.17);
-        }
-
-        .pfl-submit:disabled {
-          opacity:.65;
-          cursor:not-allowed;
-        }
-
-        .pfl-spinner {
-          animation:pfl-spin 1s linear infinite;
-        }
-
-        @keyframes pfl-spin {
-          to { transform:rotate(360deg); }
-        }
-
-        .pfl-notice {
-          display:flex;
-          align-items:flex-start;
-          gap:9px;
-          margin-top:14px;
-          padding:12px 13px;
-          border:1px solid #ead9ae;
-          border-radius:10px;
-          background:#fff9eb;
-          color:#765a26;
-          font-size:11px;
-          line-height:1.7;
-        }
-
-        .pfl-notice svg {
-          flex-shrink:0;
-          margin-top:1px;
-        }
-
-        .pfl-security {
-          display:flex;
-          align-items:flex-start;
-          gap:10px;
-          margin-top:22px;
-          padding:13px;
-          border:1px solid #eee8dc;
-          border-radius:11px;
-          background:#fbf9f4;
-          color:#6f7a8d;
-          font-size:11px;
-          line-height:1.7;
-        }
-
-        .pfl-security svg {
-          flex-shrink:0;
-          color:#a27c37;
-        }
-
-        .pfl-help {
-          margin:20px 0 0;
-          text-align:center;
-          color:#8a93a3;
-          font-size:11px;
-          line-height:1.8;
-        }
-
-        .pfl-help a {
-          color:#8c6b32;
-          font-weight:700;
-          text-decoration:none;
-        }
-
-        .pfl-help a:hover {
-          text-decoration:underline;
-        }
-
-        .pfl-copyright {
-          margin:0;
-          padding-top:18px;
-          text-align:center;
-          color:#a0a7b5;
-          font-size:10px;
-        }
-
-        .pfl-visual {
-          position:relative;
-          isolation:isolate;
-          display:flex;
-          flex-direction:column;
-          justify-content:space-between;
-          min-width:0;
-          overflow:hidden;
-          padding:38px 40px 30px;
-          color:white;
-          background:#111d38;
-        }
-
-        .pfl-visual::before {
-          content:"";
-          position:absolute;
-          z-index:-2;
-          inset:0;
-          background:
-            linear-gradient(155deg,rgba(12,24,48,.28),rgba(10,19,39,.88)),
-            url("https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1400&q=85") center/cover;
-          transform:scale(1.02);
-          animation:pfl-image-enter 1.2s ease both;
-        }
-
-        @keyframes pfl-image-enter {
-          from { transform:scale(1.09); }
-          to { transform:scale(1.02); }
-        }
-
-        .pfl-visual::after {
-          content:"";
-          position:absolute;
-          z-index:-1;
-          inset:0;
-          background:
-            linear-gradient(180deg,rgba(10,19,39,.24),rgba(10,19,39,.15) 45%,rgba(10,19,39,.85)),
-            radial-gradient(circle at 90% 15%,rgba(216,180,106,.24),transparent 30%);
-        }
-
-        .pfl-visual-brand {
-          display:flex;
-          align-items:center;
-          gap:12px;
-          font:800 10px/1.6 'Manrope',sans-serif;
-          letter-spacing:1.4px;
-        }
-
-        .pfl-visual-brand .pfl-brand-icon {
-          border:1px solid rgba(255,255,255,.28);
-          background:rgba(255,255,255,.1);
-          color:#f0dba8;
-        }
-
-        .pfl-visual-copy {
-          max-width:420px;
-          margin:auto 0;
-          padding:65px 0 40px;
-          animation:pfl-copy-enter .8s .15s ease both;
-        }
-
-        @keyframes pfl-copy-enter {
-          from { opacity:0; transform:translateY(16px); }
-          to { opacity:1; transform:translateY(0); }
-        }
-
-        .pfl-visual-kicker {
-          margin:0 0 17px;
-          color:#f0dba8;
-          font-size:10px;
-          font-weight:800;
-          letter-spacing:2.1px;
-        }
-
-        .pfl-visual-copy h2 {
-          margin:0;
-          color:white;
-          font:800 clamp(35px,4.2vw,51px)/1.13 'Manrope',sans-serif;
-          letter-spacing:-2px;
-        }
-
-        .pfl-visual-copy h2 span {
-          color:#f0dba8;
-        }
-
-        .pfl-visual-copy > p {
-          max-width:350px;
-          margin:20px 0 0;
-          color:rgba(255,255,255,.75);
-          font-size:13px;
-          line-height:1.9;
-        }
-
-        .pfl-quote {
-          margin-top:34px;
-          padding:18px 20px;
-          border:1px solid rgba(255,255,255,.24);
-          border-left:3px solid #d8b46a;
-          border-radius:0 12px 12px 0;
-          background:rgba(12,22,43,.42);
-          backdrop-filter:blur(8px);
-        }
-
-        .pfl-quote p {
-          margin:0;
-          color:#fff;
-          font:600 13px/1.8 'Manrope',sans-serif;
-        }
-
-        .pfl-quote span {
-          display:block;
-          margin-top:10px;
-          color:#f0dba8;
-          font-size:10px;
-          letter-spacing:1px;
-        }
-
-        .pfl-visual-foot {
-          display:flex;
-          justify-content:space-between;
-          gap:12px;
-          color:rgba(255,255,255,.62);
-          font-size:10px;
-        }
-
-        .pfl-visual-foot span {
-          display:flex;
-          align-items:center;
-          gap:7px;
-        }
-
-        .pfl-visual-foot svg {
-          color:#f0dba8;
-        }
-
-        .pfl-ring {
-          position:absolute;
-          z-index:-1;
-          border:1px solid rgba(240,219,168,.35);
-          border-radius:50%;
-          pointer-events:none;
-          animation:pfl-ring-float 7s ease-in-out infinite alternate;
-        }
-
-        @keyframes pfl-ring-float {
-          from { transform:translateY(-7px); }
-          to { transform:translateY(7px); }
-        }
-
-        .pfl-ring-one {
-          width:250px;
-          height:250px;
-          right:-145px;
-          top:80px;
-          box-shadow:
-            0 0 0 22px rgba(240,219,168,.06),
-            0 0 0 48px rgba(240,219,168,.04);
-        }
-
-        .pfl-ring-two {
-          width:190px;
-          height:190px;
-          left:-115px;
-          bottom:60px;
-          box-shadow:0 0 0 20px rgba(240,219,168,.05);
-          animation-delay:1s;
-        }
-
-        @media(max-width:850px) {
-          .pfl-page { padding:16px; }
-          .pfl-shell { min-height:650px; }
-          .pfl-form-panel { padding:30px 27px 22px; }
-          .pfl-visual { padding:30px 26px; }
-          .pfl-visual-copy h2 { font-size:39px; }
-        }
-
-        @media(max-width:680px) {
-          .pfl-page {
-            padding:0;
-            background:#fff;
-          }
-
-          .pfl-shell {
-            min-height:100vh;
-            grid-template-columns:1fr;
-            border:0;
-            border-radius:0;
-            box-shadow:none;
-          }
-
-          .pfl-visual { display:none; }
-
-          .pfl-form-panel {
-            min-height:100vh;
-            padding:25px clamp(22px,7vw,42px) 22px;
-          }
-
-          .pfl-mobile-brand { display:flex; }
-
-          .pfl-content {
-            max-width:440px;
-            padding:35px 0;
-          }
-
-          .pfl-copyright { margin-top:auto; }
-        }
-
-        @media(prefers-reduced-motion:reduce) {
-          .pfl-page *,
-          .pfl-page *::before,
-          .pfl-page *::after {
-            animation:none!important;
-            transition:none!important;
-          }
-        }
-
-        /* ============================================================
-           UI UPGRADE  (brighter colours, sharper text, 150% desktop scale)
-           Everything below overrides the rules above. Delete this block
-           to get back to the original look.
-           ============================================================ */
-        .pfl-page {
-          --ui-navy:#202945;
-          --ui-navy-lift:#2b3a66;
-          --ui-gold:#c19a52;
-          --ui-gold-ink:#8a6218;
-          --ui-gold-pale:#f0dba8;
-          --ui-head:#141d38;
-          --ui-body:#44506a;
-          --ui-line:#cfc09b;
-          --ui-cream:#f8f2e4;
-          --ui-paper:#fffdf8;
-          --ui-red:#a3151f;
-          --ui-green:#17683a;
-          color:var(--ui-body);
-        }
-        .pfl-page,
-        .pfl-page *,
-        .pfl-page *::before,
-        .pfl-page *::after {
-          font-family:'Inter','Segoe UI',Roboto,Arial,sans-serif !important;
-        }
-        .pfl-page button, .pfl-page input, .pfl-page select, .pfl-page textarea {
-          font-family:'Inter','Segoe UI',Roboto,Arial,sans-serif !important;
-        }
-        /* gold focus ring on every link / button / input wrapper */
-        .pfl-page a:focus-visible,
-        .pfl-page button:focus-visible {
-          outline:3px solid var(--ui-gold);
-          outline-offset:3px;
-          box-shadow:0 0 0 7px rgba(193,154,82,.25);
-        }
-        .pfl-page input:focus-visible { outline:none; }
-
-        /* ---- colours, weights, borders (all screen sizes) ---- */
-        .pfl-page .pfl-shell { background:var(--ui-paper); }
-        .pfl-page .pfl-form-panel { background:var(--ui-paper); }
-        .pfl-page .pfl-back { color:var(--ui-navy); font-weight:800; }
-        .pfl-page .pfl-back:hover { color:var(--ui-head); }
-        .pfl-page .pfl-mobile-brand { color:var(--ui-head); font-weight:850; }
-        .pfl-page .pfl-brand-icon { background:var(--ui-navy); color:var(--ui-gold-pale); }
-        .pfl-page .pfl-visual-brand .pfl-brand-icon { border:1.5px solid rgba(240,219,168,.7); background:rgba(240,219,168,.18); color:var(--ui-gold-pale); }
-        .pfl-page .pfl-kicker { color:var(--ui-gold-ink); font-weight:900; }
-        .pfl-page .pfl-kicker::before { background:var(--ui-gold); }
-        .pfl-page .pfl-content h1 { color:var(--ui-head); font-weight:850; }
-        .pfl-page .pfl-content h1 span { color:var(--ui-gold-ink); }
-        .pfl-page .pfl-subtitle { color:var(--ui-body); font-weight:500; }
-        .pfl-page .pfl-form label { color:var(--ui-head); font-weight:800; }
-        .pfl-page .pfl-input { border:2px solid var(--ui-gold); background:#fff; color:var(--ui-body); }
-        .pfl-page .pfl-input:focus-within {
-          border-color:var(--ui-gold); background:#fff;
-          outline:3px solid var(--ui-gold); outline-offset:2px;
-          box-shadow:0 0 0 7px rgba(193,154,82,.25);
-        }
-        .pfl-page .pfl-input input { color:var(--ui-head); font-weight:600; }
-        .pfl-page .pfl-input input::placeholder { color:#5f6b85; font-weight:500; opacity:1; }
-        .pfl-page .pfl-eye { color:var(--ui-body); }
-        .pfl-page .pfl-eye:hover { background:#f3ead3; color:var(--ui-head); }
-        .pfl-page .pfl-submit { background:var(--ui-navy); border:2px solid var(--ui-navy); color:#fff; font-weight:800; box-shadow:0 8px 20px rgba(32,41,69,.22); }
-        .pfl-page .pfl-submit:hover:not(:disabled) { background:var(--ui-navy-lift); box-shadow:0 14px 28px rgba(32,41,69,.3); }
-        .pfl-page .pfl-submit:disabled { opacity:.75; cursor:not-allowed; }
-        .pfl-page .pfl-notice { border:2px solid #7d0f17; background:var(--ui-red); color:#fff; font-weight:700; }
-        .pfl-page .pfl-security { border:1.5px solid #d9c28c; background:#fff6df; color:var(--ui-body); font-weight:500; }
-        .pfl-page .pfl-security strong { color:var(--ui-head); font-weight:800; }
-        .pfl-page .pfl-security svg { color:var(--ui-gold-ink); }
-        .pfl-page .pfl-help { color:var(--ui-body); font-weight:600; }
-        .pfl-page .pfl-help a { color:var(--ui-gold-ink); font-weight:800; text-decoration:underline; text-underline-offset:3px; }
-        .pfl-page .pfl-copyright { color:var(--ui-body); font-weight:600; }
-
-        .pfl-page .pfl-visual { background:#26335f; }
-        .pfl-page .pfl-visual::before {
-          background:
-            linear-gradient(155deg, rgba(46,62,110,.8), rgba(32,41,69,.92)),
-            url("https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1400&q=85") center/cover;
-        }
-        .pfl-page .pfl-visual::after {
-          background:
-            linear-gradient(180deg, rgba(32,41,69,.3), rgba(32,41,69,.25) 45%, rgba(32,41,69,.82)),
-            radial-gradient(circle at 90% 15%, rgba(240,219,168,.28), transparent 32%);
-        }
-        .pfl-page .pfl-visual-brand { color:#fff; font-weight:800; }
-        .pfl-page .pfl-visual-kicker { color:var(--ui-gold-pale); font-weight:900; }
-        .pfl-page .pfl-visual-copy h2 { color:#fff; font-weight:850; }
-        .pfl-page .pfl-visual-copy h2 span { color:var(--ui-gold-pale); }
-        .pfl-page .pfl-visual-copy > p { color:#eef2fb; font-weight:500; }
-        .pfl-page .pfl-quote { border:1.5px solid rgba(240,219,168,.55); border-left:4px solid var(--ui-gold); background:rgba(32,41,69,.62); }
-        .pfl-page .pfl-quote p { color:#fff; font-weight:600; }
-        .pfl-page .pfl-quote span { color:var(--ui-gold-pale); font-weight:800; }
-        .pfl-page .pfl-visual-foot { color:#e1e7f5; font-weight:600; }
-        .pfl-page .pfl-visual-foot svg { color:var(--ui-gold-pale); }
-        .pfl-page .pfl-ring { border-color:rgba(240,219,168,.45); }
-
-        /* ---- tablet and up: visible page background, shell border, stronger shadow ---- */
-        @media (min-width:681px) {
-          .pfl-page {
-            background:
-              radial-gradient(circle at 5% 10%, rgba(193,154,82,.3), transparent 28%),
-              radial-gradient(circle at 92% 90%, rgba(43,58,102,.18), transparent 30%),
-              var(--ui-cream);
-          }
-          .pfl-page .pfl-shell {
-            border:2px solid var(--ui-line);
-            box-shadow:0 34px 90px rgba(32,41,69,.26), 0 8px 24px rgba(32,41,69,.14);
-          }
-        }
-
-        /* ---- 150% SCALE: desktop only ---- */
-        @media (min-width:901px) {
-          .pfl-page { padding:36px; font-size:16px; }
-          /* 30% / 70% split, image panel on the left, only the right (form) side scrolls.
-             To put the image back on the right, delete the "order:-1" line and swap the two column sizes. */
-          .pfl-page .pfl-shell {
-            max-width:1740px; height:calc(100vh - 72px); min-height:520px;
-            border-radius:38px;
-            grid-template-columns:minmax(400px,3fr) minmax(0,7fr);
-          }
-          .pfl-page .pfl-visual { order:-1; padding:54px 45px 42px; overflow-x:hidden; overflow-y:auto; scrollbar-width:thin; }
-          .pfl-page .pfl-form-panel { padding:54px clamp(40px,5vw,96px) 38px; overflow-x:hidden; overflow-y:auto; }
-
-          .pfl-page .pfl-back {
-            gap:12px; padding:12px 22px; font-size:18px;
-            border:1.5px solid var(--ui-line); border-radius:15px; background:#fff;
-          }
-          .pfl-page .pfl-back svg { width:24px; height:24px; }
-          .pfl-page .pfl-brand-icon { width:66px; height:66px; border-radius:20px; }
-          .pfl-page .pfl-brand-icon svg { width:33px; height:33px; }
-          .pfl-page .pfl-content { max-width:620px; padding:60px 0; }
-          .pfl-page .pfl-kicker { gap:14px; margin-bottom:22px; font-size:16px; letter-spacing:2.4px; }
-          .pfl-page .pfl-kicker::before { width:35px; height:3px; }
-          .pfl-page .pfl-content h1 { font-size:clamp(44px,3.4vw,60px); line-height:1.18; letter-spacing:-1.6px; }
-          .pfl-page .pfl-subtitle { margin:21px 0 42px; font-size:20px; line-height:1.75; }
-          .pfl-page .pfl-form { gap:15px; }
-          .pfl-page .pfl-form label { margin-top:9px; font-size:18px; }
-          .pfl-page .pfl-input { min-height:80px; gap:17px; padding:0 21px; border-radius:17px; }
-          .pfl-page .pfl-input svg { width:27px; height:27px; }
-          .pfl-page .pfl-input input { height:76px; font-size:20px; }
-          .pfl-page .pfl-eye { width:45px; height:45px; border-radius:11px; }
-          .pfl-page .pfl-submit { min-height:80px; margin-top:21px; padding:20px 27px; gap:18px; border-radius:17px; font-size:20px; }
-          .pfl-page .pfl-submit svg { width:26px; height:26px; }
-          .pfl-page .pfl-notice { gap:14px; margin-top:21px; padding:18px 21px; border-radius:15px; font-size:17px; line-height:1.6; }
-          .pfl-page .pfl-notice svg { width:26px; height:26px; }
-          .pfl-page .pfl-security { gap:15px; margin-top:33px; padding:20px; border-radius:17px; font-size:17px; line-height:1.6; }
-          .pfl-page .pfl-security svg { width:27px; height:27px; }
-          .pfl-page .pfl-help { margin-top:30px; font-size:17px; line-height:1.8; }
-          .pfl-page .pfl-copyright { padding-top:27px; font-size:16px; }
-
-          .pfl-page .pfl-visual-brand { gap:18px; font-size:16px; letter-spacing:1.2px; line-height:1.5; }
-          .pfl-page .pfl-visual-copy { max-width:none; padding:48px 0 30px; }
-          .pfl-page .pfl-visual-kicker { margin-bottom:25px; font-size:16px; letter-spacing:2.4px; }
-          .pfl-page .pfl-visual-copy h2 { font-size:clamp(40px,3.4vw,64px); line-height:1.13; letter-spacing:-1.8px; }
-          .pfl-page .pfl-visual-copy > p { max-width:none; margin-top:27px; font-size:20px; line-height:1.75; }
-          .pfl-page .pfl-quote { margin-top:39px; padding:27px 30px; border-radius:0 18px 18px 0; }
-          .pfl-page .pfl-quote p { font-size:20px; line-height:1.7; }
-          .pfl-page .pfl-quote span { margin-top:15px; font-size:16px; letter-spacing:1.2px; }
-          .pfl-page .pfl-visual-foot { gap:18px; flex-wrap:wrap; font-size:16px; }
-          .pfl-page .pfl-visual-foot span { gap:10px; }
-          .pfl-page .pfl-visual-foot svg { width:21px; height:21px; }
-          .pfl-page .pfl-ring-one { width:375px; height:375px; }
-          .pfl-page .pfl-ring-two { width:285px; height:285px; }
-        }
-
-        /* ---- desktop but short screen (e.g. 1366x768 laptop): tighten the image panel ---- */
-        @media (min-width:901px) and (max-height:860px) {
-          .pfl-page .pfl-visual { padding:36px 40px 30px; }
-          .pfl-page .pfl-visual-copy { padding:26px 0 18px; }
-          .pfl-page .pfl-visual-copy h2 { font-size:clamp(36px,3vw,50px); }
-          .pfl-page .pfl-visual-copy > p { margin-top:16px; font-size:17px; line-height:1.65; }
-          .pfl-page .pfl-quote { margin-top:22px; padding:18px 22px; }
-          .pfl-page .pfl-quote p { font-size:17px; }
-          .pfl-page .pfl-content { padding:36px 0; }
-        }
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+        .pfl-page{--navy:#202945;--navy-deep:#16203a;--gold:#c19a52;--gold-soft:#d8b46a;--gold-pale:#f0dba8;--cream:#fbf7f0;--line:#e6dcc9;--ink:#202945;--muted:#5a657d;min-height:100svh;margin:0;padding:28px;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(20,30,55,.40),rgba(20,30,55,.62)),url("https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;font-family:'DM Sans',sans-serif;color:var(--ink);box-sizing:border-box;}
+        .pfl-page *,.pfl-page *::before,.pfl-page *::after{box-sizing:border-box;}
+        .pfl-page::before,.pfl-page::after{display:none;}
+        .pfl-page::before{width:420px;height:420px;left:-120px;top:-120px;background:radial-gradient(circle at 30% 30%,rgba(216,180,106,.35),rgba(216,180,106,0));}
+        .pfl-page::after{width:520px;height:520px;right:-160px;bottom:-180px;background:radial-gradient(circle at 30% 30%,rgba(43,58,102,.16),rgba(43,58,102,0));}
+        .pfl-shell{width:100%;max-width:1180px;min-height:700px;display:grid;grid-template-columns:1.05fr .95fr;border-radius:30px;overflow:hidden;position:relative;z-index:1;background:linear-gradient(160deg,rgba(22,32,58,.25),rgba(32,41,69,.18)),url("https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;border:1px solid rgba(255,255,255,.35);box-shadow:0 30px 90px rgba(32,41,69,.22);}
+        .pfl-visual{position:relative;overflow:hidden;padding:44px 44px 34px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:#1a2847;isolation:isolate;}
+        .pfl-visual::before{content:"";position:absolute;inset:-14px;z-index:-2;background:linear-gradient(160deg,rgba(12,20,40,.82),rgba(20,32,60,.74) 40%,rgba(10,18,36,.86)),url("https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;filter:blur(4px);transform:scale(1.04);}
+        .pfl-visual::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 18% 18%,rgba(240,219,168,.28),transparent 28%),radial-gradient(circle at 78% 75%,rgba(216,180,106,.16),transparent 24%);}
+        .pfl-wave{position:absolute;top:0;right:-2px;bottom:0;width:120px;height:100%;z-index:2;pointer-events:none;}
+        .pfl-brand{display:flex;align-items:center;gap:14px;font:800 11px/1.5 'Manrope',sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#fff;}
+        .pfl-brand-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:16px;border:1px solid rgba(240,219,168,.45);background:rgba(240,219,168,.14);color:var(--gold-pale);flex-shrink:0;box-shadow:0 10px 24px rgba(0,0,0,.12);}
+        .pfl-visual-copy{position:relative;z-index:3;max-width:470px;padding:40px 20px 30px 0;}
+        .pfl-kicker{margin:0 0 18px;color:var(--gold-pale);font:800 12px/1.4 'Manrope',sans-serif;letter-spacing:2.4px;text-transform:uppercase;}
+        .pfl-visual-copy h2{margin:0;font:800 clamp(38px,4.2vw,58px)/1.08 'Manrope',sans-serif;letter-spacing:-1.8px;color:#fff;}
+        .pfl-visual-copy h2 span{color:var(--gold-pale);}
+        .pfl-visual-copy p{margin:22px 0 0;max-width:420px;font-size:17px;line-height:1.85;color:#edf2fb;}
+        .pfl-quote{margin-top:34px;padding:22px 0 0;border-top:1px solid rgba(240,219,168,.35);max-width:420px;}
+        .pfl-quote p{margin:0;font-size:18px;line-height:1.75;color:#fff;font-weight:500;}
+        .pfl-quote span{display:block;margin-top:12px;color:var(--gold-pale);font:700 12px/1.4 'Manrope',sans-serif;letter-spacing:1.4px;text-transform:uppercase;}
+        .pfl-visual-foot{position:relative;z-index:3;display:flex;gap:26px;flex-wrap:wrap;color:#eef2fb;font-size:13px;font-weight:600;}
+        .pfl-visual-foot span{display:flex;align-items:center;gap:10px;}
+        .pfl-visual-foot svg{color:var(--gold-pale);}
+
+        .pfl-form-panel{padding:42px clamp(30px,4vw,58px) 30px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,#fffdf9 0%,#fffaf2 100%);min-width:0;width:100%;}
+        
+        .pfl-back{display:inline-flex;align-items:center;gap:8px;width:fit-content;color:#6a7488;font:700 12px/1 'DM Sans',sans-serif;text-decoration:none;margin-bottom:28px;transition:color .2s ease,transform .2s ease;}
+        .pfl-back:hover{color:var(--navy);transform:translateX(-2px);}
+        .pfl-mobile-brand{display:none;align-items:center;gap:12px;margin-bottom:24px;color:var(--navy);font:800 12px/1.4 'Manrope',sans-serif;letter-spacing:1px;}
+        .pfl-mobile-brand .pfl-brand-icon{width:44px;height:44px;background:#f8f1df;border-color:#eadfca;color:#9a7838;box-shadow:none;}
+        .pfl-form-wrap{width:100%;max-width:470px;margin:0 auto;}
+        .pfl-form-kicker{margin:0 0 10px;color:#9a7838;font:800 12px/1.4 'Manrope',sans-serif;letter-spacing:2px;text-transform:uppercase;}
+        .pfl-heading{margin:0;color:var(--navy);font:800 clamp(34px,4vw,48px)/1.08 'Manrope',sans-serif;letter-spacing:-1.5px;}
+        .pfl-heading span{color:var(--gold);}
+        .pfl-subtitle{margin:16px 0 30px;color:var(--muted);font-size:16px;line-height:1.8;max-width:420px;}
+        .pfl-form{display:flex;flex-direction:column;gap:10px;}
+        .pfl-label{color:var(--navy);font:700 14px/1.4 'DM Sans',sans-serif;margin-top:6px;}
+        .pfl-input-wrap{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-radius:16px;border:1.5px solid #ddd3bf;background:#fff;box-shadow:0 1px 2px rgba(32,41,69,.03);transition:border-color .2s ease,box-shadow .2s ease;}
+        .pfl-input-wrap:focus-within{border-color:var(--gold);box-shadow:0 0 0 4px rgba(193,154,82,.12);}
+        .pfl-input-wrap svg{color:#8a7650;flex-shrink:0;}
+        .pfl-input-wrap input{width:100%;min-width:0;border:0;outline:none;background:transparent;color:var(--navy);font:500 16px/1.4 'DM Sans',sans-serif;padding:14px 0;}
+        .pfl-input-wrap input::placeholder{color:#97a1b4;}
+        .pfl-password-toggle{border:0;background:transparent;padding:0;display:grid;place-items:center;color:#7b879b;cursor:pointer;}
+        .pfl-password-toggle:hover{color:var(--navy);}
+        .pfl-forgot-row{display:flex;justify-content:flex-end;margin-top:4px;}
+        .pfl-forgot{border:0;background:transparent;padding:0;color:#8c6b32;font:700 13px/1.4 'DM Sans',sans-serif;cursor:pointer;text-decoration:none;}
+        .pfl-forgot:hover{color:var(--navy);text-decoration:underline;text-underline-offset:3px;}
+        .pfl-error{margin-top:10px;padding:14px 16px;border-radius:14px;background:#fff6f4;border:1px solid #f2d8d5;color:#a0443a;font-size:14px;line-height:1.6;display:flex;gap:10px;align-items:flex-start;}
+        .pfl-submit{margin-top:16px;min-height:56px;border:0;border-radius:16px;padding:0 24px;display:inline-flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;background:linear-gradient(135deg,#caa45a 0%,#b8883f 100%);color:#fff;font:800 16px/1 'DM Sans',sans-serif;box-shadow:0 14px 28px rgba(184,136,63,.28);transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;}
+        .pfl-submit:hover{transform:translateY(-1px);box-shadow:0 18px 34px rgba(184,136,63,.34);filter:saturate(1.02);}
+        .pfl-submit:disabled{opacity:.75;cursor:not-allowed;transform:none;}
+        .pfl-submit-arrow{display:grid;place-items:center;}
+        .pfl-spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:pflspin .8s linear infinite;}
+        @keyframes pflspin{to{transform:rotate(360deg);}}
+        .pfl-security{margin-top:28px;display:flex;gap:12px;align-items:flex-start;color:var(--muted);font-size:13px;line-height:1.75;}
+        .pfl-security-icon{color:#9a7838;flex-shrink:0;margin-top:2px;display:grid;place-items:center;}
+        .pfl-security strong{color:var(--navy);}
+        .pfl-copyright{margin:28px 0 0;color:#7f8a9d;font-size:12px;line-height:1.7;}
+
+
+        /* entrance animations */
+        @keyframes pflPageIn{from{opacity:0;transform:translateY(28px) scale(.975);}to{opacity:1;transform:translateY(0) scale(1);}}
+        @keyframes pflFadeUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+        @keyframes pflFadeIn{from{opacity:0;}to{opacity:1;}}
+        .pfl-shell{animation:pflPageIn .75s cubic-bezier(.22,1,.36,1) both;}
+        .pfl-brand{animation:pflFadeUp .8s .12s cubic-bezier(.22,1,.36,1) both;}
+        .pfl-visual-copy{animation:pflFadeUp .85s .22s cubic-bezier(.22,1,.36,1) both;}
+        .pfl-visual-foot{animation:pflFadeIn .9s .45s ease both;}
+        .pfl-form-wrap{animation:pflFadeUp .8s .25s cubic-bezier(.22,1,.36,1) both;}
+        .pfl-mobile-brand{animation:pflFadeUp .7s .10s ease both;}
+        .pfl-back{animation:pflFadeIn .7s .08s ease both;}
+        @media (prefers-reduced-motion: reduce){
+          .pfl-shell,.pfl-brand,.pfl-visual-copy,.pfl-visual-foot,.pfl-form-wrap,.pfl-mobile-brand,.pfl-back{animation:none !important;transition:none !important;}
+        }
+
+        @media (max-width:980px){.pfl-shell{grid-template-columns:1fr 1fr;min-height:640px;}.pfl-visual{padding:34px 28px;}.pfl-visual-copy h2{font-size:42px;}}
+        @media (max-width:860px){
+          .pfl-page{padding:24px 18px;display:flex;justify-content:center;align-items:flex-start;min-height:100svh;overflow-y:auto;background:linear-gradient(180deg,rgba(20,30,55,.38),rgba(20,30,55,.62)),url("https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1600&q=80") center/cover;}
+          .pfl-page::before,.pfl-page::after{display:none;}
+          .pfl-shell{max-width:560px;width:100%;margin:auto 0;min-height:auto;grid-template-columns:1fr;background:transparent;border:0;box-shadow:none;}
+          .pfl-visual{display:none;}
+          .pfl-form-panel{padding:28px 22px;border-radius:30px;background:rgba(27,39,66,.38);border:1px solid rgba(255,255,255,.28);box-shadow:0 24px 70px rgba(0,0,0,.28);backdrop-filter:blur(10px) saturate(110%);-webkit-backdrop-filter:blur(10px) saturate(110%);}
+          .pfl-back{color:#eef2fb;}.pfl-back:hover{color:#fff;}
+          .pfl-mobile-brand{display:flex;color:#fff;}
+          .pfl-mobile-brand .pfl-brand-icon{background:rgba(240,219,168,.14);border-color:rgba(240,219,168,.42);color:var(--gold-pale);}
+          .pfl-form-kicker{color:var(--gold-pale);}
+          .pfl-heading,.pfl-heading span{color:#fff;}
+          .pfl-subtitle{color:#e8edf7;}
+          .pfl-label{color:#f6f8fc;}
+          .pfl-input-wrap{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.34);box-shadow:none;}
+          .pfl-input-wrap:focus-within{border-color:rgba(240,219,168,.95);box-shadow:0 0 0 4px rgba(240,219,168,.14);}
+          .pfl-input-wrap svg,.pfl-password-toggle{color:#f0dba8;}
+          .pfl-input-wrap input{color:#fff;}.pfl-input-wrap input::placeholder{color:rgba(255,255,255,.72);}
+          .pfl-forgot{color:var(--gold-pale);}.pfl-forgot:hover{color:#fff;}
+          .pfl-error{background:rgba(120,32,28,.28);border-color:rgba(255,190,185,.35);color:#ffe8e6;}
+          .pfl-security{color:#eef2fb;}.pfl-security strong{color:#fff;}.pfl-security-icon{color:var(--gold-pale);}
+          .pfl-copyright{color:rgba(255,255,255,.76);}
+        }
+        @media (max-width:520px){.pfl-page{padding:16px 12px;}.pfl-form-panel{padding:24px 18px;border-radius:26px;}.pfl-heading{font-size:38px;}.pfl-submit{width:100%;}}
+        @media (min-width:1200px){.pfl-page{padding:36px;}.pfl-shell{max-width:1280px;min-height:740px;grid-template-columns:1.08fr .92fr;}.pfl-visual{padding:52px 56px 40px;}.pfl-form-panel{padding:52px 72px 40px;}.pfl-visual-copy p{font-size:18px;}}
       `}</style>
 
       <section className="pfl-shell">
-
-        {/* LEFT SIDE - LOGIN FORM */}
-
-        <div className="pfl-form-panel">
-          <Link className="pfl-back" to="/">
-            <ArrowLeft size={16} />
-            Back to home
-          </Link>
-
-          <div className="pfl-mobile-brand">
-            <span className="pfl-brand-icon">
-              <GraduationCap size={22} />
-            </span>
-            DPP INSTITUTE OF TECHNOLOGY
-          </div>
-
-          <div className="pfl-content">
-            <p className="pfl-kicker">FACULTY PORTAL</p>
-
-            <h1>
-              Welcome, <span>educator.</span>
-            </h1>
-
-            <p className="pfl-subtitle">
-              Sign in to access your faculty workspace and stay connected
-              with your academic responsibilities.
-            </p>
-
-            <form className="pfl-form" onSubmit={handleSubmit}>
-              <label htmlFor="facultyId">Faculty ID</label>
-
-              <div className="pfl-input">
-                <Mail size={18} />
-
-                <input
-                  id="facultyId"
-                  type="text"
-                  value={identifier}
-                  onChange={(event) => {
-                    setIdentifier(event.target.value);
-                    setNotice("");
-                  }}
-                  placeholder="Enter your faculty ID"
-                  autoComplete="username"
-                  required
-                />
-              </div>
-
-              <label htmlFor="facultyPassword">Password</label>
-
-              <div className="pfl-input">
-                <LockKeyhole size={18} />
-
-                <input
-                  id="facultyPassword"
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(event) => {
-                    setPassword(event.target.value);
-                    setNotice("");
-                  }}
-                  placeholder="Enter your password"
-                  autoComplete="current-password"
-                  required
-                />
-
-                <button
-                  className="pfl-eye"
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={
-                    showPassword ? "Hide password" : "Show password"
-                  }
-                >
-                  {showPassword ? (
-                    <EyeOff size={18} />
-                  ) : (
-                    <Eye size={18} />
-                  )}
-                </button>
-              </div>
-
-              <button
-                className="pfl-submit"
-                type="submit"
-                disabled={loading}
-              >
-                {loading ? (
-                  <>
-                    <LoaderCircle
-                      size={17}
-                      className="pfl-spinner"
-                    />
-                    Verifying faculty...
-                  </>
-                ) : (
-                  <>
-                    Enter faculty portal
-                    <ArrowRight size={17} />
-                  </>
-                )}
-              </button>
-            </form>
-
-            {notice && (
-              <div className="pfl-notice" role="alert">
-                <AlertCircle size={17} />
-                <span>{notice}</span>
-              </div>
-            )}
-
-            <div className="pfl-security">
-              <ShieldCheck size={18} />
-
-              <span>
-                <strong>Secure faculty access</strong>
-                <br />
-                Your faculty account is protected by secure authentication.
-              </span>
-            </div>
-
-            <p className="pfl-help">
-              Need a different portal?{" "}
-              <Link to="/login/admin">Admin</Link>
-              {" · "}
-              <Link to="/login/student">Student</Link>
-            </p>
-          </div>
-
-          <p className="pfl-copyright">
-            © {new Date().getFullYear()} DPP Institute of Technology
-          </p>
-        </div>
-
-        {/* RIGHT SIDE - IMAGE AND VISUAL EFFECTS */}
-
-        <aside className="pfl-visual">
-          <div className="pfl-ring pfl-ring-one" />
-          <div className="pfl-ring pfl-ring-two" />
-
-          <div className="pfl-visual-brand">
-            <span className="pfl-brand-icon">
-              <BookOpen size={22} />
-            </span>
-
+        <aside className="pfl-visual" aria-label="Faculty portal visual">
+          <svg className="pfl-wave" viewBox="0 0 120 800" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M120,0 L120,800 L48,800 C78,700 8,640 46,540 C84,440 16,360 54,260 C92,160 20,90 58,0 Z" fill="#fffaf2"/>
+          </svg>
+          <div className="pfl-brand">
+            <span className="pfl-brand-icon"><BookOpen size={22} /></span>
             <span>DPP INSTITUTE OF TECHNOLOGY</span>
           </div>
 
           <div className="pfl-visual-copy">
-            <p className="pfl-visual-kicker">
-              THE ART OF TEACHING
-            </p>
-
-            <h2>
-              Inspire minds.
-              <br />
-              <span>Shape futures.</span>
-            </h2>
-
-            <p>
-              Great teaching reaches beyond the classroom. Your faculty
-              portal brings the tools of your academic day into one
-              connected place.
-            </p>
-
+            <p className="pfl-kicker">THE ART OF TEACHING</p>
+            <h2>Inspire minds.<br />Shape <span>futures.</span></h2>
+            <p>Great educators don't just teach lessons — they open doors. Step into your workspace and continue making a difference.</p>
             <div className="pfl-quote">
-              <p>
-                “Education is not just about filling minds, but opening
-                them to possibility.”
-              </p>
-
-              <span>FOR EVERY EDUCATOR, EVERY DAY</span>
+              <p>"Education is the most powerful weapon which you can use to change the world."</p>
+              <span>— Nelson Mandela</span>
             </div>
           </div>
 
           <div className="pfl-visual-foot">
-            <span>
-              <Landmark size={14} />
-              Faculty community
-            </span>
-
-            <span>
-              <CalendarDays size={14} />
-              Academic life
-            </span>
+            <span><CalendarDays size={16} /> Faculty workspace</span>
+            <span><Landmark size={16} /> DPP Institute</span>
           </div>
         </aside>
+
+        <div className="pfl-form-panel">
+          <Link className="pfl-back" to="/"><ArrowLeft size={16} /><span>Back to home</span></Link>
+
+          <div className="pfl-mobile-brand">
+            <span className="pfl-brand-icon"><GraduationCap size={22} /></span>
+            <span>DPP INSTITUTE OF TECHNOLOGY</span>
+          </div>
+
+          <div className="pfl-form-wrap">
+            <p className="pfl-form-kicker">FACULTY PORTAL</p>
+            <h1 className="pfl-heading">Welcome, <span>educator.</span></h1>
+            <p className="pfl-subtitle">Sign in to access your faculty workspace and stay connected with your academic responsibilities.</p>
+
+            <form onSubmit={handleSubmit} className="pfl-form" autoComplete="off">
+              <label className="pfl-label" htmlFor="facultyId">Faculty ID</label>
+              <div className="pfl-input-wrap">
+                <Mail size={18} aria-hidden="true" />
+                <input id="facultyId" name="facultyId" type="text" placeholder="Enter your faculty ID" value={identifier} onChange={(event) => { setIdentifier(event.target.value); setNotice(""); }} autoComplete="off" autoCapitalize="none" spellCheck={false} required disabled={loading} />
+              </div>
+
+              <label className="pfl-label" htmlFor="facultyPassword">Password</label>
+              <div className="pfl-input-wrap">
+                <LockKeyhole size={18} aria-hidden="true" />
+                <input id="facultyPassword" name="password" type={showPassword ? "text" : "password"} placeholder="Enter your password" value={password} onChange={(event) => { setPassword(event.target.value); setNotice(""); }} autoComplete="new-password" spellCheck={false} required disabled={loading} />
+                <button className="pfl-password-toggle" type="button" onClick={() => setShowPassword((current) => !current)} aria-label={showPassword ? "Hide password" : "Show password"} disabled={loading}>
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+
+              <div className="pfl-forgot-row">
+                <Link to="/forgot-password" className="pfl-forgot">Forgot password?</Link>
+              </div>
+
+              {notice && (<div className="pfl-error" role="alert"><AlertCircle size={17} /><span>{notice}</span></div>)}
+
+              <button className="pfl-submit" type="submit" disabled={loading}>
+                {loading ? (<><LoaderCircle size={18} className="pfl-spinner" style={{border:'none',animation:'pflspin .8s linear infinite'}} /><span>Verifying faculty...</span></>) : (<><span>Enter faculty portal</span><span className="pfl-submit-arrow"><ArrowRight size={18} /></span></>)}
+              </button>
+            </form>
+
+            <div className="pfl-security">
+              <span className="pfl-security-icon"><ShieldCheck size={17} /></span>
+              <span><strong>Secure faculty access</strong><br />Your faculty account is protected by secure authentication.</span>
+            </div>
+          </div>
+
+          <p className="pfl-copyright">© {new Date().getFullYear()} DPP Institute of Technology</p>
+        </div>
       </section>
     </main>
   );

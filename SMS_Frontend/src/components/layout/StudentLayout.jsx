@@ -81,6 +81,22 @@ export default function StudentLayout() {
     };
   }, [mobileNavOpen]);
 
+  // Intercept browser back navigation so users don't leave the protected
+  // dashboard by accident; show the existing sign-out confirmation instead.
+  useEffect(() => {
+    const marker = { smsGuard: "student" };
+    window.history.pushState(marker, "", window.location.href);
+
+    function handlePopState() {
+      window.history.pushState(marker, "", window.location.href);
+      setLogoutPrompt(true);
+      setMobileNavOpen(false);
+    }
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
 // Clear student-side session metadata and return to the student login page.
 function finishLogout() {
   clearAuthSession();
