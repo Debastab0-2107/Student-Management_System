@@ -28,6 +28,8 @@ import ContactPage from "./pages/contact/ContactPage";
 import StudentLogin from "./pages/auth/StudentLogin";
 import AdminLogin from "./pages/auth/AdminLogin";
 import FacultyLogin from "./pages/auth/FacultyLogin";
+import ForgotPassword from "./pages/auth/ForgotPassword";
+import VerifyOtp from "./pages/auth/VerifyOtp";
 
 // STUDENT PAGES
 import StudentDashboard from "./pages/student/StudentDashboard";
@@ -78,6 +80,8 @@ export default function App() {
       <Route path="/login/student" element={<StudentLogin />} />
       <Route path="/login/admin" element={<AdminLogin />} />
       <Route path="/login/faculty" element={<FacultyLogin />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/verify-otp" element={<VerifyOtp />} />
 
       {/* STUDENT ROUTES */}
       <Route

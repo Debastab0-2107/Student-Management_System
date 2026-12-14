@@ -54,6 +54,21 @@ export default function FacultyDashboard() {
     clearAuthSession();
   };
 
+  // Intercept browser back navigation so the dashboard doesn't silently return
+  // to the landing page; show the existing logout confirmation instead.
+  useEffect(() => {
+    const marker = { smsGuard: "faculty" };
+    window.history.pushState(marker, "", window.location.href);
+
+    function handlePopState() {
+      window.history.pushState(marker, "", window.location.href);
+      setShowLogout(true);
+    }
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
   useEffect(() => {
     let active = true;
 
