@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-mapping PUBLIC
+        "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+        "https://hibernate.org/dtd/hibernate-mapping-3.0.dtd">
+
+<hibernate-mapping>
+    <class name="com.example.demo.model.AdminTodoTask" table="admin_todo_task">
+
+        <id name="todoId" column="todo_id" type="long">
+            <generator class="identity"/>
+        </id>
+
+        <property name="adminUsername" column="admin_username" type="string" not-null="true"/>
+        <property name="title" column="title" type="string" not-null="true"/>
+        <property name="description" column="description" type="text"/>
+        <property name="priority" column="priority" type="string" not-null="true"/>
+        <property name="status" column="status" type="string" not-null="true"/>
+        <property name="dueDate" column="due_date" type="org.hibernate.type.LocalDateType"/>
+        <property name="createdAt" column="created_at" type="org.hibernate.type.LocalDateTimeType" not-null="true"/>
+        <property name="updatedAt" column="updated_at" type="org.hibernate.type.LocalDateTimeType" not-null="true"/>
+
+    </class>
+</hibernate-mapping>
+

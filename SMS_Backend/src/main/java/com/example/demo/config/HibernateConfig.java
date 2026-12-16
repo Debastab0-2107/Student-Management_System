@@ -67,6 +67,13 @@ public class HibernateConfig {
         configuration.addResource("StudentSubjectResult.hbm.xml");
         configuration.addResource("StudentSemesterResult.hbm.xml");
 
+        // Admin-only To-Do List (owner = authenticated admin username).
+        configuration.addResource("AdminTodoTask.hbm.xml");
+
+        // Faculty/Student To-Do Lists (owner = authenticated teacher_id / student_id).
+        configuration.addResource("FacultyTodoTask.hbm.xml");
+        configuration.addResource("StudentTodoTask.hbm.xml");
+
         return configuration.buildSessionFactory();
     }
 

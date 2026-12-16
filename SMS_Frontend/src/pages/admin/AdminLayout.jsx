@@ -1,4 +1,4 @@
-import api from "../../services/api";
+﻿import api from "../../services/api";
 import { clearAuthSession } from "../../services/auth";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   ChevronRight,
   CheckCircle2,
+  ListTodo,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -37,6 +38,11 @@ const NAV_ITEMS = [
     label: "Subject Section",
     path: "/admin/subjects",
     icon: BookPlus,
+  },
+  {
+    label: "To-Do List",
+    path: "/admin/todo-list",
+    icon: ListTodo,
   },
   {
     label: "Update Password",
@@ -157,9 +163,9 @@ function handleLogout() {
           background-size: cover;
           background-position: center;
           background-repeat: no-repeat;
-          filter: blur(9px);
+          filter: none;
           transform: scale(1.04);
-          animation: campus-drift 24s ease-in-out infinite alternate;
+          animation: campus-drift 28s ease-in-out infinite alternate;
         }
 
         /* Soft overlay keeps the workspace readable */
@@ -278,7 +284,7 @@ function handleLogout() {
           position: relative;
           min-height: calc(100vh - 72px);
           padding: 30px;
-          animation: workspace-enter .7s ease both;
+          animation: workspace-enter .32s ease-out both;
         }
 
         @keyframes workspace-enter {
@@ -298,8 +304,8 @@ function handleLogout() {
           inset: 72px 0 0;
           z-index: 59;
           background: #111a30a6;
-          backdrop-filter: blur(5px);
-          animation: backdrop-enter .25s ease both;
+          backdrop-filter: blur(3px);
+          animation: backdrop-enter .2s ease-out both;
         }
 
         @keyframes backdrop-enter {
@@ -369,23 +375,23 @@ function handleLogout() {
         }
 
         .admin-sidebar.open .admin-sidebar-link {
-          animation: nav-item-enter .4s ease both;
+          animation: nav-item-enter .24s ease-out both;
         }
 
         .admin-sidebar.open .admin-sidebar-link:nth-child(1) {
-          animation-delay: .04s;
+          animation-delay: .02s;
         }
 
         .admin-sidebar.open .admin-sidebar-link:nth-child(2) {
-          animation-delay: .09s;
+          animation-delay: .04s;
         }
 
         .admin-sidebar.open .admin-sidebar-link:nth-child(3) {
-          animation-delay: .14s;
+          animation-delay: .06s;
         }
 
         .admin-sidebar.open .admin-sidebar-link:nth-child(4) {
-          animation-delay: .19s;
+          animation-delay: .08s;
         }
 
         @keyframes nav-item-enter {
@@ -655,11 +661,11 @@ function handleLogout() {
         }
 
         .admin-sidebar.open .admin-sidebar-link:nth-child(5) {
-          animation-delay: .24s;
+          animation-delay: .10s;
         }
 
         .admin-sidebar.open .admin-sidebar-link:nth-child(6) {
-          animation-delay: .29s;
+          animation-delay: .12s;
         }
 
         .admin-sidebar-note {
