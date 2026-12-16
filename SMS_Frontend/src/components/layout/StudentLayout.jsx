@@ -1,4 +1,4 @@
-/*
+﻿/*
  * NEWLY CREATED AFTER THE SCRF THING
  *
  * STUDENT LAYOUT
@@ -250,7 +250,7 @@ function finishLogout() {
 
           font-size: 12px;
 
-          animation: student-toast-in .3s ease-out;
+          animation: student-toast-in .22s ease-out;
         }
 
         .student-layout-toast > svg {
@@ -305,8 +305,8 @@ function finishLogout() {
           padding: 20px;
 
           background: rgba(17, 24, 43, .52);
-          backdrop-filter: blur(5px);
-          -webkit-backdrop-filter: blur(5px);
+          backdrop-filter: blur(3px);
+          -webkit-backdrop-filter: blur(3px);
         }
 
         .student-layout-modal {
@@ -319,7 +319,7 @@ function finishLogout() {
 
           box-shadow: 0 24px 80px rgba(13, 20, 40, .25);
 
-          animation: student-layout-modal-in .22s ease-out;
+          animation: student-layout-modal-in .18s ease-out;
         }
 
         .student-layout-modal-icon {
@@ -459,3 +459,4 @@ function finishLogout() {
     </StudentLayoutContext.Provider>
   );
 }
+

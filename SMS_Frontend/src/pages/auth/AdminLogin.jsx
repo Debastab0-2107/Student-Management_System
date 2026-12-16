@@ -47,7 +47,7 @@ async function handleSubmit(event) {
   const cleanIdentifier = identifier.trim();
 
   if (!cleanIdentifier || !password) {
-    setNotice("Enter your administrator ID/email and password.");
+    setNotice("Enter your administrator username and password.");
     return;
   }
 
@@ -60,29 +60,24 @@ async function handleSubmit(event) {
 
   try {
     const response = await api.post("/auth/login", {
-      identifier: cleanIdentifier,
+      username: cleanIdentifier,
       password: password,
     });
 
     const data = response.data;
-    console.log("LOGIN RESPONSE:", data);
-
-    if (!data.success) {
-      setNotice(data.message || "Invalid credentials");
-      return;
-    }
-
-    const role = data?.user?.role;
+    const role = data?.role;
 
     if (role !== "ADMIN") {
-      setNotice("This portal is only for administrators.");
+      setNotice(data?.message || "This portal is only for administrators.");
       return;
     }
 
+    // Store only non-sensitive role metadata (JWT is in HttpOnly cookie).
+    localStorage.clear();
+    sessionStorage.clear();
     localStorage.setItem("sms_role", role);
 
-    console.log("NAVIGATING TO DASHBOARD");
-    navigate("/dashboard", { replace: true });
+    navigate("/admin/dashboard", { replace: true });
 
   } catch (err) {
     console.error("Login failed", err);
@@ -90,7 +85,9 @@ async function handleSubmit(event) {
     const status = err?.response?.status;
     const backendMessage = err?.response?.data?.message;
 
-    if (status === 401) {
+    if (status === 400) {
+      setNotice(backendMessage || "Please enter username and password.");
+    } else if (status === 401) {
       setNotice(backendMessage || "Invalid credentials. Please try again.");
     } else if (status === 403) {
       setNotice(backendMessage || "You do not have access to this portal.");
@@ -271,7 +268,7 @@ async function handleSubmit(event) {
             <p className="al-subtitle">Sign in to continue to the administration workspace.</p>
 
             <form className="al-form" onSubmit={handleSubmit} autoComplete="off">
-              <label htmlFor="adminIdentifier">Administrator ID </label>
+              <label htmlFor="adminIdentifier">Administrator Username</label>
               <div className="al-input">
                 <Mail size={18} />
                 <input
@@ -279,7 +276,7 @@ async function handleSubmit(event) {
                   type="text"
                   value={identifier}
                   onChange={(event) => { setIdentifier(event.target.value); setNotice(""); }}
-                  placeholder="Enter your ID or email"
+                  placeholder="Enter your admin username"
                   autoComplete="off" spellCheck={false}
                   required
                 />

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+﻿import { Link } from "react-router-dom";
 import {
   Users,
   GraduationCap,
@@ -7,6 +7,7 @@ import {
   ShieldCheck,
   KeyRound,
   BookPlus,
+  ListTodo,
 } from "lucide-react";
 
 const ADMIN_CARDS = [
@@ -66,6 +67,20 @@ const ADMIN_CARDS = [
     tag: "SUBJECT MANAGEMENT",
     number: "04",
   },
+  {
+    title: "To-Do List",
+    description:
+      "Track and manage your personal admin tasks in one place.",
+    features: [
+      "Create and edit your own tasks",
+      "Mark tasks pending or completed",
+      "Set priority and due dates",
+    ],
+    path: "/admin/todo-list",
+    icon: ListTodo,
+    tag: "PERSONAL TASKS",
+    number: "05",
+  },
 ];
 
 export default function AdminDashboard() {
@@ -85,7 +100,7 @@ export default function AdminDashboard() {
           width: 100%;
           max-width: none;
           margin: 0;
-          animation: ad-enter .55s ease both;
+          animation: ad-enter .28s ease-out both;
         }
 
         .ad-page * {
@@ -283,25 +298,25 @@ export default function AdminDashboard() {
           background: #ffffffd9;
           box-shadow: 0 10px 28px #2029450d;
           text-decoration: none;
-          backdrop-filter: blur(12px);
+          backdrop-filter: blur(6px);
           transition:
             transform .25s ease,
             box-shadow .25s ease,
             border-color .25s ease,
             background .25s ease;
-          animation: ad-card-enter .55s ease both;
+          animation: ad-card-enter .28s ease-out both;
         }
 
         .ad-card:nth-child(2) {
-          animation-delay: .07s;
+          animation-delay: .03s;
         }
 
         .ad-card:nth-child(3) {
-          animation-delay: .14s;
+          animation-delay: .06s;
         }
 
         .ad-card:nth-child(4) {
-          animation-delay: .21s;
+          animation-delay: .09s;
         }
 
         @keyframes ad-card-enter {
@@ -332,7 +347,7 @@ export default function AdminDashboard() {
           border: 1px solid #c19a521c;
           border-radius: 50%;
           box-shadow: 0 0 0 18px #c19a5208;
-          transition: transform .35s ease;
+          transition: transform .25s ease;
         }
 
         .ad-card:hover::after {
@@ -780,7 +795,7 @@ export default function AdminDashboard() {
 
       <div className="ad-section-heading">
         <h2>Administration Sections</h2>
-        <span>04 WORKSPACES</span>
+        <span>05 WORKSPACES</span>
       </div>
 
       <div className="ad-card-grid">
@@ -836,3 +851,4 @@ export default function AdminDashboard() {
     </div>
   );
 }
+

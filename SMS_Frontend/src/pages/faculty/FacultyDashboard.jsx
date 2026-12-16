@@ -7,6 +7,7 @@ import {
   GraduationCap,
   UserRound,
   Bell,
+  CheckSquare,
   CalendarDays,
   FileSpreadsheet,
   Users,
@@ -229,9 +230,18 @@ export default function FacultyDashboard() {
       tag: "Updates",
       tone: "pink",
     },
+    {
+      id: "todo",
+      title: "To-Do List",
+      description:
+        "Manage your personal tasks and reminders.",
+      icon: CheckSquare,
+      tag: "Personal",
+      tone: "teal",
+    },
   ];
 
-  const availableCount = isPermanent ? 6 : 4;
+  const availableCount = isPermanent ? 7 : 5;
 
   
   const openService = (service) => {
@@ -240,9 +250,13 @@ export default function FacultyDashboard() {
     return;
   }
 
-  // Common services available to both faculty types.
+    // Common services available to both faculty types.
   if (["profile", "routine", "notices"].includes(service.id)) {
     navigate(`${facultyBase}/${service.id}`);
+    return;
+  }
+  if (service.id === "todo") {
+    navigate(`${facultyBase}/todo-list`);
     return;
   }
 
@@ -384,7 +398,7 @@ export default function FacultyDashboard() {
           position: absolute;
           border-radius: 50%;
           filter: blur(90px);
-          animation: fdFloat 16s ease-in-out infinite alternate;
+          animation: fdFloat 24s ease-in-out infinite alternate;
         }
 
         .fd-orb-one {
@@ -504,7 +518,7 @@ export default function FacultyDashboard() {
 
         .fd-brand-name {
           color: #ffffff;
-          font-size: 13px;
+          font-size: 17px;
           font-weight: 900;
           line-height: 1.45;
           letter-spacing: 1.2px;
@@ -537,10 +551,10 @@ export default function FacultyDashboard() {
           border-radius: 12px;
           background: #ffffff0f;
           color: #ffffff;
-          font-size: 12px;
+          font-size: 14px;
           font-weight: 800;
           cursor: pointer;
-          transition: background .2s, border-color .2s, color .2s, transform .2s;
+          transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
         }
 
         .fd-logout:hover {
@@ -609,7 +623,7 @@ export default function FacultyDashboard() {
 
         .fd-date-value {
           color: #ffffff;
-          font-size: 13px;
+          font-size: 17px;
           font-weight: 800;
           white-space: nowrap;
         }
@@ -628,7 +642,7 @@ export default function FacultyDashboard() {
           gap: 10px;
           margin: 0 0 10px;
           color: var(--navy-600);
-          font-size: 12px;
+          font-size: 14px;
           font-weight: 900;
           letter-spacing: 2px;
         }
@@ -653,7 +667,7 @@ export default function FacultyDashboard() {
           max-width: 620px;
           margin: 10px 0 0;
           color: var(--muted);
-          font-size: 15px;
+          font-size: 17px;
           font-weight: 500;
           line-height: 1.7;
         }
@@ -661,7 +675,7 @@ export default function FacultyDashboard() {
         .fd-heading p.fd-eyebrow {
           margin: 0 0 10px;
           color: var(--navy-600);
-          font-size: 12px;
+          font-size: 14px;
           font-weight: 900;
           line-height: 1.4;
         }
@@ -678,7 +692,7 @@ export default function FacultyDashboard() {
           justify-content: space-between;
           gap: 24px;
           margin-bottom: 36px;
-          padding: 34px 38px;
+          padding: 38px 42px;
           border-radius: 26px;
           background:
             radial-gradient(circle at 90% 0%, #c19a5230 0%, transparent 45%),
@@ -718,7 +732,7 @@ export default function FacultyDashboard() {
         .fd-welcome p {
           margin: 10px 0 0;
           color: #cdd3e6;
-          font-size: 15px;
+          font-size: 17px;
           font-weight: 500;
           line-height: 1.7;
         }
@@ -762,7 +776,7 @@ export default function FacultyDashboard() {
           border-radius: 20px;
           background: var(--navy-900);
           color: #ffffff;
-          font-size: 12px;
+          font-size: 14px;
           font-weight: 800;
         }
 
@@ -794,7 +808,7 @@ export default function FacultyDashboard() {
           box-shadow: 0 10px 26px #2029450f;
           text-align: left;
           cursor: pointer;
-          transition: transform .25s, box-shadow .25s, border-color .25s, background .25s;
+          transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
         }
 
         .fd-card:before {
@@ -896,7 +910,7 @@ export default function FacultyDashboard() {
           min-height: 40px;
           margin: 0;
           color: var(--muted);
-          font-size: 14px;
+          font-size: 17px;
           font-weight: 500;
           line-height: 1.65;
         }
@@ -910,9 +924,9 @@ export default function FacultyDashboard() {
           border-radius: 12px;
           background: var(--navy-900);
           color: #ffffff;
-          font-size: 13px;
+          font-size: 17px;
           font-weight: 800;
-          transition: background .2s, color .2s, gap .2s;
+          transition: background .18s ease, color .18s ease, gap .18s ease;
         }
 
         .fd-card:not(:disabled):hover .fd-card-action {
@@ -931,7 +945,7 @@ export default function FacultyDashboard() {
           border-radius: 20px;
           background: #e9e5dc;
           color: #5b6682;
-          font-size: 12px;
+          font-size: 14px;
           font-weight: 800;
         }
 
@@ -977,7 +991,7 @@ export default function FacultyDashboard() {
           border: 1px solid var(--line);
           border-radius: 16px;
           background: var(--navy-50);
-          transition: border-color .2s, background .2s;
+          transition: border-color .18s ease, background .18s ease;
         }
 
         .fd-notice:hover {
@@ -999,7 +1013,7 @@ export default function FacultyDashboard() {
         .fd-notice strong {
           display: block;
           color: var(--navy-900);
-          font-size: 15px;
+          font-size: 17px;
           font-weight: 850;
         }
 
@@ -1036,7 +1050,7 @@ export default function FacultyDashboard() {
           gap: 12px;
           padding: 14px 0;
           border-top: 1px solid #ffffff1c;
-          font-size: 14px;
+          font-size: 17px;
         }
 
         .fd-account-row span {
@@ -1062,7 +1076,7 @@ export default function FacultyDashboard() {
           border-radius: 14px;
           background: #fff1f1;
           color: #9c3030;
-          font-size: 14px;
+          font-size: 17px;
           font-weight: 600;
           line-height: 1.7;
         }
@@ -1072,7 +1086,7 @@ export default function FacultyDashboard() {
           padding: 16px 0 4px;
           border-top: 1px solid var(--line);
           color: var(--muted);
-          font-size: 12px;
+          font-size: 14px;
           font-weight: 600;
           text-align: center;
           letter-spacing: .3px;
@@ -1091,7 +1105,7 @@ export default function FacultyDashboard() {
           padding: 20px;
           background: #20294588;
           backdrop-filter: blur(10px);
-          animation: fdfade .2s ease;
+          animation: fdfade .18s ease-out;
         }
 
         .fd-modal {
@@ -1102,7 +1116,7 @@ export default function FacultyDashboard() {
           border-radius: 24px;
           background: #ffffff;
           box-shadow: 0 30px 80px #00000055;
-          animation: fdmodal .25s ease;
+          animation: fdmodal .2s ease-out;
         }
 
         .fd-modal-icon {
@@ -1126,7 +1140,7 @@ export default function FacultyDashboard() {
         .fd-modal p {
           margin: 12px 0 24px;
           color: var(--muted);
-          font-size: 15px;
+          font-size: 17px;
           font-weight: 500;
           line-height: 1.7;
         }
@@ -1144,10 +1158,10 @@ export default function FacultyDashboard() {
           border-radius: 12px;
           background: #ffffff;
           color: var(--navy-800);
-          font-size: 14px;
+          font-size: 17px;
           font-weight: 800;
           cursor: pointer;
-          transition: transform .15s, background .2s;
+          transition: transform .12s ease, background .18s ease;
         }
 
         .fd-modal-actions button:hover {
@@ -1199,11 +1213,11 @@ export default function FacultyDashboard() {
           .fd-main { max-width: 1760px; }
           .fd-brand-icon { width: 62px; height: 62px; }
           .fd-brand-name { font-size: 17px; }
-          .fd-brand-sub { font-size: 13px; }
-          .fd-role { min-height: 52px; font-size: 13px; padding: 0 22px; }
+          .fd-brand-sub { font-size: 17px; }
+          .fd-role { min-height: 52px; font-size: 17px; padding: 0 22px; }
           .fd-date-card { min-height: 66px; }
-          .fd-date-value { font-size: 15px; }
-          .fd-logout { min-height: 46px; font-size: 14px; padding: 0 22px; }
+          .fd-date-value { font-size: 17px; }
+          .fd-logout { min-height: 46px; font-size: 17px; padding: 0 22px; }
           .fd-heading p { font-size: 17px; }
           .fd-welcome { padding: 42px 46px; }
           .fd-welcome p { font-size: 17px; }
@@ -1213,13 +1227,13 @@ export default function FacultyDashboard() {
           .fd-card { min-height: 280px; padding: 30px; }
           .fd-card-icon { width: 66px; height: 66px; }
           .fd-card h3 { font-size: 23px; }
-          .fd-card p { font-size: 16px; }
-          .fd-card-action { font-size: 14px; }
+          .fd-card p { font-size: 17px; }
+          .fd-card-action { font-size: 17px; }
           .fd-panel { padding: 30px; }
           .fd-panel h3 { font-size: 21px; }
           .fd-notice strong { font-size: 17px; }
-          .fd-notice p { font-size: 15px; }
-          .fd-account-row { font-size: 16px; padding: 17px 0; }
+          .fd-notice p { font-size: 17px; }
+          .fd-account-row { font-size: 17px; padding: 17px 0; }
           .fd-modal { max-width: 560px; padding: 38px; }
         }
 
@@ -1568,8 +1582,8 @@ export default function FacultyDashboard() {
         )}
 
         <footer className="fd-footer">
-          © {new Date().getFullYear()} DPP Institute of Technology
-          · Faculty Portal
+          Â© {new Date().getFullYear()} DPP Institute of Technology
+          Â· Faculty Portal
         </footer>
 
       </main>

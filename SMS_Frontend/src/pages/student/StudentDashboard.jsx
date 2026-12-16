@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -207,7 +207,7 @@ export default function StudentDashboard() {
   };
 
   const courseDisplay =
-    `${course.name} — ${course.fullName}`;
+    `${course.name} â€” ${course.fullName}`;
 
   // =========================================
   // CALENDAR
@@ -392,12 +392,12 @@ export default function StudentDashboard() {
 
         .ad-main {
           width: 100%;
-          max-width: 1580px;
+          max-width: 1680px;
           margin: 0 auto;
           min-height: 100vh;
         }
 
-        .ad-content { padding: 25px 36px 35px; }
+        .ad-content { padding: 30px 40px 40px; }
 
         /* =========================================
            TOP BAR (navy)
@@ -432,7 +432,7 @@ export default function StudentDashboard() {
 
         .ad-brand-copy strong {
           display: block;
-          font-size: 14px;
+          font-size: 18px;
           font-weight: 850;
           color: #fff;
         }
@@ -452,7 +452,7 @@ export default function StudentDashboard() {
           gap: 9px;
           margin-left: 20px;
           color: #b9c2dc;
-          font-size: 12px;
+          font-size: 18px;
           font-weight: 600;
         }
 
@@ -497,7 +497,7 @@ export default function StudentDashboard() {
 
         .ad-avatar {
           width: 43px; height: 43px;
-          font-size: 13px;
+          font-size: 17px;
           font-weight: 850;
           color: var(--navy-dark);
           background: linear-gradient(140deg, var(--gold-soft), var(--gold));
@@ -512,7 +512,7 @@ export default function StudentDashboard() {
           align-items: center;
           gap: 7px;
           color: #9fe0bf;
-          font-size: 11px;
+          font-size: 17px;
           font-weight: 800;
         }
 
@@ -531,7 +531,7 @@ export default function StudentDashboard() {
           border-radius: 13px;
           background: #fff6dd;
           color: #5a3f0c;
-          font-size: 12px;
+          font-size: 18px;
           font-weight: 700;
         }
 
@@ -580,7 +580,7 @@ export default function StudentDashboard() {
         }
 
         .ad-hero::after {
-          content: "✦";
+          content: "âœ¦";
           position: absolute;
           right: 34%; top: 24%;
           color: var(--gold-soft);
@@ -625,7 +625,7 @@ export default function StudentDashboard() {
           margin: 0;
           max-width: 590px;
           color: #dde3f2;
-          font-size: 13px;
+          font-size: 17px;
           line-height: 1.8;
         }
 
@@ -645,7 +645,7 @@ export default function StudentDashboard() {
           border-radius: 30px;
           background: rgba(255,255,255,.1);
           color: #fff;
-          font-size: 11px;
+          font-size: 17px;
           font-weight: 700;
         }
 
@@ -744,7 +744,7 @@ export default function StudentDashboard() {
         .ad-section-title p {
           margin: 6px 0 0;
           color: var(--muted);
-          font-size: 12px;
+          font-size: 18px;
           line-height: 1.6;
         }
 
@@ -757,7 +757,7 @@ export default function StudentDashboard() {
           border-radius: 30px;
           color: #fff;
           background: white;
-          font-size: 12px;
+          font-size: 18px;
           font-weight: 800;
           transition: .25s ease;
           box-shadow: 0 8px 22px rgba(13, 25, 63, 0.1);
@@ -831,7 +831,7 @@ export default function StudentDashboard() {
           display: block;
           margin-bottom: 6px;
           color: var(--muted);
-          font-size: 11px;
+          font-size: 17px;
           font-weight: 800;
         }
 
@@ -914,7 +914,7 @@ export default function StudentDashboard() {
           color: #fff;
           background: var(--navy);
           border-radius: 30px;
-          font-size: 11px;
+          font-size: 17px;
           font-weight: 800;
         }
 
@@ -962,7 +962,7 @@ export default function StudentDashboard() {
 
         .ad-section-card-header strong {
           color: #fff;
-          font-size: 13px;
+          font-size: 17px;
           font-weight: 850;
         }
 
@@ -1005,14 +1005,14 @@ export default function StudentDashboard() {
         .ad-class-details strong {
           display: block;
           color: var(--navy);
-          font-size: 12px;
+          font-size: 18px;
           font-weight: 850;
         }
 
         .ad-class-details p {
           margin: 5px 0;
           color: var(--muted);
-          font-size: 11px;
+          font-size: 17px;
           font-weight: 600;
           line-height: 1.5;
         }
@@ -1035,7 +1035,7 @@ export default function StudentDashboard() {
           gap: 10px;
           min-height: 100px;
           color: var(--muted);
-          font-size: 11px;
+          font-size: 17px;
           font-weight: 600;
           line-height: 1.7;
         }
@@ -1312,7 +1312,7 @@ export default function StudentDashboard() {
 
         .ad-selected-date strong {
           color: #fff;
-          font-size: 11px;
+          font-size: 17px;
           font-weight: 800;
           line-height: 1.6;
         }
@@ -1401,7 +1401,7 @@ export default function StudentDashboard() {
         .ad-mark-card > p {
           margin: 9px 0 19px;
           color: var(--muted);
-          font-size: 11px;
+          font-size: 17px;
           font-weight: 600;
           line-height: 1.7;
         }
@@ -1415,7 +1415,7 @@ export default function StudentDashboard() {
           border-radius: 12px;
           color: #fff;
           background: var(--navy);
-          font-size: 11px;
+          font-size: 17px;
           font-weight: 850;
           transition: .25s ease;
         }
@@ -1472,7 +1472,7 @@ export default function StudentDashboard() {
           border-radius: 16px;
         }
 
-        .ad-security-copy strong { display: block; color: #fff; font-size: 13px; font-weight: 850; }
+        .ad-security-copy strong { display: block; color: #fff; font-size: 17px; font-weight: 850; }
 
         .ad-security-copy p {
           margin: 6px 0 0;
@@ -1587,7 +1587,7 @@ export default function StudentDashboard() {
         .ad-help-panel p {
           margin: 16px 0;
           color: var(--muted);
-          font-size: 12px;
+          font-size: 18px;
           font-weight: 500;
           line-height: 1.8;
         }
@@ -1601,7 +1601,7 @@ export default function StudentDashboard() {
           background: var(--navy);
           border: none;
           border-radius: 30px;
-          font-size: 11px;
+          font-size: 17px;
           font-weight: 800;
           transition: .2s ease;
         }
@@ -1633,31 +1633,31 @@ export default function StudentDashboard() {
           .ad-top-left, .ad-top-right { gap: 22px; }
           .ad-brand-icon { width: 62px; height: 62px; border-radius: 20px; }
           .ad-brand-copy strong { font-size: 20px; }
-          .ad-brand-copy span { font-size: 13px; margin-top: 4px; }
+          .ad-brand-copy span { font-size: 17px; margin-top: 4px; }
           .ad-breadcrumb { font-size: 17px; margin-left: 28px; }
           .ad-menu-button { width: 56px; height: 56px; border-radius: 17px; }
           .ad-notification { width: 58px; height: 58px; border-radius: 19px; }
           .ad-avatar { width: 60px; height: 60px; font-size: 19px; border-radius: 21px; }
           .ad-notification-dot { width: 12px; height: 12px; top: 11px; right: 12px; }
-          .ad-secure { font-size: 15px; gap: 10px; }
+          .ad-secure { font-size: 17px; gap: 10px; }
 
           .ad-preview { padding: 18px 24px; font-size: 17px; border-radius: 18px; }
 
           .ad-hero { min-height: 380px; padding: 58px 70px; border-radius: 38px; gap: 44px; }
           .ad-hero-copy { max-width: 1050px; }
-          .ad-eyebrow { padding: 11px 19px; font-size: 14px; gap: 12px; }
+          .ad-eyebrow { padding: 11px 19px; font-size: 18px; gap: 12px; }
           .ad-hero h1 { margin: 30px 0 14px; font-size: clamp(46px, 5.4vw, 68px); }
           .ad-hero-description { max-width: 860px; font-size: 19px; }
           .ad-hero-meta { gap: 14px; margin-top: 32px; }
-          .ad-meta-pill { padding: 13px 19px; font-size: 16px; gap: 12px; }
+          .ad-meta-pill { padding: 13px 19px; font-size: 18px; gap: 12px; }
           .ad-hero-art { width: 265px; height: 265px; }
           .ad-hero-ring.two { inset: 26px; }
           .ad-hero-book { width: 150px; height: 150px; border-radius: 42px; }
-          .ad-hero-ribbon { right: 50px; padding: 14px 24px; font-size: 14px; border-radius: 0 0 17px 17px; }
+          .ad-hero-ribbon { right: 50px; padding: 14px 24px; font-size: 18px; border-radius: 0 0 17px 17px; }
           .ad-hero::after { font-size: 38px; }
 
           .ad-section-title { margin-bottom: 26px; }
-          .ad-section-title > div > span { font-size: 14px; padding-left: 40px; margin-bottom: 10px; }
+          .ad-section-title > div > span { font-size: 18px; padding-left: 40px; margin-bottom: 10px; }
           .ad-section-title > div > span::before { width: 30px; }
           .ad-section-title h2 { font-size: 35px; }
           .ad-section-title p { font-size: 17px; margin-top: 8px; }
@@ -1666,9 +1666,9 @@ export default function StudentDashboard() {
           .ad-overview { gap: 25px; margin: 34px 0 50px; }
           .ad-overview-card { min-height: 180px; padding: 30px; gap: 23px; border-radius: 28px; }
           .ad-overview-icon { width: 76px; height: 76px; border-radius: 24px; }
-          .ad-overview-copy span { font-size: 15px; margin-bottom: 9px; }
+          .ad-overview-copy span { font-size: 17px; margin-bottom: 9px; }
           .ad-overview-copy strong { font-size: 26px; }
-          .ad-overview-copy small { font-size: 14px; margin-top: 7px; }
+          .ad-overview-copy small { font-size: 18px; margin-top: 7px; }
           .ad-overview-check { top: 20px; right: 20px; }
 
           .ad-workspace { grid-template-columns: minmax(0, 1.65fr) minmax(430px, .8fr); gap: 34px; }
@@ -1676,73 +1676,73 @@ export default function StudentDashboard() {
           .ad-panel { padding: 36px; border-radius: 30px; }
 
           .ad-routine-heading { margin-bottom: 28px; gap: 16px; }
-          .ad-routine-date { padding: 12px 19px; font-size: 15px; gap: 11px; }
+          .ad-routine-date { padding: 12px 19px; font-size: 17px; gap: 11px; }
           .ad-routine-sections { gap: 21px; }
           .ad-section-card { padding: 24px; border-radius: 24px; }
           .ad-section-card-header { padding: 14px 18px; margin: -8px -8px 10px; border-radius: 16px; }
           .ad-section-card-header strong { font-size: 19px; }
-          .ad-class-count { padding: 8px 14px; font-size: 14px; }
+          .ad-class-count { padding: 8px 14px; font-size: 18px; }
           .ad-class-item { grid-template-columns: 108px minmax(0,1fr); gap: 18px; padding: 22px 0; }
-          .ad-class-time { font-size: 15px; gap: 7px; }
-          .ad-class-time small { font-size: 14px; }
+          .ad-class-time { font-size: 17px; gap: 7px; }
+          .ad-class-time small { font-size: 18px; }
           .ad-class-details strong { font-size: 18px; }
-          .ad-class-details p { font-size: 16px; margin: 8px 0; }
-          .ad-class-details small { font-size: 14px; padding: 7px 12px; border-radius: 10px; }
-          .ad-empty-classes { min-height: 150px; font-size: 16px; gap: 14px; }
+          .ad-class-details p { font-size: 18px; margin: 8px 0; }
+          .ad-class-details small { font-size: 18px; padding: 7px 12px; border-radius: 10px; }
+          .ad-empty-classes { min-height: 150px; font-size: 18px; gap: 14px; }
 
           .ad-date-widget { padding: 36px; border-radius: 30px; }
-          .ad-date-widget-top > span { font-size: 14px; }
+          .ad-date-widget-top > span { font-size: 18px; }
           .ad-date-widget-icon { width: 62px; height: 62px; border-radius: 20px; }
           .ad-date-main { gap: 25px; margin-top: 30px; }
           .ad-date-number { width: 115px; height: 122px; border-radius: 24px; gap: 7px; }
           .ad-date-number strong { font-size: 50px; }
-          .ad-date-number span { font-size: 14px; }
+          .ad-date-number span { font-size: 18px; }
           .ad-date-copy h3 { font-size: 26px; margin-bottom: 9px; }
-          .ad-date-copy p { font-size: 15px; margin-bottom: 7px; }
-          .ad-date-footer { font-size: 15px; margin-top: 30px; padding-top: 22px; gap: 12px; }
+          .ad-date-copy p { font-size: 17px; margin-bottom: 7px; }
+          .ad-date-footer { font-size: 17px; margin-top: 30px; padding-top: 22px; gap: 12px; }
 
           .ad-calendar-panel { padding: 32px; border-radius: 30px; }
           .ad-calendar-header { margin-bottom: 26px; }
-          .ad-calendar-header span { font-size: 14px; }
+          .ad-calendar-header span { font-size: 18px; }
           .ad-calendar-header h3 { font-size: 27px; }
-          .ad-today-button { padding: 11px 18px; font-size: 14px; }
+          .ad-today-button { padding: 11px 18px; font-size: 18px; }
           .ad-calendar-controls { grid-template-columns: 50px minmax(0,1fr) minmax(0,.8fr) 50px; gap: 10px; margin-bottom: 25px; }
           .ad-calendar-controls button { width: 50px; height: 50px; border-radius: 15px; }
-          .ad-calendar-controls select { font-size: 15px; padding: 0 10px; border-radius: 13px; }
+          .ad-calendar-controls select { font-size: 17px; padding: 0 10px; border-radius: 13px; }
           .ad-calendar-grid { gap: 7px; }
-          .ad-calendar-weekdays span { height: 40px; font-size: 14px; }
+          .ad-calendar-weekdays span { height: 40px; font-size: 18px; }
           .ad-calendar-days button, .ad-calendar-blank { border-radius: 15px; }
-          .ad-calendar-days button { font-size: 15px; }
+          .ad-calendar-days button { font-size: 17px; }
           .ad-selected-date { margin-top: 25px; padding: 19px 22px; border-radius: 18px; }
-          .ad-selected-date span { font-size: 14px; margin-bottom: 8px; }
-          .ad-selected-date strong { font-size: 16px; }
+          .ad-selected-date span { font-size: 18px; margin-bottom: 8px; }
+          .ad-selected-date strong { font-size: 18px; }
 
           .ad-marks-section { margin-top: 46px; }
           .ad-marks-grid { gap: 25px; }
           .ad-mark-card { min-height: 340px; padding: 36px; border-radius: 30px; }
           .ad-mark-card::after { width: 225px; height: 225px; right: -95px; bottom: -125px; }
           .ad-mark-icon { width: 76px; height: 76px; margin-bottom: 28px; border-radius: 24px; }
-          .ad-mark-kicker { font-size: 14px; }
+          .ad-mark-kicker { font-size: 18px; }
           .ad-mark-card > strong { font-size: 31px; margin-top: 12px; }
-          .ad-mark-card > p { font-size: 16px; margin: 13px 0 28px; }
-          .ad-mark-action { font-size: 16px; padding: 13px 22px; border-radius: 16px; gap: 12px; }
-          .ad-disclaimer { font-size: 15px; gap: 12px; margin-top: 21px; }
+          .ad-mark-card > p { font-size: 18px; margin: 13px 0 28px; }
+          .ad-mark-action { font-size: 18px; padding: 13px 22px; border-radius: 16px; gap: 12px; }
+          .ad-disclaimer { font-size: 17px; gap: 12px; margin-top: 21px; }
 
           .ad-security { gap: 26px; margin-top: 44px; padding: 32px 38px; border-radius: 28px; }
           .ad-security-icon { width: 76px; height: 76px; border-radius: 24px; }
           .ad-security-copy strong { font-size: 20px; }
-          .ad-security-copy p { font-size: 15px; margin-top: 9px; }
-          .ad-security-badge { font-size: 15px; padding: 13px 20px; gap: 10px; }
+          .ad-security-copy p { font-size: 17px; margin-top: 9px; }
+          .ad-security-badge { font-size: 17px; padding: 13px 20px; gap: 10px; }
 
-          .ad-footer { gap: 22px; margin-top: 40px; padding: 28px 8px 8px; font-size: 15px; }
-          .ad-footer button { font-size: 15px; padding: 13px 22px; gap: 10px; }
+          .ad-footer { gap: 22px; margin-top: 40px; padding: 28px 8px 8px; font-size: 17px; }
+          .ad-footer button { font-size: 17px; padding: 13px 22px; gap: 10px; }
 
           .ad-help-panel { right: 36px; bottom: 36px; width: min(780px, calc(100vw - 72px)); max-height: 80vh; overflow-y: auto; padding: 0 40px 38px; border-radius: 28px; }
           .ad-help-header { margin: 0 -40px; padding: 26px 40px; }
           .ad-help-header h3 { font-size: 29px; }
           .ad-help-close { width: 50px; height: 50px; border-radius: 15px; }
           .ad-help-panel p { font-size: 19px; margin: 26px 0; }
-          .ad-help-done { font-size: 16px; padding: 14px 24px; gap: 10px; }
+          .ad-help-done { font-size: 18px; padding: 14px 24px; gap: 10px; }
         }
 
         @media (min-width: 901px) and (max-width: 1100px) {
@@ -1781,7 +1781,7 @@ export default function StudentDashboard() {
           .ad-overview { gap: 11px; }
           .ad-overview-card { padding: 15px; gap: 11px; }
           .ad-overview-icon { width: 44px; height: 44px; }
-          .ad-overview-copy strong { font-size: 15px; }
+          .ad-overview-copy strong { font-size: 17px; }
         }
 
         /* =========================================
@@ -1793,14 +1793,14 @@ export default function StudentDashboard() {
           .ad-topbar { height: 64px; padding: 0 13px; }
           .ad-top-left, .ad-top-right { gap: 9px; }
           .ad-brand-icon { width: 37px; height: 37px; }
-          .ad-brand-copy strong { font-size: 12px; }
+          .ad-brand-copy strong { font-size: 18px; }
           .ad-brand-copy span { font-size: 8px; }
           .ad-breadcrumb, .ad-secure { display: none; }
           .ad-avatar, .ad-notification { width: 37px; height: 37px; }
 
           .ad-hero { min-height: 0; padding: 27px 21px; border-radius: 20px; }
           .ad-hero h1 { margin-top: 19px; font-size: 32px; }
-          .ad-hero-description { font-size: 11px; }
+          .ad-hero-description { font-size: 17px; }
           .ad-hero-art { display: none; }
           .ad-hero-ribbon { right: 13px; font-size: 8px; }
           .ad-hero-meta { margin-top: 17px; gap: 8px; }
@@ -1808,11 +1808,11 @@ export default function StudentDashboard() {
 
           .ad-overview { grid-template-columns: 1fr; gap: 10px; margin: 17px 0 27px; }
           .ad-overview-card { min-height: 91px; padding: 15px; border-radius: 16px; }
-          .ad-overview-copy strong { font-size: 16px; }
+          .ad-overview-copy strong { font-size: 18px; }
 
           .ad-section-title h2 { font-size: 21px; }
-          .ad-section-title p { font-size: 11px; }
-          .ad-text-link { padding: 8px 12px; font-size: 11px; }
+          .ad-section-title p { font-size: 17px; }
+          .ad-text-link { padding: 8px 12px; font-size: 17px; }
 
           .ad-workspace { gap: 22px; }
           .ad-primary-column, .ad-side-column { gap: 22px; }
@@ -2000,7 +2000,7 @@ export default function StudentDashboard() {
             </div>
 
             <div className="ad-hero-ribbon">
-              ✦ {course.department}
+              âœ¦ {course.department}
             </div>
 
           </section>
@@ -2176,7 +2176,7 @@ export default function StudentDashboard() {
                                     <p>{item.name}</p>
 
                                     <small>
-                                      {item.faculty} · Room {item.room}
+                                      {item.faculty} Â· Room {item.room}
                                     </small>
 
                                   </div>
@@ -2594,7 +2594,7 @@ export default function StudentDashboard() {
           <footer className="ad-footer">
 
             <span>
-              © {today.getFullYear()} DPP Institute
+              Â© {today.getFullYear()} DPP Institute
             </span>
 
             <span>
