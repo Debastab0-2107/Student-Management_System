@@ -746,9 +746,23 @@ SMS_Backend/
 	    "teacherId": "BCA_Faculty_2026_001",
 	    "email": "dpp202526@gmail.com"
 	}
+
+	2. ### this appears on STS Console	
+	====================================
+	FACULTY PASSWORD RESET EMAIL
+	Recipient: dpp202526@gmail.com
+	RESET LINK: http://localhost:5173/reset-password?token=R932FwEyknYvcSWuhZpIrWLvDkQO3zp2lGnonxouivE
+	====================================
+
+	next-->
 	
+<<<<<<< HEAD
+	3. Faculty Reset Password
+	Body → raw → JSON:
+=======
 	2. Faculty Reset Password
 	Body â†’ raw â†’ JSON:
+>>>>>>> origin/main
 	{
 	    "token": "PASTE_RESET_TOKEN_FROM_STS_CONSOLE",
 	    "newPassword": "NewPassword@123"
