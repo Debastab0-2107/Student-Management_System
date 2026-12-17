@@ -1,4 +1,4 @@
-/*
+﻿/*
  * NEWLY CREATED AFTER THE SCRF THING
  *
  * STUDENT LAYOUT
@@ -80,6 +80,22 @@ export default function StudentLayout() {
       document.body.style.overflow = previousOverflow;
     };
   }, [mobileNavOpen]);
+
+  // Intercept browser back navigation so users don't leave the protected
+  // dashboard by accident; show the existing sign-out confirmation instead.
+  useEffect(() => {
+    const marker = { smsGuard: "student" };
+    window.history.pushState(marker, "", window.location.href);
+
+    function handlePopState() {
+      window.history.pushState(marker, "", window.location.href);
+      setLogoutPrompt(true);
+      setMobileNavOpen(false);
+    }
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
 
 // Clear student-side session metadata and return to the student login page.
 function finishLogout() {
@@ -234,7 +250,7 @@ function finishLogout() {
 
           font-size: 12px;
 
-          animation: student-toast-in .3s ease-out;
+          animation: student-toast-in .22s ease-out;
         }
 
         .student-layout-toast > svg {
@@ -289,8 +305,8 @@ function finishLogout() {
           padding: 20px;
 
           background: rgba(17, 24, 43, .52);
-          backdrop-filter: blur(5px);
-          -webkit-backdrop-filter: blur(5px);
+          backdrop-filter: blur(3px);
+          -webkit-backdrop-filter: blur(3px);
         }
 
         .student-layout-modal {
@@ -303,7 +319,7 @@ function finishLogout() {
 
           box-shadow: 0 24px 80px rgba(13, 20, 40, .25);
 
-          animation: student-layout-modal-in .22s ease-out;
+          animation: student-layout-modal-in .18s ease-out;
         }
 
         .student-layout-modal-icon {
@@ -443,3 +459,4 @@ function finishLogout() {
     </StudentLayoutContext.Provider>
   );
 }
+

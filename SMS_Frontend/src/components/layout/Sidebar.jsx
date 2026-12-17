@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   LogOut,
   Megaphone,
+  ListTodo,
   Sparkles,
   UserRound,
   X,
@@ -37,6 +38,7 @@ const NAV_GROUPS = [
         icon: BookOpen,
       },
       { label: "Announcements", to: "/student/notices", icon: Megaphone },
+      { label: "To-Do List", to: "/student/todo-list", icon: ListTodo },
     ],
   },
   {

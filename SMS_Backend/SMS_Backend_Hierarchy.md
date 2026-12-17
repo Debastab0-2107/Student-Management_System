@@ -1,84 +1,188 @@
-### Project Hierarchy
-	src/main/java/com/yourproject/studentmanagement/
-	│
-	├── StudentManagementApplication.java
-	│
-	├── config/
-	│   ├── SecurityConfig.java
-	│   ├── JwtConfig.java
-	│   └── RestClientConfig.java
-	│
-	├── controller/
-	│   ├── AuthController.java
-	│   ├── AdminController.java
-	│   ├── FacultyController.java
-	│   ├── StudentController.java
-	│   │
-	│   └── FacultyCaMarksController.java       ← YOUR OCR entry point
-	│
-	├── service/
-	│   ├── AuthService.java
-	│   ├── AdminService.java
-	│   ├── FacultyService.java
-	│   ├── StudentService.java
-	│   │
-	│   └── CaMarksOcrService.java              ← YOUR service interface
-	│
-	├── service/
-	│   └── impl/
-	│       ├── AuthServiceImpl.java
-	│       ├── AdminServiceImpl.java
-	│       ├── FacultyServiceImpl.java
-	│       ├── StudentServiceImpl.java
-	│       │
-	│       └── CaMarksOcrServiceImpl.java      ← YOUR implementation
-	│
-	├── dao/
-	│   ├── StudentDao.java
-	│   ├── FacultyDao.java
-	│   ├── MarksDao.java
-	│   ├── SubjectDao.java
-	│   │
-	│   └── CaMarksOcrDao.java                  ← OCR staging data
-	│
-	├── dao/
-	│   └── impl/
-	│       ├── StudentDaoImpl.java
-	│       ├── FacultyDaoImpl.java
-	│       ├── MarksDaoImpl.java
-	│       ├── SubjectDaoImpl.java
-	│       │
-	│       └── CaMarksOcrDaoImpl.java
-	│
-	├── model/
-	│   ├── Student.java
-	│   ├── Faculty.java
-	│   ├── Subject.java
-	│   ├── Marks.java
-	│   │
-	│   └── CaMarksOcrResult.java               ← OCR result/staging model
-	│
-	├── dto/
-	│   ├── request/
-	│   │   ├── LoginRequest.java
-	│   │   └── CaMarksOcrRequest.java
-	│   │
-	│   └── response/
-	│       ├── LoginResponse.java
-	│       ├── CaMarksOcrResponse.java
-	│       └── ApiResponse.java
-	│
-	├── client/
-	│   └── OcrMicroserviceClient.java           ← Calls Python service
-	│
-	├── exception/
-	│   ├── GlobalExceptionHandler.java
-	│   ├── OcrServiceException.java
-	│   └── FileValidationException.java
-	│
-	└── util/
-	    ├── FileValidator.java
-	    └── JwtUtil.java
+## Project Structure (actual)
+
+```text
+SMS_Backend/
+|-- pom.xml
+|-- mvnw / mvnw.cmd
+|-- SQLQuery.md
+|-- URL.md
+|-- SMS_Backend_Hierarchy.md
+\-- src/
+    |-- main/
+    |   |-- java/com/example/demo/
+    |   |   |-- DemoApplication.java
+    |   |   |
+    |   |   |-- config/
+    |   |   |   |-- SecurityConfig.java
+    |   |   |   |-- HibernateConfig.java
+    |   |   |   |-- CorsConfig.java
+    |   |   |   |-- PasswordConfig.java
+    |   |   |   \-- WebMvcConfig.java
+    |   |   |
+    |   |   |-- Controller/
+    |   |   |   |-- AdminController.java
+    |   |   |   |-- AdminCAMarksController.java
+    |   |   |   |-- AdminTodoController.java
+    |   |   |   |-- AuthController.java
+    |   |   |   |-- CAMarksController.java
+    |   |   |   |-- EnvTestController.java
+    |   |   |   |-- FacultyCAMarksController.java
+    |   |   |   |-- FacultyController.java
+    |   |   |   |-- FacultyPasswordResetController.java
+    |   |   |   |-- FacultyStudentController.java
+    |   |   |   |-- FacultyTodoController.java
+    |   |   |   |-- GitTestController1.java
+    |   |   |   |-- MarksController.java
+    |   |   |   |-- SemesterResultAdminController.java
+    |   |   |   |-- StudentController.java
+    |   |   |   |-- StudentTodoController.java
+    |   |   |   |-- SubjectController.java
+    |   |   |   |-- SubjectTeacherAssignmentController.java
+    |   |   |   |-- TeacherAuthController.java
+    |   |   |   |-- TeacherCredentialController.java
+    |   |   |   |-- TeacherPasswordController.java
+    |   |   |   \-- TeacherProfileController.java
+    |   |   |
+    |   |   |-- dao/
+    |   |   |   |-- AdminCredentialsDao.java
+    |   |   |   |-- AdminTodoTaskDao.java
+    |   |   |   |-- CAMarksDao.java
+    |   |   |   |-- FacultyDao.java
+    |   |   |   |-- FacultyPasswordResetDao.java
+    |   |   |   |-- FacultyTodoTaskDao.java
+    |   |   |   |-- MarksDao.java
+    |   |   |   |-- StudentDao.java
+    |   |   |   |-- StudentTodoTaskDao.java
+    |   |   |   |-- SubjectDao.java
+    |   |   |   \-- SubjectTeacherAssignmentDao.java
+    |   |   |
+    |   |   |-- daoimpl/
+    |   |   |   |-- AdminCredentialsDaoImpl.java
+    |   |   |   |-- AdminTodoTaskDaoImpl.java
+    |   |   |   |-- CAMarksDaoImpl.java
+    |   |   |   |-- FacultyDaoImpl.java
+    |   |   |   |-- FacultyPasswordResetDaoImpl.java
+    |   |   |   |-- FacultyTodoTaskDaoImpl.java
+    |   |   |   |-- MarksDaoImpl.java
+    |   |   |   |-- StudentDaoImpl.java
+    |   |   |   |-- StudentTodoTaskDaoImpl.java
+    |   |   |   |-- SubjectDaoImpl.java
+    |   |   |   \-- SubjectTeacherAssignmentDaoImpl.java
+    |   |   |
+    |   |   |-- service/
+    |   |   |   |-- AdminTodoTaskService.java
+    |   |   |   |-- AuthService.java
+    |   |   |   |-- CAMarksService.java
+    |   |   |   |-- ExcelService.java
+    |   |   |   |-- FacultyCAService.java
+    |   |   |   |-- FacultyEmailService.java
+    |   |   |   |-- FacultyPasswordResetService.java
+    |   |   |   |-- FacultyTodoTaskService.java
+    |   |   |   |-- ResultService.java
+    |   |   |   |-- SemesterResultService.java
+    |   |   |   |-- StudentTodoTaskService.java
+    |   |   |   |-- SubjectService.java
+    |   |   |   \-- SubjectTeacherAssignmentService.java
+    |   |   |
+    |   |   |-- serviceimpl/
+    |   |   |   |-- AdminTodoTaskServiceImpl.java
+    |   |   |   |-- AuthServiceImpl.java
+    |   |   |   |-- CAMarksServiceImpl.java
+    |   |   |   |-- ExcelServiceImpl.java
+    |   |   |   |-- FacultyCAServiceImpl.java
+    |   |   |   |-- FacultyEmailServiceImpl.java
+    |   |   |   |-- FacultyPasswordResetServiceImpl.java
+    |   |   |   |-- FacultyTodoTaskServiceImpl.java
+    |   |   |   |-- ResultServiceImpl.java
+    |   |   |   |-- SemesterResultServiceImpl.java
+    |   |   |   |-- StudentTodoTaskServiceImpl.java
+    |   |   |   |-- SubjectServiceImpl.java
+    |   |   |   \-- SubjectTeacherAssignmentServiceImpl.java
+    |   |   |
+    |   |   |-- model/
+    |   |   |   |-- AdminCredentials.java
+    |   |   |   |-- AdminTodoTask.java
+    |   |   |   |-- CAMarks.java
+    |   |   |   |-- Faculty.java
+    |   |   |   |-- FacultyPasswordReset.java
+    |   |   |   |-- FacultyTodoTask.java
+    |   |   |   |-- Marks.java
+    |   |   |   |-- Student.java
+    |   |   |   |-- StudentSemesterResult.java
+    |   |   |   |-- StudentSubjectResult.java
+    |   |   |   |-- StudentTodoTask.java
+    |   |   |   |-- Subject.java
+    |   |   |   \-- SubjectTeacherAssignment.java
+    |   |   |
+    |   |   |-- dto/
+    |   |   |   |-- request/
+    |   |   |   |   |-- AdminChangePasswordRequest.java
+    |   |   |   |   |-- AdminTodoRequest.java
+    |   |   |   |   |-- AdminTodoStatusRequest.java
+    |   |   |   |   |-- BatchDeactivationRequest.java
+    |   |   |   |   |-- BatchPromotionRequest.java
+    |   |   |   |   |-- ChangePasswordRequest.java
+    |   |   |   |   |-- FacultyDeactivateExcelRow.java
+    |   |   |   |   |-- FacultyExcelRow.java
+    |   |   |   |   |-- FacultyTodoRequest.java
+    |   |   |   |   |-- LoginRequest.java
+    |   |   |   |   |-- SemesterResultExcelRow.java
+    |   |   |   |   |-- StudentExcelRow.java
+    |   |   |   |   |-- StudentLoginRequest.java
+    |   |   |   |   |-- StudentProfileUpdateRequest.java
+    |   |   |   |   |-- StudentTodoRequest.java
+    |   |   |   |   |-- SubjectExcelRow.java
+    |   |   |   |   \-- UniversityIdentifierExcelRow.java
+    |   |   |   \-- response/
+    |   |   |       |-- AdminTodoResponse.java
+    |   |   |       |-- ApiResponse.java
+    |   |   |       |-- FacultyCAStudentResponse.java
+    |   |   |       |-- FacultyStudentResponse.java
+    |   |   |       |-- FacultyTodoResponse.java
+    |   |   |       |-- FacultyTodoSummaryResponse.java
+    |   |   |       |-- LoginResponse.java
+    |   |   |       |-- StudentResultResponse.java
+    |   |   |       |-- StudentTodoResponse.java
+    |   |   |       |-- StudentTodoSummaryResponse.java
+    |   |   |       \-- SubjectTeacherAssignmentResponse.java
+    |   |   |
+    |   |   |-- Security/
+    |   |   |   |-- JwtAuthenticationFilter.java
+    |   |   |   |-- JwtUtil.java
+    |   |   |   \-- ... (security helpers)
+    |   |   |
+    |   |   |-- exception/
+    |   |   |   \-- ... (global/validation exception handlers)
+    |   |   |
+    |   |   |-- util/
+    |   |   |   \-- ... (utility helpers)
+    |   |   |
+    |   |   \-- POJO/
+    |   |       \-- ... (plain objects / helper payload classes)
+    |   |
+    |   \-- resources/
+    |       |-- application.properties
+    |       |-- AdminCredentials.hbm.xml
+    |       |-- AdminTodoTask.hbm.xml
+    |       |-- CAMarks.hbm.xml
+    |       |-- Faculty.hbm.xml
+    |       |-- FacultyTodoTask.hbm.xml
+    |       |-- Marks.hbm.xml
+    |       |-- Student.hbm.xml
+    |       |-- StudentSemesterResult.hbm.xml
+    |       |-- StudentSubjectResult.hbm.xml
+    |       |-- StudentTodoTask.hbm.xml
+    |       |-- Subject.hbm.xml
+    |       \-- SubjectTeacherAssignment.hbm.xml
+    |
+    \-- test/
+        \-- java/com/example/demo/
+            \-- ... (tests)
+```
+
+> Note: The tree above is a practical project map (key files/folders). Some helper files inside `Security/`, `exception/`, `util/`, and `POJO/` are grouped for readability.
+
+---
 	    
 ### Project GitHub Link
 	https://github.com/Debastab0-2107/Student-Management_System
@@ -113,7 +217,7 @@
 	
 ### faculty[visiting] upload process through admin's JWT token [Priyanshu]
 	POST:	http://localhost:8080/admin/faculty/visiting
-	Body → raw → JSON, containing teacherId, name, phoneNumber, and deptId.
+	Body â†’ raw â†’ JSON, containing teacherId, name, phoneNumber, and deptId.
 	JSON Request Body:
 	{
 	  "teacherId": "TEST_VF_2026_003",
@@ -390,10 +494,10 @@
 	3. Modify SubjectTeacherAssignmentServiceImpl.java
 
 ### Test those  [Priyanshu, 16/11/26, 01:10pm]
-	Test 1 — Correct teacher, active assignment, correct semester
-	Test 2 — Correct teacher, unassigned subject
-	Test 3 — Correct teacher, deactivated assignment
-	Test 4 — Verify inactive faculty cannot upload marks
+	Test 1 â€” Correct teacher, active assignment, correct semester
+	Test 2 â€” Correct teacher, unassigned subject
+	Test 3 â€” Correct teacher, deactivated assignment
+	Test 4 â€” Verify inactive faculty cannot upload marks
 
 ### Problem2: Verify student belongs to the selected semester. [Priyanshu, 16/11/26, 05:55pm]
 ### Problem3: Verify subject belongs to the selected semester. [Priyanshu, 16/11/26, 06:16pm]
@@ -404,7 +508,7 @@
 ### [Debastab, 18/11/26, 10:10pm] Changong for viewing of student list
     1. modified : SMS_Backend/src/main/java/com/example/demo/Controller/AdminController.java in getAllStudents() 
     
-### [Debastab, 19/11/26, 5:10pm] Subject–Faculty Assignment Management: Excel-Based Assignment and UI-Based Update/Delete
+### [Debastab, 19/11/26, 5:10pm] Subjectâ€“Faculty Assignment Management: Excel-Based Assignment and UI-Based Update/Delete
     CREATED :SMS_Backend/src/main/java/com/example/demo/dto/response--SubjectTeacherAssignmentResponse class 
     ADDED :SMS_Backend/src/main/java/com/example/demo/dao/SubjectTeacherAssignmentDao.java--getActiveAssignments() 
     ADDED :SMS_Backend/src/main/java/com/example/demo/daoimpl/SubjectTeacherAssignmentDaoImpl.java--getActiveAssignments() 
@@ -567,7 +671,6 @@
 	4. update SemesterResultServiceImpl.java Replaced the complete normalizeSemester() method
 	
 ### testing done till single user perspective [Priyanshu, 08/12/26, 04:20am]
-<<<<<<< HEAD
 	
 ### listen one thing that i finally understand, just agree either clarify clearly [Priyanshu, 09/12/26, 01:28am]
 	1. teacher1 login- under a clear new request[teacher1 credentials]
@@ -584,7 +687,6 @@
 	1. POST http://localhost:8080/auth/teacher/login
 	2. GET http://localhost:8080/faculty/results?courseId=BCA	or MCA
 	
-=======
 
 
 ### JUST MAKING THE URL ca-marks toi internal-marks [Debastab, 12/12/26, 12:20am]
@@ -593,7 +695,6 @@
 	3. FacultyStudentController.java
 	4. StudentController.java
 	5. AdminCAMarksController.java
->>>>>>> origin/main
 	
 ### The purpose of the faculty_password_reset_tokens table is to temporarily store password-reset requests for faculty members without changing the existing faculty login or credential tables. [Priyanshu, 13/12/26, 09:35pm]
 	
@@ -640,14 +741,14 @@
 	
 ### Console-based forgot & reset is implemented and tested [Priyanshu, 14/12/26, 03:03am]
 	1. Faculty Forgot Password
-	Body → raw → JSON:
+	Body â†’ raw â†’ JSON:
 	{
 	    "teacherId": "BCA_Faculty_2026_001",
 	    "email": "dpp202526@gmail.com"
 	}
 	
 	2. Faculty Reset Password
-	Body → raw → JSON:
+	Body â†’ raw â†’ JSON:
 	{
 	    "token": "PASTE_RESET_TOKEN_FROM_STS_CONSOLE",
 	    "newPassword": "NewPassword@123"
@@ -666,3 +767,93 @@ Your application was trying to connect to Gmail's SMTP server, but Gmail rejecte
 	3. Two-Step Verification not enabled on the Google account.
 	4. Incorrect spring.mail.username or spring.mail.password environment variables.
 	5. Incorrect SMTP configuration.
+
+## Personal To-Do List Module (Admin / Faculty / Student)
+
+> Last updated: 2026-03-15 (manual MySQL SQL executed by user for all todo tables; no DB-changing SQL executed by agent)
+
+### 1) Admin To-Do (added first) — [ DEABSTAB OPENCODE 2026-03-15]
+**Scope/ownership**
+- Admin-only personal todo module (owner = authenticated admin username from Authentication.getName()).
+- All CRUD/status/delete operations are scoped by dmin_username + todo_id (no owner from frontend).
+- Endpoints are under /admin/todos (already protected by existing ADMIN security rule).
+
+**Backend (layered, native Hibernate XML)**
+- Model: model/AdminTodoTask.java
+- Hibernate mapping: 
+esources/AdminTodoTask.hbm.xml (dmin_todo_task)
+- DAO: dao/AdminTodoTaskDao.java -> daoimpl/AdminTodoTaskDaoImpl.java (SessionFactory/HQL, owner-scoped)
+- Service: service/AdminTodoTaskService.java -> serviceimpl/AdminTodoTaskServiceImpl.java (validation/defaults/status rules)
+- Controller: Controller/AdminTodoController.java (/admin/todos)
+- DTOs: dto/request/AdminTodoRequest.java, dto/request/AdminTodoStatusRequest.java, dto/response/AdminTodoResponse.java
+
+**Frontend (Admin section)**
+- Page: SMS_Frontend/src/pages/admin/AdminTodoList.jsx
+- Route: /admin/todo-list in SMS_Frontend/src/App.jsx (admin protected route)
+- Navigation/UI: "To-Do List" nav item in SMS_Frontend/src/components/admin/AdminLayout.jsx and dashboard card in SMS_Frontend/src/pages/admin/AdminDashboard.jsx
+
+**DB (manual SQL)**
+- dmin_todo_task SQL prepared in SMS_Backend/SQLQuery.md and user-confirmed executed in MySQL CLI.
+
+---
+
+### 2) Faculty To-Do (added) — [DEABSTAB OPENCODE 2026-03-15]
+**Scope/ownership**
+- Personal todo module for **Faculty** (works for both **Permanent** and **Visiting** faculty; same TEACHER auth flow).
+- Owner = authenticated 	eacher_id from Authentication.getName() (JWT subject). No owner accepted from client.
+- All CRUD/complete/reopen/delete queries scoped by 	eacher_id + todo_id.
+- Endpoints under /faculty/todos (protected by existing /faculty/** -> TEACHER rule).
+
+**Backend (layered, native Hibernate XML)**
+- Model: model/FacultyTodoTask.java
+- Hibernate mapping: 
+esources/FacultyTodoTask.hbm.xml (aculty_todo_task, includes completed_at)
+- DAO: dao/FacultyTodoTaskDao.java -> daoimpl/FacultyTodoTaskDaoImpl.java (owner-scoped filters/search/sort/summary)
+- Service: service/FacultyTodoTaskService.java -> serviceimpl/FacultyTodoTaskServiceImpl.java (validation/defaults/status + completed_at rules)
+- Controller: Controller/FacultyTodoController.java (/faculty/todos)
+- DTOs: dto/request/FacultyTodoRequest.java, dto/response/FacultyTodoResponse.java, dto/response/FacultyTodoSummaryResponse.java
+- Config registration: config/HibernateConfig.java registers FacultyTodoTask.hbm.xml (kept hibernate.hbm2ddl.auto=none)
+
+**Frontend (Faculty section; both faculty types)**
+- Page: SMS_Frontend/src/pages/faculty/FacultyTodoList.jsx (real API integration)
+- Routes (protected, role + faculty type): /faculty/permanent/todo-list, /faculty/visiting/todo-list in SMS_Frontend/src/App.jsx
+- Navigation/UI: "To-Do List" dashboard card + navigation handling in SMS_Frontend/src/pages/faculty/FacultyDashboard.jsx (	odo -> ${facultyBase}/todo-list)
+
+**DB (manual SQL)**
+- aculty_todo_task SQL (CREATE TABLE + indexes + FK to aculty.teacher_id + checks) added to SMS_Backend/SQLQuery.md; user-confirmed executed in MySQL CLI.
+
+---
+
+### 3) Student To-Do (added) — [DEABSTAB OPENCODE 2026-03-15]
+**Scope/ownership**
+- Personal todo module for **Student**.
+- Owner = authenticated student_id from Authentication.getName() (JWT subject). No owner accepted from client.
+- All CRUD/complete/reopen/delete queries scoped by student_id + todo_id.
+- Endpoints under /student/todos (protected by existing /student/** -> STUDENT rule).
+
+**Backend (layered, native Hibernate XML)**
+- Model: model/StudentTodoTask.java
+- Hibernate mapping: 
+esources/StudentTodoTask.hbm.xml (student_todo_task, includes completed_at)
+- DAO: dao/StudentTodoTaskDao.java -> daoimpl/StudentTodoTaskDaoImpl.java (owner-scoped filters/search/sort/summary)
+- Service: service/StudentTodoTaskService.java -> serviceimpl/StudentTodoTaskServiceImpl.java (validation/defaults/status + completed_at rules)
+- Controller: Controller/StudentTodoController.java (/student/todos)
+- DTOs: dto/request/StudentTodoRequest.java, dto/response/StudentTodoResponse.java, dto/response/StudentTodoSummaryResponse.java
+- Config registration: config/HibernateConfig.java registers StudentTodoTask.hbm.xml (kept hibernate.hbm2ddl.auto=none)
+
+**Frontend (Student section)**
+- Page: SMS_Frontend/src/pages/student/StudentTodoList.jsx (real API integration)
+- Route (protected, inside StudentLayout): /student/todo-list in SMS_Frontend/src/App.jsx
+- Navigation/UI: "To-Do List" item added in SMS_Frontend/src/components/layout/Sidebar.jsx
+
+**DB (manual SQL)**
+- student_todo_task SQL (CREATE TABLE + indexes + FK to student.student_id + checks) added to SMS_Backend/SQLQuery.md; user-confirmed executed in MySQL CLI.
+
+---
+
+### 4) Common notes (all To-Do modules)
+- Architecture preserved: Model -> Hibernate XML Mapping -> DAO -> DAOImpl -> Service -> ServiceImpl -> Controller (no Spring Data JPA / no annotation entity mapping).
+- Security preserved: cookie JWT (sms_token) + CSRF (XSRF-TOKEN / X-XSRF-TOKEN), no JWT in browser storage, no auth/CSRF bypass.
+- DB changes were **manual only** (SQL in SQLQuery.md); agent did not execute DB-changing SQL.
+- Validation status (2026-03-15): backend compile PASS (mvnw -q -DskipTests compile), frontend build PASS (
+pm run build).

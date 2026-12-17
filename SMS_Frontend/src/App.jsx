@@ -28,6 +28,8 @@ import ContactPage from "./pages/contact/ContactPage";
 import StudentLogin from "./pages/auth/StudentLogin";
 import AdminLogin from "./pages/auth/AdminLogin";
 import FacultyLogin from "./pages/auth/FacultyLogin";
+import ForgotPassword from "./pages/auth/ForgotPassword";
+import VerifyOtp from "./pages/auth/VerifyOtp";
 
 // STUDENT PAGES
 import StudentDashboard from "./pages/student/StudentDashboard";
@@ -47,6 +49,7 @@ import FacultyManagement from "./pages/admin/FacultyManagement";
 import AdminChangePassword from "./pages/admin/AdminChangePassword";
 import AdminSectionPlaceholder from "./pages/admin/AdminSectionPlaceholder";
 import SubjectManagement from "./pages/admin/SubjectManagement";
+import AdminTodoList from "./pages/admin/AdminTodoList";
 
 import StudentManagement, {
   StudentList,
@@ -61,6 +64,8 @@ import AdminCAMarks from "./pages/admin/AdminCAMarks";
 import FacultyDashboard from "./pages/faculty/FacultyDashboard";
 import FacultyProfile from "./pages/faculty/FacultyProfile";
 import FacultyNotices from "./pages/faculty/FacultyNotices";
+import FacultyTodoList from "./pages/faculty/FacultyTodoList";
+import StudentTodoList from "./pages/student/StudentTodoList";
 import FacultyRoutine from "./pages/faculty/FacultyRoutine";
 import FacultyStudents from "./pages/faculty/FacultyStudents";
 import FacultySemesterResults from "./pages/faculty/FacultySemesterResults";
@@ -78,6 +83,8 @@ export default function App() {
       <Route path="/login/student" element={<StudentLogin />} />
       <Route path="/login/admin" element={<AdminLogin />} />
       <Route path="/login/faculty" element={<FacultyLogin />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/verify-otp" element={<VerifyOtp />} />
 
       {/* STUDENT ROUTES */}
       <Route
@@ -100,6 +107,7 @@ export default function App() {
         <Route path="notices" element={<Announcements />} />
         <Route path=":feature" element={<StudentFeaturePage />} />
         <Route path="internal-marks" element={<StudentCAResult />} />
+        <Route path="todo-list" element={<StudentTodoList />} />
       </Route>
 
       {/* ADMIN ROUTES */}
@@ -131,6 +139,7 @@ export default function App() {
         <Route path="faculty" element={<FacultyManagement />} />
         <Route path="password" element={<AdminChangePassword />} />
         <Route path="subjects" element={<SubjectManagement />} />
+        <Route path="todo-list" element={<AdminTodoList />} />
 
         <Route
           path="university"
@@ -162,6 +171,15 @@ export default function App() {
         element={
           <ProtectedRoute role="TEACHER" facultyType="PERMANENT">
             <FacultyNotices />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/faculty/permanent/todo-list"
+        element={
+          <ProtectedRoute role="TEACHER" facultyType="PERMANENT">
+            <FacultyTodoList />
           </ProtectedRoute>
         }
       />
@@ -227,6 +245,15 @@ export default function App() {
         element={
           <ProtectedRoute role="TEACHER" facultyType="VISITING">
             <FacultyNotices />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/faculty/visiting/todo-list"
+        element={
+          <ProtectedRoute role="TEACHER" facultyType="VISITING">
+            <FacultyTodoList />
           </ProtectedRoute>
         }
       />

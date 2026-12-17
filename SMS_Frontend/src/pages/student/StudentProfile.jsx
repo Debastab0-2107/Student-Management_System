@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -1861,7 +1861,7 @@ function ProfileStyles() {
           0 2px 7px rgba(32,41,69,.025),
           inset 0 1px 0 rgba(255,255,255,.95);
 
-        backdrop-filter: blur(12px);
+        backdrop-filter: blur(8px);
 
         animation: sp-rise-in .65s ease both;
 
@@ -3168,7 +3168,7 @@ function ProfileStyles() {
 
         transform-origin: left;
 
-        animation: sp-progress 1.1s linear both;
+        animation: sp-progress  0.4s linear both;
       }
 
       /* ============================================= */

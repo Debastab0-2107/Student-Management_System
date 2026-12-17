@@ -1,5 +1,12 @@
 # STS / Eclipse
 .metadata/
 
+
+# OpenCode local skills/config
+.opencode/
+.agents/
+
+
 *.pptx
 *.ppt
+
