@@ -871,3 +871,9 @@ esources/StudentTodoTask.hbm.xml (student_todo_task, includes completed_at)
 - DB changes were **manual only** (SQL in SQLQuery.md); agent did not execute DB-changing SQL.
 - Validation status (2026-03-15): backend compile PASS (mvnw -q -DskipTests compile), frontend build PASS (
 pm run build).
+
+
+### We moved SQL/JdbcTemplate code from the Service layer into the DAO layer to follow your project's architecture properly. [Priyanshu, 18/12/26, 04:20am]
+	--Update FacultyPasswordResetDao.java
+	--Update FacultyPasswordResetDaoImpl.java
+	--Update FacultyPasswordResetServiceImpl.java
