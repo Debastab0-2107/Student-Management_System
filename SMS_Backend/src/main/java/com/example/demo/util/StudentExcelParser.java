@@ -100,9 +100,7 @@ public class StudentExcelParser {
             /*
              * Validate the required headers.
              */
-            validateHeaders(
-                    headerRow,
-                    formatter);
+            validateHeaders(headerRow,formatter);
 
             /*
              * Read student data starting from row 1.
@@ -111,15 +109,12 @@ public class StudentExcelParser {
                  rowIndex <= sheet.getLastRowNum();
                  rowIndex++) {
 
-                Row row =
-                        sheet.getRow(rowIndex);
+                Row row = sheet.getRow(rowIndex);
 
                 /*
                  * Ignore completely empty rows.
                  */
-                if (isEmptyRow(
-                        row,
-                        formatter)) {
+                if (isEmptyRow(row, formatter)) {
 
                     continue;
                 }
@@ -156,6 +151,20 @@ public class StudentExcelParser {
                                 row,
                                 4,
                                 formatter);
+                String email =
+                        getCellValue(
+                                row,
+                                5,
+                                formatter);
+                
+                if (email.isEmpty()
+                        || !email.matches(
+                            "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
+
+                    throw new IllegalArgumentException(
+                            "Invalid or missing email at Excel row "
+                                    + (rowIndex + 1));
+                }
 
                 /*
                  * Convert the Excel row into our DTO.
@@ -166,7 +175,8 @@ public class StudentExcelParser {
                                 name,
                                 phoneNumber,
                                 courseId,
-                                sessionId);
+                                sessionId,
+                                email);
 
                 students.add(studentExcelRow);
             }
@@ -198,7 +208,8 @@ public class StudentExcelParser {
                 "name",
                 "phoneNumber",
                 "courseId",
-                "sessionId"
+                "sessionId",
+                "email"
         };
 
         for (int index = 0;
@@ -223,6 +234,7 @@ public class StudentExcelParser {
                                 + ", Found: "
                                 + actualHeader);
             }
+            
         }
     }
 
@@ -243,8 +255,7 @@ public class StudentExcelParser {
             return "";
         }
 
-        Cell cell =
-                row.getCell(columnIndex);
+        Cell cell = row.getCell(columnIndex);
 
         if (cell == null) {
             return "";
@@ -271,7 +282,7 @@ public class StudentExcelParser {
         }
 
         for (int columnIndex = 0;
-             columnIndex < 5;
+             columnIndex < 6;
              columnIndex++) {
 
             String value =

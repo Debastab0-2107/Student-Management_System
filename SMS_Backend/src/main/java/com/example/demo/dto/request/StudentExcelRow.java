@@ -26,6 +26,7 @@ public class StudentExcelRow {
     private String phoneNumber;
     private String courseId;
     private String sessionId;
+    private String email;
 
     /**
      * Default constructor.
@@ -52,13 +53,15 @@ public class StudentExcelRow {
             String name,
             String phoneNumber,
             String courseId,
-            String sessionId) {
+            String sessionId,
+            String email) {
 
         this.studentId = studentId;
         this.name = name;
         this.phoneNumber = phoneNumber;
         this.courseId = courseId;
         this.sessionId = sessionId;
+        this.email = email;
     }
 
     /**
@@ -150,6 +153,16 @@ public class StudentExcelRow {
     public void setSessionId(String sessionId) {
         this.sessionId = sessionId;
     }
+    
+ // Returns the student's email
+    public String getEmail() {
+        return email;
+    }
+
+    // Sets the student's email
+    public void setEmail(String email) {
+        this.email = email;
+    }
 
     /**
      * Returns a safe textual representation of this Excel row.
@@ -166,6 +179,7 @@ public class StudentExcelRow {
                 + ", phoneNumber=" + phoneNumber
                 + ", courseId=" + courseId
                 + ", sessionId=" + sessionId
+                + ", email=" + email
                 + "]";
     }
 }

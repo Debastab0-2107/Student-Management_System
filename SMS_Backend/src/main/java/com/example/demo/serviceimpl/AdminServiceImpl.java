@@ -139,11 +139,13 @@ public class AdminServiceImpl implements AdminService {
 
                 student.setSessionId(
                         row.getSessionId());
+                
+                student.setEmail(row.getEmail());
 
                 /*
                  * Student-editable fields start empty.
                  */
-                student.setEmail("");
+                
                 student.setDateOfBirth("");
 
                 student.setFatherName("");
