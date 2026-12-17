@@ -341,3 +341,192 @@
 	
 ### Hibernate generates a query that MySQL cannot execute. [Priyanshu, 08/12/26, 03:56am]
 	-- ALTER TABLE student ADD COLUMN token_version BIGINT NOT NULL DEFAULT 0;
+	
+### Admin-only To-Do List (Admin task ownership by authenticated admin username) [Debastab OpenCode, 15/12/2026]
+	-- CONFIRMED EXECUTED BY USER in MySQL CLI on mca_student_management.
+	-- Reason for corrected collation: admin_credentials.username is utf8mb4_unicode_ci.
+
+	START TRANSACTION;
+
+	CREATE TABLE IF NOT EXISTS admin_todo_task (
+	    todo_id        BIGINT       NOT NULL AUTO_INCREMENT,
+	    admin_username VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+	    title          VARCHAR(255) NOT NULL,
+	    description    TEXT         NULL,
+	    priority       VARCHAR(20)  NOT NULL DEFAULT 'MEDIUM',
+	    status         VARCHAR(20)  NOT NULL DEFAULT 'PENDING',
+	    due_date       DATE         NULL,
+	    created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	    updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+	    CONSTRAINT pk_admin_todo_task PRIMARY KEY (todo_id),
+
+	    CONSTRAINT fk_admin_todo_task_admin
+	        FOREIGN KEY (admin_username)
+	        REFERENCES admin_credentials(username)
+	        ON DELETE CASCADE
+	        ON UPDATE CASCADE,
+
+	    CONSTRAINT chk_admin_todo_task_status
+	        CHECK (status IN ('PENDING', 'COMPLETED')),
+
+	    CONSTRAINT chk_admin_todo_task_priority
+	        CHECK (priority IN ('LOW', 'MEDIUM', 'HIGH'))
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+	CREATE INDEX idx_admin_todo_task_admin_username ON admin_todo_task (admin_username);
+	CREATE INDEX idx_admin_todo_task_admin_status ON admin_todo_task (admin_username, status);
+	CREATE INDEX idx_admin_todo_task_admin_due_date ON admin_todo_task (admin_username, due_date);
+	CREATE INDEX idx_admin_todo_task_admin_created_at ON admin_todo_task (admin_username, created_at);
+
+	-- Verification queries (run after execution)
+	-- DESCRIBE admin_todo_task;
+	-- SHOW INDEX FROM admin_todo_task;
+
+### Faculty + Student Personal To-Do List (Personal Task Tables) [OpenCode, 15/03/2026 | Date/Time stamp: 2026-03-15, manual MySQL CLI run confirmed by user]
+	-- STATUS: CONFIRMED EXECUTED BY USER in MySQL CLI (database: mca_student_management).
+	-- PURPOSE:
+	--   1) Create faculty_todo_task (owner = faculty.teacher_id, works for Permanent + Visiting faculty)
+	--   2) Create student_todo_task (owner = student.student_id)
+	-- IMPORTANT:
+	--   - Run manually in MySQL CLI only. DO NOT run via application startup / Hibernate ddl-auto.
+	--   - Keep collation as utf8mb4_unicode_ci to match existing faculty/student tables.
+
+	-- ============================================================
+	-- STEP 0 (PRE-CHECKS) - Run first (read-only)
+	-- ============================================================
+	-- Confirm you are on the correct DB and owner columns/collations match:
+	-- SELECT DATABASE();
+	-- SHOW CREATE TABLE faculty;
+	-- SHOW CREATE TABLE student;
+	-- SHOW FULL COLUMNS FROM faculty LIKE 'teacher_id';
+	-- SHOW FULL COLUMNS FROM student LIKE 'student_id';
+	--
+	-- Expected owner keys:
+	--   faculty.teacher_id  VARCHAR(50) PRIMARY KEY (utf8mb4_unicode_ci)
+	--   student.student_id  VARCHAR(50) PRIMARY KEY (utf8mb4_unicode_ci)
+
+	-- ============================================================
+	-- OPTIONAL (ONLY IF NEEDED LATER) - Admin To-Do completed_at
+	-- ============================================================
+	-- Admin To-Do SQL was already executed earlier without completed_at.
+	-- Current Admin code does NOT require this column.
+	-- Run only if you want schema consistency with Faculty/Student todo tables:
+	-- ALTER TABLE admin_todo_task
+	--   ADD COLUMN completed_at DATETIME NULL DEFAULT NULL AFTER due_date;
+
+	-- ============================================================
+	-- STEP 1 - Create FACULTY To-Do table (paste/run this block)
+	-- ============================================================
+	CREATE TABLE IF NOT EXISTS faculty_todo_task (
+	    todo_id      BIGINT       NOT NULL AUTO_INCREMENT,
+	    teacher_id   VARCHAR(50)  NOT NULL,
+	    title        VARCHAR(255) NOT NULL,
+	    description  TEXT         NULL,
+	    priority     VARCHAR(10)  NOT NULL DEFAULT 'MEDIUM',
+	    status       VARCHAR(20)  NOT NULL DEFAULT 'PENDING',
+	    due_date     DATE         NULL,
+	    completed_at DATETIME     NULL,
+	    created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	    updated_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+	    CONSTRAINT pk_faculty_todo_task PRIMARY KEY (todo_id),
+
+	    CONSTRAINT fk_faculty_todo_task_teacher
+	        FOREIGN KEY (teacher_id)
+	        REFERENCES faculty (teacher_id)
+	        ON DELETE CASCADE
+	        ON UPDATE CASCADE,
+
+	    CONSTRAINT chk_faculty_todo_task_status
+	        CHECK (status IN ('PENDING', 'IN_PROGRESS', 'COMPLETED')),
+
+	    CONSTRAINT chk_faculty_todo_task_priority
+	        CHECK (priority IN ('LOW', 'MEDIUM', 'HIGH'))
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+	-- STEP 1B - Indexes for faculty_todo_task (run after STEP 1)
+	CREATE INDEX idx_faculty_todo_task_teacher_id ON faculty_todo_task (teacher_id);
+	CREATE INDEX idx_faculty_todo_task_teacher_status ON faculty_todo_task (teacher_id, status);
+	CREATE INDEX idx_faculty_todo_task_teacher_priority ON faculty_todo_task (teacher_id, priority);
+	CREATE INDEX idx_faculty_todo_task_teacher_due_date ON faculty_todo_task (teacher_id, due_date);
+	CREATE INDEX idx_faculty_todo_task_teacher_created_at ON faculty_todo_task (teacher_id, created_at);
+
+	-- ============================================================
+	-- STEP 2 - Create STUDENT To-Do table (paste/run this block)
+	-- ============================================================
+	CREATE TABLE IF NOT EXISTS student_todo_task (
+	    todo_id      BIGINT       NOT NULL AUTO_INCREMENT,
+	    student_id   VARCHAR(50)  NOT NULL,
+	    title        VARCHAR(255) NOT NULL,
+	    description  TEXT         NULL,
+	    priority     VARCHAR(10)  NOT NULL DEFAULT 'MEDIUM',
+	    status       VARCHAR(20)  NOT NULL DEFAULT 'PENDING',
+	    due_date     DATE         NULL,
+	    completed_at DATETIME     NULL,
+	    created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	    updated_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+	    CONSTRAINT pk_student_todo_task PRIMARY KEY (todo_id),
+
+	    CONSTRAINT fk_student_todo_task_student
+	        FOREIGN KEY (student_id)
+	        REFERENCES student (student_id)
+	        ON DELETE CASCADE
+	        ON UPDATE CASCADE,
+
+	    CONSTRAINT chk_student_todo_task_status
+	        CHECK (status IN ('PENDING', 'IN_PROGRESS', 'COMPLETED')),
+
+	    CONSTRAINT chk_student_todo_task_priority
+	        CHECK (priority IN ('LOW', 'MEDIUM', 'HIGH'))
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+	-- STEP 2B - Indexes for student_todo_task (run after STEP 2)
+	CREATE INDEX idx_student_todo_task_student_id ON student_todo_task (student_id);
+	CREATE INDEX idx_student_todo_task_student_status ON student_todo_task (student_id, status);
+	CREATE INDEX idx_student_todo_task_student_priority ON student_todo_task (student_id, priority);
+	CREATE INDEX idx_student_todo_task_student_due_date ON student_todo_task (student_id, due_date);
+	CREATE INDEX idx_student_todo_task_student_created_at ON student_todo_task (student_id, created_at);
+
+	-- ============================================================
+	-- STEP 3 (POST-CHECKS) - Run after CREATE (read-only verification)
+	-- ============================================================
+	-- DESCRIBE faculty_todo_task;
+	-- SHOW INDEX FROM faculty_todo_task;
+	-- SHOW CREATE TABLE faculty_todo_task;
+	--
+	-- DESCRIBE student_todo_task;
+	-- SHOW INDEX FROM student_todo_task;
+	-- SHOW CREATE TABLE student_todo_task;
+
+	-- ============================================================
+	-- STEP 4 (OPTIONAL SANITY CHECKS) - FK/data sanity (read-only)
+	-- ============================================================
+	-- SELECT teacher_id, name, faculty_type FROM faculty LIMIT 5;
+	-- SELECT student_id, name FROM student LIMIT 5;
+	-- SELECT * FROM faculty_todo_task WHERE teacher_id NOT IN (SELECT teacher_id FROM faculty);
+	-- SELECT * FROM student_todo_task WHERE student_id NOT IN (SELECT student_id FROM student);
+	
+	
+### Student pass token table for FORGOT PASSWORD[Parambrata , 17/12/2026 at 02:56 pm ]
+	
+CREATE TABLE student_password_reset_tokens (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+
+    student_id VARCHAR(50) NOT NULL,
+
+    token_hash VARCHAR(255) NOT NULL UNIQUE,
+
+    expires_at DATETIME NOT NULL,
+
+    used BOOLEAN NOT NULL DEFAULT FALSE,
+
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_student_reset_token
+        FOREIGN KEY (student_id)
+        REFERENCES student(student_id)
+        ON DELETE CASCADE
+);
+	

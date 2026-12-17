@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import { hasRole, clearAuthSession } from "../../services/auth";
@@ -188,9 +188,9 @@ export default function FacultyProfile() {
 
   const rules = [
     { label: "At least 8 characters", test: (v) => v.length >= 8 },
-    { label: "One uppercase letter (A–Z)", test: (v) => /[A-Z]/.test(v) },
-    { label: "One lowercase letter (a–z)", test: (v) => /[a-z]/.test(v) },
-    { label: "One number (0–9)", test: (v) => /\d/.test(v) },
+    { label: "One uppercase letter (Aâ€“Z)", test: (v) => /[A-Z]/.test(v) },
+    { label: "One lowercase letter (aâ€“z)", test: (v) => /[a-z]/.test(v) },
+    { label: "One number (0â€“9)", test: (v) => /\d/.test(v) },
     { label: "One special character (@ . - _)", test: (v) => /[@._-]/.test(v) },
   ];
 
@@ -350,7 +350,7 @@ export default function FacultyProfile() {
 
 /* Smooth page entrance */
 .fp-page {
-  animation: fpPageEnter 0.7s ease both;
+  $10.32s ease both;
 }
 
 @keyframes fpPageEnter {
@@ -366,7 +366,7 @@ export default function FacultyProfile() {
 
 /* Hero entrance */
 .fp-hero {
-  animation: fpHeroEnter 0.8s cubic-bezier(.2,.8,.2,1) both;
+  $10.32s cubic-bezier(.2,.8,.2,1) both;
 }
 
 @keyframes fpHeroEnter {
@@ -742,7 +742,7 @@ export default function FacultyProfile() {
           </div>
         </section>
 
-        <div className="fp-footer">Faculty Account · DPP Institute of Technology</div>
+        <div className="fp-footer">Faculty Account Â· DPP Institute of Technology</div>
       </div>
 
       {editOpen && (

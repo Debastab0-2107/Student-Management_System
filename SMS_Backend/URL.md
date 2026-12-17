@@ -161,3 +161,54 @@
 	POST http://localhost:8080/faculty/password/forgot
 ###	2. Faculty Reset Password	[Priyanshu, 14/12/26, 03:10pm]
 	POST http://localhost:8080/faculty/password/reset
+## Admin's To-Do List (Admin-only, owner = authenticated admin username) [Debastab OPencode, 16/12/26, 9:33am]
+
+- `GET http://localhost:8080/admin/todos` - List logged-in admin's tasks (optional query: `status=PENDING|COMPLETED`)
+- `POST http://localhost:8080/admin/todos` - Create task for logged-in admin
+- `GET http://localhost:8080/admin/todos/{todoId}` - Get one logged-in admin's task
+- `PUT http://localhost:8080/admin/todos/{todoId}` - Update one logged-in admin's task
+- `PATCH http://localhost:8080/admin/todos/{todoId}/status` - Update task status (`PENDING`/`COMPLETED`)
+- `DELETE http://localhost:8080/admin/todos/{todoId}` - Delete one logged-in admin's task
+
+**Body (POST/PUT):**
+```json
+{
+  "title": "Prepare CA marks review",
+  "description": "Check pending uploads",
+  "priority": "HIGH",
+  "status": "PENDING",
+  "dueDate": "2026-12-20"
+}
+```
+
+**Body (PATCH status):**
+```json
+{
+  "status": "COMPLETED"
+}
+```
+
+
+## Faculty To-Do List (TEACHER-only, owner = authenticated teacher_id / JWT subject)
+Base path: `/faculty/todos` (protected by existing `/faculty/**` TEACHER rule)
+- `GET /faculty/todos` (query: status, priority, q, sort)
+- `GET /faculty/todos/summary`
+- `GET /faculty/todos/{todoId}`
+- `POST /faculty/todos`
+- `PUT /faculty/todos/{todoId}`
+- `PATCH /faculty/todos/{todoId}/complete`
+- `PATCH /faculty/todos/{todoId}/reopen`
+- `DELETE /faculty/todos/{todoId}`
+Ownership: backend uses `Authentication.getName()` (teacher_id) and DAO scopes by `todo_id + teacher_id`. Works for Permanent and Visiting faculty (both TEACHER role).
+
+## Student To-Do List (STUDENT-only, owner = authenticated student_id / JWT subject)
+Base path: `/student/todos` (protected by existing `/student/**` STUDENT rule)
+- `GET /student/todos` (query: status, priority, q, sort)
+- `GET /student/todos/summary`
+- `GET /student/todos/{todoId}`
+- `POST /student/todos`
+- `PUT /student/todos/{todoId}`
+- `PATCH /student/todos/{todoId}/complete`
+- `PATCH /student/todos/{todoId}/reopen`
+- `DELETE /student/todos/{todoId}`
+Ownership: backend uses `Authentication.getName()` (student_id) and DAO scopes by `todo_id + student_id`.
