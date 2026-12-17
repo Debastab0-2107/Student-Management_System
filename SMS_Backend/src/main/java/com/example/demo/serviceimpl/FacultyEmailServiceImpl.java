@@ -22,7 +22,7 @@ public class FacultyEmailServiceImpl implements FacultyEmailService {
         this.fromEmail = fromEmail;
     }
 
-    /*
+    
     @Override
     public void sendPasswordResetEmail(
             String recipientEmail,
@@ -49,9 +49,9 @@ public class FacultyEmailServiceImpl implements FacultyEmailService {
 
         mailSender.send(message);
     }
-    */
     
     
+    /*
     @Override
     public void sendPasswordResetEmail(
             String recipientEmail,
@@ -63,4 +63,5 @@ public class FacultyEmailServiceImpl implements FacultyEmailService {
         System.out.println("RESET LINK: " + resetLink);
         System.out.println("====================================");
     }
+    */
 }

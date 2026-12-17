@@ -133,4 +133,41 @@ public class FacultyPasswordResetDaoImpl
 
         return jdbcTemplate.update(sql, id) == 1;
     }
+    
+
+    @Override
+    public boolean hasCredentials(String teacherId) {
+
+        String sql =
+                "SELECT COUNT(*) FROM teacher_credentials " +
+                "WHERE teacher_id = ?";
+
+        Integer count = jdbcTemplate.queryForObject(
+                sql,
+                Integer.class,
+                teacherId
+        );
+
+        return count != null && count > 0;
+    }
+
+    @Override
+    public int updatePassword(
+            String teacherId,
+            String newPasswordHash) {
+
+        String sql =
+                "UPDATE teacher_credentials tc " +
+                "JOIN faculty f ON f.teacher_id = tc.teacher_id " +
+                "SET tc.password_hash = ?, " +
+                "tc.must_change_password = 0 " +
+                "WHERE tc.teacher_id = ? AND f.status = 1";
+
+        return jdbcTemplate.update(
+                sql,
+                newPasswordHash,
+                teacherId
+        );
+    }
+
 }
