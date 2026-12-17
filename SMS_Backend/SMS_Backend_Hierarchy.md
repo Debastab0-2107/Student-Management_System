@@ -873,7 +873,7 @@ esources/StudentTodoTask.hbm.xml (student_todo_task, includes completed_at)
 pm run build).
 
 
-### Faculty forgot password [Priyanshu, 18/12/26, 04:00am]
+### We moved SQL/JdbcTemplate code from the Service layer into the DAO layer to follow your project's architecture properly. [Priyanshu, 18/12/26, 04:20am]
 	--Update FacultyPasswordResetDao.java
 	--Update FacultyPasswordResetDaoImpl.java
 	--Update FacultyPasswordResetServiceImpl.java
