@@ -2,6 +2,7 @@
 package com.example.demo.serviceimpl;
 
 import java.math.BigDecimal;
+
 import java.util.*;
 
 import org.springframework.stereotype.Service;
@@ -18,6 +19,13 @@ import com.example.demo.model.StudentSemesterResult;
 import com.example.demo.service.SemesterResultService;
 import com.example.demo.util.MarksPolicy;
 import com.example.demo.util.SemesterResultExcelParser;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.example.demo.service.StudentEmailService;
 
 @Service
 public class SemesterResultServiceImpl implements SemesterResultService {
@@ -25,15 +33,22 @@ public class SemesterResultServiceImpl implements SemesterResultService {
     private final SemesterResultDao semesterResultDao;
     private final SemesterResultExcelParser excelParser;
     private final MarksPolicy marksPolicy;
+    
+    private final StudentEmailService studentEmailService;
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(SemesterResultServiceImpl.class);
 
     public SemesterResultServiceImpl(
             SemesterResultDao semesterResultDao,
             SemesterResultExcelParser excelParser,
-            MarksPolicy marksPolicy) {
+            MarksPolicy marksPolicy,
+            StudentEmailService studentEmailService) {
 
         this.semesterResultDao = semesterResultDao;
         this.excelParser = excelParser;
         this.marksPolicy = marksPolicy;
+        this.studentEmailService = studentEmailService;
     }
 
     @Override
@@ -86,7 +101,70 @@ public class SemesterResultServiceImpl implements SemesterResultService {
         for (StudentSemesterResult result : semesterResults) {
             semesterResultDao.saveSemesterResult(result);
         }
+        
+        
+     // Collect email addresses of students present in Excel.
+        Map<String, Set<String>> studentEmails =
+                new LinkedHashMap<>();
+        
+        Map<String, String> studentNames =
+                new LinkedHashMap<>();
 
+        for (List<SemesterResultExcelRow> group : groups.values()) {
+
+            SemesterResultExcelRow first = group.get(0);
+
+            Student studentInput = new Student();
+            studentInput.setStudentId(first.getStudentId());
+
+            Student student =
+                    semesterResultDao.findStudent(studentInput);
+
+            if (student != null
+                    && student.getEmail() != null
+                    && !student.getEmail().trim().isEmpty()) {
+            	
+            	String email = student.getEmail().trim();
+
+            	studentNames.put(email, student.getName());
+
+                studentEmails
+                        .computeIfAbsent(
+                                student.getEmail().trim(),
+                                key -> new LinkedHashSet<>())
+                        .add(normalizeSemester(first.getSemester()));
+            }
+        }
+
+        // Send emails only after successful database commit.
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+
+            TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+
+                    @Override
+                    public void afterCommit() {
+
+                        studentEmails.forEach((email, semesters) -> {
+
+                            try {
+                            	studentEmailService.sendResultReleasedEmail(
+                            	        email,
+                            	        studentNames.get(email),
+                            	        String.join(", ", semesters));
+
+                            } catch (Exception e) {
+
+                                logger.error(
+                                        "Result notification email failed for: "
+                                        + email,
+                                        e);
+                            }
+                        });
+                    }
+                });
+        }
+        
         return subjectResults.size();
     }
 

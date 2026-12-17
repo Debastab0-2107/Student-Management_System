@@ -507,3 +507,26 @@
 	-- SELECT student_id, name FROM student LIMIT 5;
 	-- SELECT * FROM faculty_todo_task WHERE teacher_id NOT IN (SELECT teacher_id FROM faculty);
 	-- SELECT * FROM student_todo_task WHERE student_id NOT IN (SELECT student_id FROM student);
+	
+	
+### Student pass token table for FORGOT PASSWORD[Parambrata , 17/12/2026 at 02:56 pm ]
+	
+CREATE TABLE student_password_reset_tokens (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+
+    student_id VARCHAR(50) NOT NULL,
+
+    token_hash VARCHAR(255) NOT NULL UNIQUE,
+
+    expires_at DATETIME NOT NULL,
+
+    used BOOLEAN NOT NULL DEFAULT FALSE,
+
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_student_reset_token
+        FOREIGN KEY (student_id)
+        REFERENCES student(student_id)
+        ON DELETE CASCADE
+);
+	

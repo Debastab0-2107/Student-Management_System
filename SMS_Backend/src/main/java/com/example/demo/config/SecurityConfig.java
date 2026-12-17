@@ -108,14 +108,16 @@ public class SecurityConfig {
                 .hasRole("STUDENT")
 
              // ==================================
-             // FACULTY PASSWORD RECOVERY
+             // FACULTY AND STUDENT PASSWORD RECOVERY
              // PUBLIC ENDPOINTS
              // ==================================
 
-             .requestMatchers(
-                 "/faculty/password/forgot",
-                 "/faculty/password/reset"
-             ).permitAll()
+                .requestMatchers(
+                	    "/faculty/password/forgot",
+                	    "/faculty/password/reset",
+                	    "/auth/student/forgot-password",
+                	    "/auth/student/reset-password"
+                	).permitAll()
 
              // ==================================
              // FACULTY ACCESS
