@@ -212,3 +212,9 @@ Base path: `/student/todos` (protected by existing `/student/**` STUDENT rule)
 - `PATCH /student/todos/{todoId}/reopen`
 - `DELETE /student/todos/{todoId}`
 Ownership: backend uses `Authentication.getName()` (student_id) and DAO scopes by `todo_id + student_id`.
+
+
+### FORGOT-RESET password url [Parambrata , 17/12/2026]
+	http://localhost:8080/auth/student/forgot-password
+	
+	http://localhost:8080/auth/student/reset-password

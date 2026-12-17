@@ -857,3 +857,33 @@ esources/StudentTodoTask.hbm.xml (student_todo_task, includes completed_at)
 - DB changes were **manual only** (SQL in SQLQuery.md); agent did not execute DB-changing SQL.
 - Validation status (2026-03-15): backend compile PASS (mvnw -q -DskipTests compile), frontend build PASS (
 pm run build).
+
+
+### FORGOT-RESET Password and Result publish email[Parambrata, 17/12/2026, at 07:28 pm]
+	Vital Backend Notes – Student SMS
+	Vital Backend Notes – Student SMS
+	1. Student Forgot Password & Reset Password
+	Package	Class	Action
+	/model	StudentPasswordReset.java	CREATE
+	/dao	StudentPasswordResetDao.java	CREATE
+	/daoimpl	StudentPasswordResetDaoImpl.java	CREATE
+	/service	StudentPasswordResetService.java	CREATE
+	/serviceimpl	StudentPasswordResetServiceImpl.java	CREATE
+	/service	StudentEmailService.java	CREATE
+	/serviceimpl	StudentEmailServiceImpl.java	CREATE
+	/dto/request	StudentForgotPasswordRequest.java	CREATE
+	/dto/request	StudentResetPasswordRequest.java	CREATE
+	/Controller	StudentPasswordResetController.java	CREATE
+	/config	SecurityConfig.java	UPDATE
+	Database	student_password_reset_tokens	CREATE TABLE
+	Existing supporting classes used: StudentDao, StudentDaoImpl, Student.java, CookieUtil and JwtUtil (as applicable to the existing implementation).
+	2. Result Release Email Notification
+	Package	Class	Action
+	/service	StudentEmailService.java	UPDATE
+	/serviceimpl	StudentEmailServiceImpl.java	UPDATE
+	/serviceimpl	SemesterResultServiceImpl.java	UPDATE
+	No new database table required.
+	3. Common Email Configuration
+	File	Action
+	.env	UPDATE – Gmail SMTP credentials
+	application.properties	UPDATE – Spring Mail configuration
