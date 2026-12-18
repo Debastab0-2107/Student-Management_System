@@ -212,3 +212,57 @@ Base path: `/student/todos` (protected by existing `/student/**` STUDENT rule)
 - `PATCH /student/todos/{todoId}/reopen`
 - `DELETE /student/todos/{todoId}`
 Ownership: backend uses `Authentication.getName()` (student_id) and DAO scopes by `todo_id + student_id`.
+
+## Student Forgot Password — Email Reset Link (public) [Debastab OPencode, 18/12/26, 01:46pm]
+
+### 1. Request reset link
+- `POST http://localhost:8080/auth/student/forgot-password`
+- Body:
+```json
+{
+  "studentId": "MCA2026003",
+  "email": "student@example.com"
+}
+```
+- `200` generic response:
+```json
+{
+  "message": "If the details are valid, a password reset email will be sent."
+}
+```
+- `400` when either field is blank:
+```json
+{
+  "message": "Student ID and email are required"
+}
+```
+- The backend verifies that the Student ID and email belong to the same active student. The public response does not reveal which value was wrong.
+- The request uses the existing cookie/CSRF setup: `withCredentials: true`, `XSRF-TOKEN` cookie, and `X-XSRF-TOKEN` header.
+
+### 2. Submit the new password
+- `POST http://localhost:8080/auth/student/reset-password`
+- Body:
+```json
+{
+  "token": "GENERATED_TOKEN_FROM_EMAIL_LINK",
+  "newPassword": "NewPassword@26"
+}
+```
+- `200` response:
+```json
+{
+  "message": "Password reset successfully"
+}
+```
+- `400` response uses `message` for invalid/expired/already-used links or invalid password input. The frontend shows a generic invalid-link message and never renders stack traces.
+
+### 3. Frontend routes and generated email link
+- `http://localhost:5173/student/forgot-password` — Student ID + registered email form.
+- `http://localhost:5173/student/reset-password?token=GENERATED_TOKEN` — reset password form opened from the email.
+- Backend configuration already present:
+```properties
+app.frontend.student-reset-password-url=${STUDENT_RESET_PASSWORD_URL:http://localhost:5173/student/reset-password}
+```
+- The backend appends `?token=...` to that configured URL. `STUDENT_RESET_PASSWORD_URL` was not set in the local `.env`, so the default `http://localhost:5173/student/reset-password` is used.
+- No OTP endpoint is used in this Student flow.
+- Backend was inspected only; no backend implementation was changed in this task.

@@ -30,6 +30,8 @@ import AdminLogin from "./pages/auth/AdminLogin";
 import FacultyLogin from "./pages/auth/FacultyLogin";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import VerifyOtp from "./pages/auth/VerifyOtp";
+import StudentForgotPassword from "./pages/auth/StudentForgotPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
 
 // STUDENT PAGES
 import StudentDashboard from "./pages/student/StudentDashboard";
@@ -85,6 +87,14 @@ export default function App() {
       <Route path="/login/faculty" element={<FacultyLogin />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/verify-otp" element={<VerifyOtp />} />
+
+      {/* STUDENT PASSWORD RESET — PUBLIC EMAIL LINK FLOW
+          These routes must stay above the protected /student parent route. */}
+      <Route
+        path="/student/forgot-password"
+        element={<StudentForgotPassword />}
+      />
+      <Route path="/student/reset-password" element={<ResetPassword />} />
 
       {/* STUDENT ROUTES */}
       <Route
