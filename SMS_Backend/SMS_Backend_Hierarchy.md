@@ -877,3 +877,18 @@ pm run build).
 	--Update FacultyPasswordResetDao.java
 	--Update FacultyPasswordResetDaoImpl.java
 	--Update FacultyPasswordResetServiceImpl.java
+	
+### Here is what it does[forgot/reset]:	[Priyanshu, 18/12/26, 04:20pm]
+	1. Generates a secure random token.
+	2. Stores only the SHA-256 hash of the token in MySQL.
+	3. Sets a 15-minute expiry.
+	4. Sends the original token through email.
+	5. Validates the token when the user resets their password.
+	6. Hashes the new password using PasswordEncoder.
+	7. Marks the token as used so it cannot be reused.
+
+
+
+
+
+###r
