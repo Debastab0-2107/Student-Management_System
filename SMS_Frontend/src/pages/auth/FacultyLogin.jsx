@@ -307,7 +307,7 @@ export default function FacultyLogin() {
             <p>Great educators don't just teach lessons â€” they open doors. Step into your workspace and continue making a difference.</p>
             <div className="pfl-quote">
               <p>"Education is the most powerful weapon which you can use to change the world."</p>
-              <span>â€” Nelson Mandela</span>
+              <span>Sir Nelson Mandela</span>
             </div>
           </div>
 
