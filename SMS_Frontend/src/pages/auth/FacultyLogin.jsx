@@ -1,6 +1,6 @@
-/*
+﻿/*
  * AFTER ADDING THE CSTF THING:
- * FACULTY LOGIN — COOKIE-BASED AUTHENTICATION
+ * FACULTY LOGIN â€” COOKIE-BASED AUTHENTICATION
  *
  * 1. api.js obtains the CSRF token before sending the login request.
  * 2. Backend verifies the Faculty ID and password.
@@ -214,7 +214,7 @@ export default function FacultyLogin() {
         .pfl-visual-foot svg{color:var(--gold-pale);}
 
         .pfl-form-panel{padding:42px clamp(30px,4vw,58px) 30px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,#fffdf9 0%,#fffaf2 100%);min-width:0;width:100%;}
-        
+
         .pfl-back{display:inline-flex;align-items:center;gap:8px;width:fit-content;color:#6a7488;font:700 12px/1 'DM Sans',sans-serif;text-decoration:none;margin-bottom:28px;transition:color .2s ease,transform .2s ease;}
         .pfl-back:hover{color:var(--navy);transform:translateX(-2px);}
         .pfl-mobile-brand{display:none;align-items:center;gap:12px;margin-bottom:24px;color:var(--navy);font:800 12px/1.4 'Manrope',sans-serif;letter-spacing:1px;}
@@ -304,10 +304,10 @@ export default function FacultyLogin() {
           <div className="pfl-visual-copy">
             <p className="pfl-kicker">THE ART OF TEACHING</p>
             <h2>Inspire minds.<br />Shape <span>futures.</span></h2>
-            <p>Great educators don't just teach lessons — they open doors. Step into your workspace and continue making a difference.</p>
+            <p>Great educators don't just teach lessons â€” they open doors. Step into your workspace and continue making a difference.</p>
             <div className="pfl-quote">
               <p>"Education is the most powerful weapon which you can use to change the world."</p>
-              <span>— Nelson Mandela</span>
+              <span>â€” Nelson Mandela</span>
             </div>
           </div>
 
@@ -347,7 +347,7 @@ export default function FacultyLogin() {
               </div>
 
               <div className="pfl-forgot-row">
-                <Link to="/forgot-password" className="pfl-forgot">Forgot password?</Link>
+                <Link to="/faculty/forgot-password" className="pfl-forgot">Forgot password?</Link>
               </div>
 
               {notice && (<div className="pfl-error" role="alert"><AlertCircle size={17} /><span>{notice}</span></div>)}
@@ -363,9 +363,10 @@ export default function FacultyLogin() {
             </div>
           </div>
 
-          <p className="pfl-copyright">© {new Date().getFullYear()} DPP Institute of Technology</p>
+          <p className="pfl-copyright">Â© {new Date().getFullYear()} DPP Institute of Technology</p>
         </div>
       </section>
     </main>
   );
 }
+
