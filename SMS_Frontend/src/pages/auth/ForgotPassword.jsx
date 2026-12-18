@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -13,7 +13,9 @@ import {
 
 export default function ForgotPassword() {
   const [identifier, setIdentifier] = useState("");
-  const [role, setRole] = useState("STUDENT");
+  // Student now uses the dedicated /student/forgot-password email-link flow.
+  // This shared page is preserved for Admin/Faculty navigation.
+  const [role, setRole] = useState("FACULTY");
   const [notice, setNotice] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -270,7 +272,7 @@ export default function ForgotPassword() {
               <div className="fp-icon-badge"><KeyRound size={24} /></div>
               <p className="fp-form-kicker">PASSWORD HELP</p>
               <h2>Forgot <span>password?</span></h2>
-              <p className="fp-subtitle">Enter your account details below. If an account matches, you’ll receive password reset instructions.</p>
+              <p className="fp-subtitle">Enter your account details below. If an account matches, youâ€™ll receive password reset instructions.</p>
 
               {!submitted ? (
                 <form className="fp-form" onSubmit={handleSubmit}>
@@ -278,7 +280,6 @@ export default function ForgotPassword() {
                   <div className="fp-input">
                     <ShieldCheck size={18} />
                     <select id="fpRole" value={role} onChange={(e) => setRole(e.target.value)}>
-                      <option value="STUDENT">Student</option>
                       <option value="FACULTY">Faculty</option>
                       <option value="ADMIN">Administrator</option>
                     </select>
@@ -317,6 +318,8 @@ export default function ForgotPassword() {
 
               <div className="fp-links">
                 <Link className="fp-link" to="/">Go to homepage</Link>
+                <Link className="fp-link" to="/faculty/forgot-password">Faculty? Use the reset-link flow</Link>
+                <Link className="fp-link" to="/student/forgot-password">Student? Use the reset-link flow</Link>
               </div>
 
               <div className="fp-security">
@@ -325,10 +328,11 @@ export default function ForgotPassword() {
               </div>
             </div>
 
-            <p className="fp-copyright">© {new Date().getFullYear()} DPP Institute of Technology</p>
+            <p className="fp-copyright">Â© {new Date().getFullYear()} DPP Institute of Technology</p>
           </div>
         </section>
       </div>
     </main>
   );
 }
+

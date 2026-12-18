@@ -11,7 +11,7 @@ import java.util.HexFormat;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.jdbc.core.JdbcTemplate;
+//import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,7 +30,6 @@ public class FacultyPasswordResetServiceImpl
 
     private final FacultyDao facultyDao;
     private final FacultyPasswordResetDao resetDao;
-    private final JdbcTemplate jdbcTemplate;
     private final PasswordEncoder passwordEncoder;
     private final FacultyEmailService emailService;
 
@@ -44,7 +43,6 @@ public class FacultyPasswordResetServiceImpl
     public FacultyPasswordResetServiceImpl(
             FacultyDao facultyDao,
             FacultyPasswordResetDao resetDao,
-            JdbcTemplate jdbcTemplate,
             PasswordEncoder passwordEncoder,
             FacultyEmailService emailService,
             @Value("${app.frontend.reset-password-url}")
@@ -52,7 +50,6 @@ public class FacultyPasswordResetServiceImpl
 
         this.facultyDao = facultyDao;
         this.resetDao = resetDao;
-        this.jdbcTemplate = jdbcTemplate;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
         this.resetPasswordUrl = resetPasswordUrl;
@@ -90,15 +87,7 @@ public class FacultyPasswordResetServiceImpl
             return;
         }
 
-        // Ensure login credentials exist.
-        Integer credentialCount = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM teacher_credentials " +
-                "WHERE teacher_id = ?",
-                Integer.class,
-                teacherId
-        );
-
-        if (credentialCount == null || credentialCount == 0) {
+        if (!resetDao.hasCredentials(teacherId)) {
             return;
         }
 
@@ -190,15 +179,9 @@ public class FacultyPasswordResetServiceImpl
                 passwordEncoder.encode(newPassword);
 
         // Update faculty credentials.
-        int updatedRows = jdbcTemplate.update(
-                "UPDATE teacher_credentials tc " +
-                "JOIN faculty f ON f.teacher_id = tc.teacher_id " +
-                "SET tc.password_hash = ?, " +
-                "tc.must_change_password = 0 " +
-                "WHERE tc.teacher_id = ? AND f.status = 1",
-
-                newPasswordHash,
-                reset.getTeacherId()
+        int updatedRows = resetDao.updatePassword(
+                reset.getTeacherId(),
+                newPasswordHash
         );
 
         if (updatedRows == 0) {

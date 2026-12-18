@@ -698,27 +698,6 @@ SMS_Backend/
 	
 ### The purpose of the faculty_password_reset_tokens table is to temporarily store password-reset requests for faculty members without changing the existing faculty login or credential tables. [Priyanshu, 13/12/26, 09:35pm]
 	
-	CREATE TABLE faculty_password_reset_tokens (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    teacher_id VARCHAR(50) NOT NULL,
-    token_hash CHAR(64) NOT NULL,
-    expires_at DATETIME NOT NULL,
-    used TINYINT(1) NOT NULL DEFAULT 0,
-    created_at DATETIME NOT NULL DEFAULT 	CURRENT_TIMESTAMP,
-
-    UNIQUE KEY uk_reset_token_hash (token_hash),
-    INDEX idx_reset_teacher_id (teacher_id),
-    INDEX idx_reset_expiry (expires_at),
-
-    CONSTRAINT fk_reset_faculty
-        FOREIGN KEY (teacher_id)
-        REFERENCES faculty(teacher_id)
-        ON DELETE CASCADE
-
-	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 	COLLATE=utf8mb4_0900_ai_ci;
-	
-	DESC faculty_password_reset_tokens;
-	SHOW CREATE TABLE faculty_password_reset_tokens;
 	
 ### Your existing FacultyDaoImpl uses Hibernate, while TeacherPasswordController uses JdbcTemplate for operations on teacher_credentials.
 
@@ -746,9 +725,20 @@ SMS_Backend/
 	    "teacherId": "BCA_Faculty_2026_001",
 	    "email": "dpp202526@gmail.com"
 	}
+
+	2. ### this appears on STS Console	
+	====================================
+	FACULTY PASSWORD RESET EMAIL
+	Recipient: dpp202526@gmail.com
+	RESET LINK: http://localhost:5173/reset-password?token=R932FwEyknYvcSWuhZpIrWLvDkQO3zp2lGnonxouivE
+	====================================
+
+	next-->
 	
+	3. Faculty Reset Password
+	Body → raw → JSON:
 	2. Faculty Reset Password
-	Body â†’ raw â†’ JSON:
+	Body -> raw -> JSON:
 	{
 	    "token": "PASTE_RESET_TOKEN_FROM_STS_CONSOLE",
 	    "newPassword": "NewPassword@123"
@@ -859,31 +849,64 @@ esources/StudentTodoTask.hbm.xml (student_todo_task, includes completed_at)
 pm run build).
 
 
-### FORGOT-RESET Password and Result publish email[Parambrata, 17/12/2026, at 07:28 pm]
-	Vital Backend Notes – Student SMS
-	Vital Backend Notes – Student SMS
-	1. Student Forgot Password & Reset Password
-	Package	Class	Action
-	/model	StudentPasswordReset.java	CREATE
-	/dao	StudentPasswordResetDao.java	CREATE
-	/daoimpl	StudentPasswordResetDaoImpl.java	CREATE
-	/service	StudentPasswordResetService.java	CREATE
-	/serviceimpl	StudentPasswordResetServiceImpl.java	CREATE
-	/service	StudentEmailService.java	CREATE
-	/serviceimpl	StudentEmailServiceImpl.java	CREATE
-	/dto/request	StudentForgotPasswordRequest.java	CREATE
-	/dto/request	StudentResetPasswordRequest.java	CREATE
-	/Controller	StudentPasswordResetController.java	CREATE
-	/config	SecurityConfig.java	UPDATE
-	Database	student_password_reset_tokens	CREATE TABLE
-	Existing supporting classes used: StudentDao, StudentDaoImpl, Student.java, CookieUtil and JwtUtil (as applicable to the existing implementation).
-	2. Result Release Email Notification
-	Package	Class	Action
-	/service	StudentEmailService.java	UPDATE
-	/serviceimpl	StudentEmailServiceImpl.java	UPDATE
-	/serviceimpl	SemesterResultServiceImpl.java	UPDATE
-	No new database table required.
-	3. Common Email Configuration
-	File	Action
-	.env	UPDATE – Gmail SMTP credentials
-	application.properties	UPDATE – Spring Mail configuration
+### FORGOT-RESET Password and Result Publish Email [Parambrata, 17/12/2026, at 07:28 pm]
+
+**Vital Backend Notes – Student SMS**
+
+### 1. Student Forgot Password & Reset Password
+
+	| Package |       Class               | Action |
+
+	| /model | StudentPasswordReset.java | CREATE |
+	| /dao | StudentPasswordResetDao.java | CREATE |
+	| /daoimpl | StudentPasswordResetDaoImpl.java | CREATE |
+	| /service | StudentPasswordResetService.java | CREATE |
+	| /serviceimpl | StudentPasswordResetServiceImpl.java | CREATE |
+	| /service | StudentEmailService.java | CREATE |
+	| /serviceimpl | StudentEmailServiceImpl.java | CREATE |
+	| /dto/request | StudentForgotPasswordRequest.java | CREATE |
+	| /dto/request | StudentResetPasswordRequest.java | CREATE |
+	| /Controller | StudentPasswordResetController.java | CREATE |
+	| /config | SecurityConfig.java | UPDATE |
+	| Database | student_password_reset_tokens | CREATE TABLE |
+
+Existing supporting classes used: StudentDao, StudentDaoImpl, Student.java, CookieUtil and JwtUtil (as applicable to the existing implementation).
+
+### 2. Result Release Email Notification
+
+	| Package | Class | Action |
+	|---|---|---|
+	| /service | StudentEmailService.java | UPDATE |
+	| /serviceimpl | StudentEmailServiceImpl.java | UPDATE |
+	| /serviceimpl | SemesterResultServiceImpl.java | UPDATE |
+
+No new database table required.
+
+### 3. Common Email Configuration
+
+	| File | Action |
+	|---|---|
+	| .env | UPDATE – Gmail SMTP credentials |
+	| application.properties | UPDATE – Spring Mail configuration |
+
+---
+
+### Faculty Forgot Password & Reset Password [Priyanshu, 18/12/26, at 04:20 am]
+
+We moved SQL/JdbcTemplate code from the Service layer into the DAO layer to follow the project's architecture properly.
+
+**Files updated:**
+
+	- FacultyPasswordResetDao.java
+	- FacultyPasswordResetDaoImpl.java
+	- FacultyPasswordResetServiceImpl.java
+
+### Here is what it does (Forgot/Reset) [Priyanshu, 18/12/26, at 04:20 pm]
+
+	1. Generates a secure random token.
+	2. Stores only the SHA-256 hash of the token in MySQL.
+	3. Sets a 15-minute expiry.
+	4. Sends the original token through email.
+	5. Validates the token when the user resets their password.
+	6. Hashes the new password using PasswordEncoder.
+	7. Marks the token as used so it cannot be reused.

@@ -207,7 +207,7 @@ export default function StudentDashboard() {
   };
 
   const courseDisplay =
-    `${course.name} â€” ${course.fullName}`;
+    `${course.name} \u2014 ${course.fullName}`;
 
   // =========================================
   // CALENDAR
@@ -580,7 +580,7 @@ export default function StudentDashboard() {
         }
 
         .ad-hero::after {
-          content: "âœ¦";
+          content: "\\2726";
           position: absolute;
           right: 34%; top: 24%;
           color: var(--gold-soft);
@@ -2000,7 +2000,7 @@ export default function StudentDashboard() {
             </div>
 
             <div className="ad-hero-ribbon">
-              âœ¦ {course.department}
+              {"\u2726"} {course.department}
             </div>
 
           </section>
@@ -2176,7 +2176,7 @@ export default function StudentDashboard() {
                                     <p>{item.name}</p>
 
                                     <small>
-                                      {item.faculty} Â· Room {item.room}
+                                      {item.faculty} {"\u00B7"} Room {item.room}
                                     </small>
 
                                   </div>
@@ -2594,7 +2594,7 @@ export default function StudentDashboard() {
           <footer className="ad-footer">
 
             <span>
-              Â© {today.getFullYear()} DPP Institute
+              {"\u00A9"} {today.getFullYear()} DPP Institute
             </span>
 
             <span>

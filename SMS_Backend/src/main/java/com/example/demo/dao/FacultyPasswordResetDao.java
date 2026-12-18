@@ -20,4 +20,14 @@ public interface FacultyPasswordResetDao {
 
     // Mark a token as used.
     boolean markAsUsed(Long id);
+    
+
+    // Check whether faculty login credentials exist.
+    boolean hasCredentials(String teacherId);
+
+    // Update the faculty password.
+    int updatePassword(
+            String teacherId,
+            String newPasswordHash);
+
 }
