@@ -661,3 +661,69 @@ These require running both servers with valid `.env` SMTP credentials and a real
 - `SMS_Frontend/src/pages/auth/ResetPassword.jsx` — redesigned to the VerifyOtp visual system with responsive and reduced-motion behavior.
 - `done by opencode.md` — this activity entry.
 - No backend file, SQL entry, API contract, route, or database state was changed in this follow-up.
+
+---
+
+## 18-12-2026, 07:30 PM — Faculty password reset link flow (same as Student)
+
+### 1. New frontend files
+- Added `SMS_Frontend/src/pages/auth/FacultyForgotPassword.jsx`:
+  - Faculty-only email reset-link request page styled like `StudentForgotPassword.jsx` with faculty wording/icons.
+  - Requires both Teacher ID and registered email.
+  - Validates non-empty ID, non-empty email and basic email format.
+  - Calls the shared Axios helper `requestFacultyPasswordReset`.
+  - Shows a generic confirmation that does not reveal whether the details matched.
+  - Provides `Send another link` and `Back to Faculty Login` links.
+- Reused and generalized `SMS_Frontend/src/pages/auth/ResetPassword.jsx`:
+  - Added a `mode` prop: `student` keeps the existing Student flow; default `faculty` serves the Faculty flow.
+  - Faculty mode calls `resetFacultyPassword` and links to `/faculty/forgot-password` and `/login/faculty`.
+  - Student behavior, password rules, token handling and design are unchanged.
+
+### 2. Service helpers
+- Added to `SMS_Frontend/src/services/auth.js`:
+  - `requestFacultyPasswordReset({ teacherId, email })` → `POST /faculty/password/forgot`.
+  - `resetFacultyPassword({ token, newPassword })` → `POST /faculty/password/reset`.
+- Both helpers use the existing shared `api.js` instance, preserving cookie JWT, CSRF, CORS and base URL behavior.
+
+### 3. Routing and navigation
+- Added public routes in `SMS_Frontend/src/App.jsx`:
+  - `/faculty/forgot-password` → `FacultyForgotPassword`.
+  - `/reset-password` → `ResetPassword mode="faculty"`.
+- Kept Student routes:
+  - `/student/forgot-password` and `/student/reset-password` with `mode="student"`.
+- Updated `SMS_Frontend/src/pages/auth/FacultyLogin.jsx` Forgot Password link from `/forgot-password` to `/faculty/forgot-password`.
+- Updated `SMS_Frontend/src/pages/auth/ForgotPassword.jsx`:
+  - Shared page is now documented as Admin navigation/support only.
+  - Faculty option removed from the role selector.
+  - Added link to the new Faculty reset-link flow while keeping the Student link.
+
+### 4. Backend / API state
+- No backend Java file, SQL, schema, token table or database state was changed.
+- Existing backend endpoints were reused exactly:
+  - `POST /faculty/password/forgot` with `{ teacherId, email }`.
+  - `POST /faculty/password/reset` with `{ token, newPassword }`.
+- Existing `app.frontend.reset-password-url` default is already `http://localhost:5173/reset-password`, which matches the new public Faculty reset route.
+- Existing public access for `/faculty/password/forgot` and `/faculty/password/reset` in SecurityConfig remains unchanged.
+- Existing Faculty token hashing, 15-minute expiry, single-use consumption, BCrypt password update and generic responses remain intact.
+
+### 5. Documentation
+- Updated `SMS_Backend/URL.md` under the Faculty Forgot/Reset Password entries with:
+  - Frontend pages `/faculty/forgot-password` and `/reset-password?token=GENERATED_TOKEN`.
+  - Request body fields.
+  - Generic-response/privacy note.
+  - Token storage note.
+- No SQLQuery.md or backend hierarchy change was needed because no backend file/schema changed.
+
+### 6. Validation
+- `cd SMS_Frontend && npm run build` — PASS (Vite 8.3.4, 2235 modules transformed, built in 649ms; only the existing chunk-size warning).
+- Targeted ESLint on the newly added/generalized reset files passed except pre-existing issues in touched legacy files:
+  - `FacultyLogin.jsx`: pre-existing setState-in-effect and declaration-order errors (confirmed in HEAD).
+  - `ForgotPassword.jsx`: pre-existing unused `Leaf` import (confirmed in HEAD).
+  - New `FacultyForgotPassword.jsx`, generalized `ResetPassword.jsx`, `App.jsx` and `auth.js` had no new reported errors.
+- Browser/DOM-level flow and SMTP delivery were not tested because they need a running backend, a valid faculty account and a real emailed token.
+
+### 7. Files changed
+- Added: `SMS_Frontend/src/pages/auth/FacultyForgotPassword.jsx`.
+- Modified: `SMS_Frontend/src/pages/auth/ResetPassword.jsx`, `SMS_Frontend/src/services/auth.js`, `SMS_Frontend/src/App.jsx`, `SMS_Frontend/src/pages/auth/FacultyLogin.jsx`, `SMS_Frontend/src/pages/auth/ForgotPassword.jsx`, `SMS_Backend/URL.md`, `done by opencode.md`.
+- No backend logic or database change.
+

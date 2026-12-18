@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -13,13 +13,13 @@ import {
   RotateCcw,
   ShieldCheck,
 } from "lucide-react";
-import { resetStudentPassword } from "../../services/auth";
+import { resetStudentPassword, resetFacultyPassword } from "../../services/auth";
 
 const PASSWORD_RULES = [
   { label: "At least 8 characters", test: (value) => value.length >= 8 },
-  { label: "At least one uppercase letter (A–Z)", test: (value) => /[A-Z]/.test(value) },
-  { label: "At least one lowercase letter (a–z)", test: (value) => /[a-z]/.test(value) },
-  { label: "At least one number (0–9)", test: (value) => /[0-9]/.test(value) },
+  { label: "At least one uppercase letter (A-Z)", test: (value) => /[A-Z]/.test(value) },
+  { label: "At least one lowercase letter (a-z)", test: (value) => /[a-z]/.test(value) },
+  { label: "At least one number (0-9)", test: (value) => /[0-9]/.test(value) },
   { label: "At least one special character from @ . - _", test: (value) => /[@._-]/.test(value) },
 ];
 
@@ -42,7 +42,30 @@ function describeResetError(error) {
   return "Unable to reset your password right now. Please try again later.";
 }
 
-export default function ResetPassword() {
+export default function ResetPassword({ mode = "faculty" }) {
+  const isStudent = mode === "student";
+  const config = isStudent
+    ? {
+        roleLabel: "STUDENT PASSWORD RESET",
+        kicker: "STUDENT ACCOUNT RECOVERY",
+        portalName: "Student portal",
+        loginPath: "/login/student",
+        forgotPath: "/student/forgot-password",
+        loginLabel: "Back to Student Login",
+        requestLabel: "Request a new reset link",
+        submit: resetStudentPassword,
+      }
+    : {
+        roleLabel: "FACULTY PASSWORD RESET",
+        kicker: "FACULTY ACCOUNT RECOVERY",
+        portalName: "Faculty portal",
+        loginPath: "/login/faculty",
+        forgotPath: "/faculty/forgot-password",
+        loginLabel: "Back to Faculty Login",
+        requestLabel: "Request a new reset link",
+        submit: resetFacultyPassword,
+      };
+
   const [searchParams] = useSearchParams();
   const token = (searchParams.get("token") || "").trim();
 
@@ -83,7 +106,7 @@ export default function ResetPassword() {
     setLoading(true);
 
     try {
-      await resetStudentPassword({ token, newPassword });
+      await config.submit({ token, newPassword });
       setSuccess(true);
       setNewPassword("");
       setConfirmPassword("");
@@ -299,7 +322,7 @@ export default function ResetPassword() {
 
       <div className="rsp-content">
         <section className="rsp-shell">
-          <aside className="rsp-visual" aria-label="Student password reset visual">
+          <aside className="rsp-visual" aria-label="Password reset visual">
             <div className="rsp-brand">
               <span className="rsp-brand-icon"><Building2 size={21} /></span>
               <span>DPP INSTITUTE OF TECHNOLOGY</span>
@@ -322,23 +345,23 @@ export default function ResetPassword() {
 
             <div className="rsp-visual-foot">
               <span><ShieldCheck size={15} /> Single-use link</span>
-              <span><Mail size={15} /> Student portal</span>
+              <span><Mail size={15} /> {config.portalName}</span>
             </div>
           </aside>
 
           <div className="rsp-form-card">
-            <Link className="rsp-back" to="/login/student"><ArrowLeft size={16} /> Back to Student Login</Link>
+            <Link className="rsp-back" to={config.loginPath}><ArrowLeft size={16} /> {config.loginLabel}</Link>
 
             <div className="rsp-form-wrap">
               <div className="rsp-icon-badge"><KeyRound size={24} /></div>
-              <p className="rsp-form-kicker">STUDENT PASSWORD RESET</p>
+              <p className="rsp-form-kicker">{config.roleLabel}</p>
 
               {success ? (
                 <div className="rsp-success" role="status">
                   <div className="rsp-success-icon"><CheckCircle2 size={30} /></div>
                   <h3>Your password has been reset successfully.</h3>
                   <p>Sign in with your new password. You will not be logged in automatically.</p>
-                  <Link className="rsp-success-link" to="/login/student">Back to Student Login <ArrowRight size={16} /></Link>
+                  <Link className="rsp-success-link" to={config.loginPath}>{config.loginLabel} <ArrowRight size={16} /></Link>
                 </div>
               ) : !token ? (
                 <>
@@ -425,13 +448,13 @@ export default function ResetPassword() {
                   </form>
 
                   {error && <div className="rsp-notice" role="alert">{error}</div>}
-                  <div className="rsp-info" role="status">No OTP step is required for the Student password reset flow.</div>
+                  <div className="rsp-info" role="status">No OTP step is required for this password reset flow.</div>
                 </>
               )}
 
               <div className="rsp-links">
-                <Link className="rsp-link" to="/student/forgot-password"><RotateCcw size={14} /> Request a new reset link</Link>
-                <Link className="rsp-link" to="/login/student">Back to Student Login</Link>
+                <Link className="rsp-link" to={config.forgotPath}><RotateCcw size={14} /> {config.requestLabel}</Link>
+                <Link className="rsp-link" to={config.loginPath}>{config.loginLabel}</Link>
               </div>
 
               <div className="rsp-security">
@@ -447,3 +470,4 @@ export default function ResetPassword() {
     </main>
   );
 }
+

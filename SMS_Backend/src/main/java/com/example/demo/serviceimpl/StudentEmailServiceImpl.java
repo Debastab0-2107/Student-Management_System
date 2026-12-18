@@ -4,20 +4,18 @@ package com.example.demo.serviceimpl;
 import java.nio.charset.StandardCharsets;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
-import org.springframework.web.util.HtmlUtils;
-
 import com.example.demo.service.StudentEmailService;
 
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.web.util.HtmlUtils;
 import jakarta.mail.internet.MimeMessage;
 
 @Service
-public class StudentEmailServiceImpl
-        implements StudentEmailService {
+public class StudentEmailServiceImpl implements StudentEmailService {
 
     private final JavaMailSender mailSender;
     private final String fromEmail;

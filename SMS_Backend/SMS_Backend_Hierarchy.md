@@ -735,13 +735,10 @@ SMS_Backend/
 
 	next-->
 	
-<<<<<<< HEAD
 	3. Faculty Reset Password
 	Body → raw → JSON:
-=======
 	2. Faculty Reset Password
-	Body â†’ raw â†’ JSON:
->>>>>>> origin/main
+	Body -> raw -> JSON:
 	{
 	    "token": "PASTE_RESET_TOKEN_FROM_STS_CONSOLE",
 	    "newPassword": "NewPassword@123"
@@ -870,4 +867,3 @@ pm run build).
 
 
 
-###r

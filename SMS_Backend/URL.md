@@ -1,4 +1,4 @@
-# Student Management System — API Endpoint's Reference
+﻿# Student Management System â€” API Endpoint's Reference
 
 **Base URL:** `http://localhost:8080`
 
@@ -6,11 +6,11 @@
 
 ## Authentication
 
-- `POST http://localhost:8080/auth/login` — Admin's login
-- `POST http://localhost:8080/auth/student/login` — Student login
-- `POST http://localhost:8080/auth/teacher/login` — Faculty login
+- `POST http://localhost:8080/auth/login` â€” Admin's login
+- `POST http://localhost:8080/auth/student/login` â€” Student login
+- `POST http://localhost:8080/auth/teacher/login` â€” Faculty login
 
-## Admin's — Student & Faculty
+## Admin's â€” Student & Faculty
 
 - `POST http://localhost:8080/admin/students/upload`
 - `GET http://localhost:8080/admin/students`
@@ -32,20 +32,20 @@
 
 - `POST http://localhost:8080/ca-marks/upload/{semesterId}`
 
-## Teacher — Student Details and Marks
+## Teacher â€” Student Details and Marks
 
-- `GET http://localhost:8080/faculty/students` — View student details
-- `GET http://localhost:8080/faculty/ca-marks` — View CA marks
-- `GET http://localhost:8080/faculty/students/MCA2026001/ca-marks` — View CA marks for a specific student
-- `GET http://localhost:8080/faculty/ca-marks/semester/SEM1` — View CA marks by semester
+- `GET http://localhost:8080/faculty/students` â€” View student details
+- `GET http://localhost:8080/faculty/ca-marks` â€” View CA marks
+- `GET http://localhost:8080/faculty/students/MCA2026001/ca-marks` â€” View CA marks for a specific student
+- `GET http://localhost:8080/faculty/ca-marks/semester/SEM1` â€” View CA marks by semester
 
-## Teacher — Profile Management
+## Teacher â€” Profile Management
 
-- `GET http://localhost:8080/faculty/profile` — Get the logged-in teacher's profile  
+- `GET http://localhost:8080/faculty/profile` â€” Get the logged-in teacher's profile  
   **Added:** 08/11/2026, 11:36 AM IST
-- `PUT http://localhost:8080/faculty/profile` — Update the logged-in teacher's profile  
+- `PUT http://localhost:8080/faculty/profile` â€” Update the logged-in teacher's profile  
   **Added:** 08/11/2026, 11:36 AM IST
-- `PUT http://localhost:8080/faculty/password` — Change the logged-in teacher's password  
+- `PUT http://localhost:8080/faculty/password` â€” Change the logged-in teacher's password  
   **Added:** 08/11/2026, 11:36 AM IST
 
 > **Authentication:** These teacher profile and password end points require the logged-in teacher's JWT token. In Thunder Client, add the header `Authorization: Bearer YOUR_TEACHER_TOKEN`.
@@ -74,7 +74,7 @@
 - `GET http://localhost:8080/subject/course/MCA/semester-wise`
 - `POST http://localhost:8080/admin/subjects/update-upload`
 - `POST http://localhost:8080/admin/subjects/deactivate-upload`
-- `DELETE http://localhost:8080/subject/MCAN-101` — Delete without an XLSX file
+- `DELETE http://localhost:8080/subject/MCAN-101` â€” Delete without an XLSX file
 
 ## Testing & Development
 
@@ -148,12 +148,12 @@
 	GET http://localhost:8080/faculty/ca-marks/semester/1?courseId=MCA
 	GET http://localhost:8080/faculty/ca-marks/semester/1?courseId=BCA
 	
-**### Faculty CA Marks – Assigned Teacher Access and Marks Management [Debastab, 02/12/26, 03:38pm]**
+**### Faculty CA Marks â€“ Assigned Teacher Access and Marks Management [Debastab, 02/12/26, 03:38pm]**
 
-    1. GET [http://localhost:8080/faculty/ca-marks/assignments](http://localhost:8080/faculty/ca-marks/assignments) — Get assigned subjects for the logged-in teacher.
-    2. GET [http://localhost:8080/faculty/ca-marks/subject/SUB001/students?sessionId=2025-2027&semesterId=1](http://localhost:8080/faculty/ca-marks/subject/SUB001/students?sessionId=2025-2027&semesterId=1) — Get assigned students and their existing CA marks for a particular subject.
-    3. GET [http://localhost:8080/faculty/ca-marks/semester/1?courseId=MCA](http://localhost:8080/faculty/ca-marks/semester/1?courseId=MCA) — View CA marks by semester with a course filter.
-    4. POST [http://localhost:8080/faculty/ca-marks/upload](http://localhost:8080/faculty/ca-marks/upload) — Upload new CA marks or update existing marks.
+    1. GET [http://localhost:8080/faculty/ca-marks/assignments](http://localhost:8080/faculty/ca-marks/assignments) â€” Get assigned subjects for the logged-in teacher.
+    2. GET [http://localhost:8080/faculty/ca-marks/subject/SUB001/students?sessionId=2025-2027&semesterId=1](http://localhost:8080/faculty/ca-marks/subject/SUB001/students?sessionId=2025-2027&semesterId=1) â€” Get assigned students and their existing CA marks for a particular subject.
+    3. GET [http://localhost:8080/faculty/ca-marks/semester/1?courseId=MCA](http://localhost:8080/faculty/ca-marks/semester/1?courseId=MCA) â€” View CA marks by semester with a course filter.
+    4. POST [http://localhost:8080/faculty/ca-marks/upload](http://localhost:8080/faculty/ca-marks/upload) â€” Upload new CA marks or update existing marks.
     **Note:** All endpoints require the logged-in teacher's Bearer JWT token.
 	
 	
@@ -161,6 +161,11 @@
 	POST http://localhost:8080/faculty/password/forgot
 ###	2. Faculty Reset Password	[Priyanshu, 14/12/26, 03:10pm]
 	POST http://localhost:8080/faculty/password/reset
+**Frontend faculty reset-link pages:** http://localhost:5173/faculty/forgot-password and http://localhost:5173/reset-password?token=GENERATED_TOKEN.
+- Request body (forgot): teacherId + email
+- Reset body: token + newPassword
+- Public responses are generic and do not reveal whether Teacher ID and email matched.
+- Reset token is read from query param and kept only in React component state.
 ## Admin's To-Do List (Admin-only, owner = authenticated admin username) [Debastab OPencode, 16/12/26, 9:33am]
 
 - `GET http://localhost:8080/admin/todos` - List logged-in admin's tasks (optional query: `status=PENDING|COMPLETED`)
@@ -213,7 +218,7 @@ Base path: `/student/todos` (protected by existing `/student/**` STUDENT rule)
 - `DELETE /student/todos/{todoId}`
 Ownership: backend uses `Authentication.getName()` (student_id) and DAO scopes by `todo_id + student_id`.
 
-## Student Forgot Password — Email Reset Link (public) [Debastab OPencode, 18/12/26, 01:46pm]
+## Student Forgot Password â€” Email Reset Link (public) [Debastab OPencode, 18/12/26, 01:46pm]
 
 ### 1. Request reset link
 - `POST http://localhost:8080/auth/student/forgot-password`
@@ -257,8 +262,8 @@ Ownership: backend uses `Authentication.getName()` (student_id) and DAO scopes b
 - `400` response uses `message` for invalid/expired/already-used links or invalid password input. The frontend shows a generic invalid-link message and never renders stack traces.
 
 ### 3. Frontend routes and generated email link
-- `http://localhost:5173/student/forgot-password` — Student ID + registered email form.
-- `http://localhost:5173/student/reset-password?token=GENERATED_TOKEN` — reset password form opened from the email.
+- `http://localhost:5173/student/forgot-password` â€” Student ID + registered email form.
+- `http://localhost:5173/student/reset-password?token=GENERATED_TOKEN` â€” reset password form opened from the email.
 - Backend configuration already present:
 ```properties
 app.frontend.student-reset-password-url=${STUDENT_RESET_PASSWORD_URL:http://localhost:5173/student/reset-password}
@@ -266,3 +271,4 @@ app.frontend.student-reset-password-url=${STUDENT_RESET_PASSWORD_URL:http://loca
 - The backend appends `?token=...` to that configured URL. `STUDENT_RESET_PASSWORD_URL` was not set in the local `.env`, so the default `http://localhost:5173/student/reset-password` is used.
 - No OTP endpoint is used in this Student flow.
 - Backend was inspected only; no backend implementation was changed in this task.
+
