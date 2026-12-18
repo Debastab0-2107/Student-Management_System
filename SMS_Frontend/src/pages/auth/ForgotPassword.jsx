@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -272,7 +272,7 @@ export default function ForgotPassword() {
               <div className="fp-icon-badge"><KeyRound size={24} /></div>
               <p className="fp-form-kicker">PASSWORD HELP</p>
               <h2>Forgot <span>password?</span></h2>
-              <p className="fp-subtitle">Enter your account details below. If an account matches, you’ll receive password reset instructions.</p>
+              <p className="fp-subtitle">Enter your account details below. If an account matches, youâ€™ll receive password reset instructions.</p>
 
               {!submitted ? (
                 <form className="fp-form" onSubmit={handleSubmit}>
@@ -318,6 +318,7 @@ export default function ForgotPassword() {
 
               <div className="fp-links">
                 <Link className="fp-link" to="/">Go to homepage</Link>
+                <Link className="fp-link" to="/faculty/forgot-password">Faculty? Use the reset-link flow</Link>
                 <Link className="fp-link" to="/student/forgot-password">Student? Use the reset-link flow</Link>
               </div>
 
@@ -327,10 +328,11 @@ export default function ForgotPassword() {
               </div>
             </div>
 
-            <p className="fp-copyright">© {new Date().getFullYear()} DPP Institute of Technology</p>
+            <p className="fp-copyright">Â© {new Date().getFullYear()} DPP Institute of Technology</p>
           </div>
         </section>
       </div>
     </main>
   );
 }
+
