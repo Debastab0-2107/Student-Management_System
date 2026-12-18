@@ -1,3 +1,5 @@
+import api from "./api";
+
 /* NEWLY CREATED AFTER THE SCRF THING
  *
  * SHARED AUTHENTICATION HELPERS
@@ -34,4 +36,29 @@ export function clearAuthSession() {
   // Remove old JWT storage left by the previous authentication system.
   localStorage.removeItem("sms_token");
   sessionStorage.removeItem("sms_token");
+}
+
+/*
+ * STUDENT PASSWORD RESET (EMAIL RESET LINK)
+ *
+ * Both Student ID and registered email are required. These helpers use the
+ * shared Axios instance so the existing base URL, withCredentials setting,
+ * JWT cookie handling and CSRF bootstrap remain unchanged.
+ */
+export async function requestStudentPasswordReset({ studentId, email }) {
+  const response = await api.post("/auth/student/forgot-password", {
+    studentId,
+    email,
+  });
+
+  return response.data;
+}
+
+export async function resetStudentPassword({ token, newPassword }) {
+  const response = await api.post("/auth/student/reset-password", {
+    token,
+    newPassword,
+  });
+
+  return response.data;
 }

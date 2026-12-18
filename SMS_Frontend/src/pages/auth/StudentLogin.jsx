@@ -272,7 +272,7 @@ export default function StudentLogin() {
               </div>
 
               <div className="sl-forgot-row">
-                <Link to="/forgot-password" className="sl-forgot">Forgot password?</Link>
+                <Link to="/student/forgot-password" className="sl-forgot">Forgot password?</Link>
               </div>
 
               {error && (<div className="sl-error" role="alert"><ShieldCheck size={17} /><span>{error}</span></div>)}

@@ -13,7 +13,9 @@ import {
 
 export default function ForgotPassword() {
   const [identifier, setIdentifier] = useState("");
-  const [role, setRole] = useState("STUDENT");
+  // Student now uses the dedicated /student/forgot-password email-link flow.
+  // This shared page is preserved for Admin/Faculty navigation.
+  const [role, setRole] = useState("FACULTY");
   const [notice, setNotice] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -278,7 +280,6 @@ export default function ForgotPassword() {
                   <div className="fp-input">
                     <ShieldCheck size={18} />
                     <select id="fpRole" value={role} onChange={(e) => setRole(e.target.value)}>
-                      <option value="STUDENT">Student</option>
                       <option value="FACULTY">Faculty</option>
                       <option value="ADMIN">Administrator</option>
                     </select>
@@ -317,6 +318,7 @@ export default function ForgotPassword() {
 
               <div className="fp-links">
                 <Link className="fp-link" to="/">Go to homepage</Link>
+                <Link className="fp-link" to="/student/forgot-password">Student? Use the reset-link flow</Link>
               </div>
 
               <div className="fp-security">
