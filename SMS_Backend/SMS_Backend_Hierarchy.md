@@ -698,27 +698,6 @@ SMS_Backend/
 	
 ### The purpose of the faculty_password_reset_tokens table is to temporarily store password-reset requests for faculty members without changing the existing faculty login or credential tables. [Priyanshu, 13/12/26, 09:35pm]
 	
-	CREATE TABLE faculty_password_reset_tokens (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    teacher_id VARCHAR(50) NOT NULL,
-    token_hash CHAR(64) NOT NULL,
-    expires_at DATETIME NOT NULL,
-    used TINYINT(1) NOT NULL DEFAULT 0,
-    created_at DATETIME NOT NULL DEFAULT 	CURRENT_TIMESTAMP,
-
-    UNIQUE KEY uk_reset_token_hash (token_hash),
-    INDEX idx_reset_teacher_id (teacher_id),
-    INDEX idx_reset_expiry (expires_at),
-
-    CONSTRAINT fk_reset_faculty
-        FOREIGN KEY (teacher_id)
-        REFERENCES faculty(teacher_id)
-        ON DELETE CASCADE
-
-	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 	COLLATE=utf8mb4_0900_ai_ci;
-	
-	DESC faculty_password_reset_tokens;
-	SHOW CREATE TABLE faculty_password_reset_tokens;
 	
 ### Your existing FacultyDaoImpl uses Hibernate, while TeacherPasswordController uses JdbcTemplate for operations on teacher_credentials.
 
