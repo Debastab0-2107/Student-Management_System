@@ -188,9 +188,9 @@ export default function FacultyProfile() {
 
   const rules = [
     { label: "At least 8 characters", test: (v) => v.length >= 8 },
-    { label: "One uppercase letter (Aâ€“Z)", test: (v) => /[A-Z]/.test(v) },
-    { label: "One lowercase letter (aâ€“z)", test: (v) => /[a-z]/.test(v) },
-    { label: "One number (0â€“9)", test: (v) => /\d/.test(v) },
+    { label: "One uppercase letter (A–Z)", test: (v) => /[A-Z]/.test(v) },
+    { label: "One lowercase letter (a–z)", test: (v) => /[a-z]/.test(v) },
+    { label: "One number (0–9)", test: (v) => /\d/.test(v) },
     { label: "One special character (@ . - _)", test: (v) => /[@._-]/.test(v) },
   ];
 
@@ -256,7 +256,7 @@ export default function FacultyProfile() {
       <div className="fp-info-icon"><Icon size={19} /></div>
       <div className="fp-info-content">
         <span>{label}</span>
-        <strong>{value || "Not provided"}</strong>
+        <strong className={value ? "" : "fp-empty"}>{value || "Not provided"}</strong>
         {locked && (
           <small><LockKeyhole size={10} /> Protected information</small>
         )}
@@ -270,8 +270,8 @@ export default function FacultyProfile() {
         <div className="fp-loader" />
         Loading your profile...
         <style>{`
-          .fp-loading{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:13px;background:#f4f5f9;color:#687286;font:13px Arial}
-          .fp-loader{width:30px;height:30px;border:3px solid #e7e9ef;border-top-color:#c19a52;border-radius:50%;animation:fprotate .8s linear infinite}
+          .fp-loading{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:13px;background:#f4f5f9;color:#687286;font:15px Inter,"Segoe UI",Roboto,Arial,sans-serif}
+          .fp-loader{width:34px;height:34px;border:3px solid #e7e9ef;border-top-color:#c19a52;border-radius:50%;animation:fprotate .8s linear infinite}
           @keyframes fprotate{to{transform:rotate(360deg)}}
         `}</style>
       </div>
@@ -281,397 +281,243 @@ export default function FacultyProfile() {
   return (
     <div className="fp-page">
       <style>{`
+        /* ===========================================================
+           BASE
+           =========================================================== */
         .fp-page,.fp-page *{box-sizing:border-box}
-        .fp-page{min-height:100vh;padding:26px clamp(14px,4vw,48px) 45px;background:radial-gradient(ellipse at 5% 10%,#e8eaf2 0,transparent 35%),radial-gradient(ellipse at 95% 90%,#f1e9da 0,transparent 35%),#f4f5f9;color:#202945;font-family:Inter,Arial,sans-serif}
-        .fp-wrap{max-width:1180px;margin:auto}
-        .fp-back{display:inline-flex;align-items:center;gap:8px;margin-bottom:22px;padding:8px 0;border:0;background:none;color:#92713b;font-size:12px;font-weight:800;cursor:pointer}
-        .fp-hero{position:relative;overflow:hidden;min-height:260px;display:flex;align-items:center;justify-content:space-between;gap:25px;padding:clamp(25px,5vw,48px);border-radius:23px;background:radial-gradient(circle at 82% 20%,#c19a5230 0,transparent 26%),linear-gradient(120deg,#182139,#263451 65%,#354363);color:white;box-shadow:0 20px 50px #20294520}
+        .fp-page,.fp-page button,.fp-page input,.fp-page textarea{
+          font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif !important;
+          -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+        .fp-page{min-height:100vh;padding:26px clamp(14px,2.2vw,56px) 45px;
+          background:radial-gradient(ellipse at 5% 10%,#e8eaf2 0,transparent 35%),radial-gradient(ellipse at 95% 90%,#f1e9da 0,transparent 35%),#f4f5f9;
+          color:#141d38;animation:fpPageEnter .32s ease both}
+        /* full screen width - NO small max-width cap */
+        .fp-wrap{width:100%;max-width:2600px;margin:auto}
+
+        .fp-back{display:inline-flex;align-items:center;gap:8px;margin-bottom:22px;padding:8px 0;border:0;background:none;color:#7a5a22;font-size:13px;font-weight:850;cursor:pointer}
+
+        .fp-hero{position:relative;overflow:hidden;min-height:260px;display:flex;align-items:center;justify-content:space-between;gap:25px;padding:clamp(25px,5vw,48px);border:2px solid #c19a52;border-radius:23px;
+          background:radial-gradient(circle at 82% 20%,#c19a5230 0,transparent 26%),linear-gradient(120deg,#182139,#263451 65%,#354363);color:white;box-shadow:0 20px 50px #20294520;animation:fpHeroEnter .6s cubic-bezier(.2,.8,.2,1) both}
         .fp-hero:before{content:"";position:absolute;width:330px;height:330px;right:-90px;top:-150px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06}
-        .fp-hero-content{position:relative;z-index:2;max-width:650px}
-        .fp-eyebrow{display:flex;align-items:center;gap:8px;color:#e6c98f;font-size:10px;font-weight:800;letter-spacing:2px}
+        .fp-hero-content{position:relative;z-index:2;max-width:900px}
+        .fp-eyebrow{display:flex;align-items:center;gap:8px;color:#ffd98a;font-size:11px;font-weight:900;letter-spacing:2px}
         .fp-hero h1{margin:17px 0 9px;font-size:clamp(28px,5vw,43px);line-height:1.12;letter-spacing:-1.2px}
-        .fp-hero p{max-width:510px;margin:0;color:#d1d8e5;font-size:12px;line-height:1.9}
-        .fp-hero-id{display:inline-flex;align-items:center;gap:9px;margin-top:20px;padding:10px 13px;border:1px solid #ffffff30;border-radius:9px;background:#ffffff10;color:#f4e6c8;font-size:11px;font-weight:700}
-        .fp-hero-art{position:relative;z-index:2;width:145px;height:145px;display:grid;place-items:center;flex-shrink:0;border:1px solid #ffffff35;border-radius:40px;background:#ffffff15;color:#e7ca91;transform:rotate(4deg)}
-        .fp-main{overflow:hidden;margin-top:23px;border:1px solid #e7e9ef;border-radius:19px;background:white;box-shadow:0 10px 35px #20294509}
-        .fp-main-head{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:21px 25px;border-bottom:1px solid #edf0f4}
+        .fp-hero p{max-width:760px;margin:0;color:#e6ebf7;font-size:14px;font-weight:500;line-height:1.8}
+        .fp-hero-id{display:inline-flex;align-items:center;gap:9px;margin-top:20px;padding:10px 13px;border:1px solid #ffffff30;border-radius:9px;background:#ffffff10;color:#f4e6c8;font-size:12px;font-weight:700}
+        .fp-hero-art{position:relative;z-index:2;width:145px;height:145px;display:grid;place-items:center;flex-shrink:0;border:1px solid #ffffff35;border-radius:40px;background:#ffffff15;color:#e7ca91;transform:rotate(4deg);animation:fpArtFloat 5s ease-in-out infinite}
+
+        .fp-main{overflow:hidden;margin-top:23px;border:1.5px solid #e2d6ba;border-radius:19px;background:white;box-shadow:0 12px 34px rgba(32,41,69,.11);animation:fpPanelEnter .8s ease .15s both}
+        .fp-main-head{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:21px 25px;background:#fffdf8;border-bottom:1.5px solid #eadfc4}
         .fp-main-title{display:flex;align-items:center;gap:12px}
         .fp-main-symbol{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#f7f0e3;color:#a17c3e}
-        .fp-main-head h2{margin:0;font-size:15px}.fp-main-head p{margin:5px 0 0;color:#9299a8;font-size:10px}
+        .fp-main-head h2{margin:0;font-size:17px;font-weight:850;color:#141d38}
+        .fp-main-head p{margin:5px 0 0;color:#5d6882;font-size:12px}
         .fp-actions{display:flex;flex-wrap:wrap;gap:9px}
-        .fp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;border:1px solid #e2e5ec;border-radius:9px;background:white;color:#47536b;font-size:10px;font-weight:800;cursor:pointer}
-        .fp-btn.gold{border-color:#c19a52;background:#c19a52;color:#202945}
-        .fp-body{padding:24px}.fp-section-heading{display:flex;align-items:center;gap:9px;margin:0 0 16px;color:#35415a;font-size:12px;font-weight:800}
+        .fp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border:1.5px solid #d9cfb4;border-radius:10px;background:white;color:#141d38;font-size:12px;font-weight:850;cursor:pointer;transition:transform .22s ease,box-shadow .22s ease,background .22s ease}
+        .fp-btn.gold{border:2px solid #b18b4b;background:#c19a52;color:#141d38}
+        .fp-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 15px #20294512}
+        .fp-btn.gold:hover:not(:disabled){background:#d0aa66;box-shadow:0 7px 18px #c19a5235}
+
+        .fp-body{padding:24px}
+        .fp-section-heading{display:flex;align-items:center;gap:9px;margin:0 0 16px;color:#141d38;font-size:14px;font-weight:850}
         .fp-section-heading svg{color:#a17c3e}
-        .fp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-        .fp-info{min-width:0;display:flex;align-items:center;gap:13px;padding:17px;border:1px solid #eceef3;border-radius:12px;background:#fcfcfd}
-        .fp-info-icon{width:41px;height:41px;display:grid;place-items:center;flex-shrink:0;border-radius:12px;background:#f7f0e3;color:#a17c3e}
-        .fp-info-content{min-width:0}.fp-info span{display:block;margin-bottom:6px;color:#939aaa;font-size:10px}
-        .fp-info strong{display:block;overflow-wrap:anywhere;color:#35415a;font-size:12px;line-height:1.5}
-        .fp-locked{border:1px dashed #dfe2e9;background:#f0f1f4;opacity:.72;filter:saturate(.45);cursor:not-allowed}
-        .fp-locked .fp-info-icon{background:#e3e5ea;color:#8c93a2}
-        .fp-locked .fp-info-content small{display:flex;align-items:center;gap:4px;margin-top:6px;color:#9299a8;font-size:9px}
+
+        /* ---------- GRID: uses the whole width ---------- */
+        .fp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
         .fp-wide{grid-column:1/-1}
-        .fp-protected-note{display:flex;align-items:flex-start;gap:10px;margin-top:17px;padding:13px 15px;border:1px solid #eee8dc;border-radius:10px;background:#fbf9f4;color:#7b8495;font-size:10px;line-height:1.8}
+
+        .fp-info{position:relative;min-width:0;display:flex;align-items:center;gap:14px;padding:18px;border:1.5px solid #e6dcc4;border-radius:13px;background:#fff;animation:fpCardEnter .55s ease both;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease,background .25s ease}
+        .fp-info:nth-child(1){animation-delay:.10s}.fp-info:nth-child(2){animation-delay:.16s}.fp-info:nth-child(3){animation-delay:.22s}.fp-info:nth-child(4){animation-delay:.28s}
+        .fp-info:nth-child(5){animation-delay:.34s}.fp-info:nth-child(6){animation-delay:.40s}.fp-info:nth-child(7){animation-delay:.46s}.fp-info:nth-child(8){animation-delay:.52s}
+        .fp-info:not(.fp-locked):hover{transform:translateY(-4px);border-color:#c19a52;background:#fffefa;box-shadow:0 9px 22px #2029450d}
+        .fp-info-icon{width:44px;height:44px;display:grid;place-items:center;flex-shrink:0;border-radius:13px;background:#f7f0e3;color:#a17c3e;transition:transform .3s ease,background .3s ease}
+        .fp-info:not(.fp-locked):hover .fp-info-icon{transform:scale(1.08) rotate(-4deg);background:#f3e8d2}
+        .fp-info-content{min-width:0;flex:1}
+        .fp-info span{display:block;margin-bottom:6px;color:#5d6882;font-size:12px;font-weight:700}
+        .fp-info strong{display:block;overflow-wrap:break-word;word-break:normal;color:#141d38;font-size:15px;font-weight:800;line-height:1.45}
+        .fp-info strong.fp-empty{white-space:nowrap;color:#5d6882;font-weight:700}
+        .fp-locked{border:1.5px dashed #cfd3dc;background:#eceef3;opacity:.88;filter:saturate(.45);cursor:not-allowed;transition:none}
+        .fp-locked:hover{transform:none;box-shadow:none}
+        .fp-locked .fp-info-icon{background:#e3e5ea;color:#8c93a2}
+        .fp-locked .fp-info-content small{display:flex;align-items:center;gap:4px;margin-top:6px;color:#5d6882;font-size:11px}
+
+        .fp-protected-note{display:flex;align-items:flex-start;gap:10px;margin-top:17px;padding:14px 16px;border:1.5px solid #e6dcc4;border-radius:11px;background:#fbf9f4;color:#44506a;font-size:12px;font-weight:500;line-height:1.75}
         .fp-protected-note svg{flex-shrink:0;color:#a17c3e}
-        .fp-message{margin:15px 0;padding:12px 14px;border-radius:9px;font-size:11px;line-height:1.6}
-        .fp-error{border:1px solid #f0d5d5;background:#fff5f4;color:#a34d4d}
-        .fp-success{border:1px solid #cce7d5;background:#f0faf3;color:#34764b}
-        .fp-overlay{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:18px;background:#101a31b8;backdrop-filter:blur(8px)}
-        .fp-modal{width:100%;max-width:570px;max-height:90vh;overflow:auto;padding:25px;border:1px solid #eee8dc;border-radius:18px;background:white;box-shadow:0 25px 80px #0003}
+
+        /* ---------- MESSAGES (success is LARGE) ---------- */
+        .fp-message{margin:15px 0;padding:14px 16px;border-radius:11px;font-size:13px;line-height:1.6}
+        .fp-error{border:1.5px solid #f0d5d5;background:#fff5f4;color:#a34d4d;font-weight:700}
+        .fp-success{border:2px solid #86c9a0;background:#f0faf3;color:#166534;font-size:20px;font-weight:800;line-height:1.5;display:flex;align-items:center;gap:12px;animation:fpCardEnter .4s ease both}
+
+        /* ---------- MODALS ---------- */
+        .fp-overlay{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:18px;background:#101a31b8;backdrop-filter:blur(8px);animation:fpOverlayEnter .25s ease both}
+        .fp-modal{width:100%;max-width:640px;max-height:90vh;overflow:auto;padding:26px;border:1.5px solid #e2d6ba;border-radius:18px;background:white;box-shadow:0 25px 80px #0003;animation:fpModalEnter .35s cubic-bezier(.2,.8,.2,1) both}
         .fp-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
-        .fp-modal-head h2{margin:0;font-size:20px}
-        .fp-close{width:35px;height:35px;display:grid;place-items:center;border:0;border-radius:9px;background:#f1f2f5;color:#59647a;cursor:pointer}
+        .fp-modal-head h2{margin:0;font-size:22px;font-weight:850;color:#141d38}
+        .fp-close{width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:10px;background:#f1f2f5;color:#59647a;cursor:pointer;transition:transform .22s ease,background .22s ease}
+        .fp-close:hover{transform:rotate(90deg);background:#e9ebf0}
         .fp-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
         .fp-field{min-width:0;display:flex;flex-direction:column;gap:7px}
         .fp-field.full{grid-column:1/-1}
-        .fp-field label{color:#566178;font-size:11px;font-weight:700}
-        .fp-field input,.fp-field textarea{width:100%;padding:12px;border:1px solid #e1e5ec;border-radius:9px;outline:none;background:white;color:#26314b;font:12px Arial}
-        .fp-field input:focus,.fp-field textarea:focus{border-color:#c19a52;box-shadow:0 0 0 3px #c19a521c}
-        .fp-field textarea{min-height:100px;resize:vertical}
-        .fp-field small{color:#b24e4e;font-size:10px}
-        .fp-field input:disabled{border:1px dashed #d5d8e0;background:#eceef2;color:#858b99;cursor:not-allowed}
-        .fp-locked-label{display:flex;align-items:center;gap:5px;color:#9299a8;font-size:9px}
-        .fp-submit{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:19px;padding:13px;border:0;border-radius:9px;background:#202945;color:white;font-size:12px;font-weight:800;cursor:pointer}
+        .fp-field label{color:#2f3850;font-size:13px;font-weight:800}
+        .fp-field input,.fp-field textarea{width:100%;padding:13px;border:1.5px solid #cfd4e0;border-radius:10px;outline:none;background:white;color:#141d38;font-size:14px}
+        .fp-field input:focus,.fp-field textarea:focus{border-color:#c19a52;box-shadow:0 0 0 4px #c19a5230}
+        .fp-field textarea{min-height:110px;resize:vertical}
+        .fp-field small{color:#b24e4e;font-size:12px}
+        .fp-field input:disabled{border:1.5px dashed #cfd3dc;background:#eceef2;color:#6b7284;cursor:not-allowed}
+        .fp-locked-label{display:flex;align-items:center;gap:5px;color:#5d6882;font-size:11px}
+        .fp-submit{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:19px;padding:14px;border:0;border-radius:11px;background:#202945;color:white;font-size:14px;font-weight:850;cursor:pointer;transition:transform .22s ease,box-shadow .22s ease}
+        .fp-submit:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 18px #20294525}
         .fp-submit:disabled{opacity:.55;cursor:not-allowed}
-        .fp-password-field{position:relative}.fp-password-field input{padding-right:42px}
-        .fp-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:#7c879a;cursor:pointer}
-        .fp-rules{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0;padding:14px;border-radius:10px;background:#f7f8fa}
-        .fp-rule{display:flex;align-items:center;gap:7px;color:#9299a8;font-size:10px}
-        .fp-rule.pass{color:#37835a}
-        .fp-footer{margin-top:22px;color:#9ba2af;font-size:10px;text-align:center}
-        @media(max-width:720px){.fp-hero{min-height:230px}.fp-hero-art{width:95px;height:95px}.fp-main-head{align-items:flex-start;flex-direction:column}.fp-actions{width:100%}}
-        @media(max-width:560px){.fp-page{padding:18px 13px 35px}.fp-hero{padding:24px 20px}.fp-hero-art{display:none}.fp-grid,.fp-form-grid,.fp-rules{grid-template-columns:1fr}.fp-wide,.fp-field.full{grid-column:auto}.fp-body{padding:17px}.fp-main-head{padding:17px}.fp-modal{padding:19px}.fp-actions{flex-direction:column}.fp-actions button{width:100%}}
+        .fp-password-field{position:relative}.fp-password-field input{padding-right:46px}
+        .fp-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:6px;border:0;background:none;color:#5d6882;cursor:pointer}
+        .fp-rules{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0;padding:14px;border-radius:11px;background:#f7f8fa}
+        .fp-rule{display:flex;align-items:center;gap:7px;color:#5d6882;font-size:12px;font-weight:600}
+        .fp-rule.pass{color:#1f7a4d}
+        .fp-footer{margin-top:22px;color:#5d6882;font-size:12px;text-align:center}
 
+        .fp-btn:focus-visible,.fp-submit:focus-visible,.fp-close:focus-visible,.fp-back:focus-visible{outline:3px solid #c19a52;outline-offset:3px}
+        .fp-back{transition:transform .22s ease}.fp-back:hover{transform:translateX(-4px)}
 
-/* ==================================
-   FACULTY PROFILE ANIMATIONS
-================================== */
+        /* ---------- ANIMATIONS ----------
+           NOTE: the page animation is opacity-only on purpose. A transform on
+           .fp-page would trap the position:fixed modals inside the page. */
+        @keyframes fpPageEnter{from{opacity:0}to{opacity:1}}
+        @keyframes fpHeroEnter{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+        @keyframes fpArtFloat{0%,100%{transform:rotate(4deg) translateY(0)}50%{transform:rotate(1deg) translateY(-9px)}}
+        @keyframes fpPanelEnter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+        @keyframes fpCardEnter{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+        @keyframes fpOverlayEnter{from{opacity:0}to{opacity:1}}
+        @keyframes fpModalEnter{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+        @keyframes fpSheetEnter{from{transform:translateY(100%)}to{transform:none}}
 
-/* Smooth page entrance */
-.fp-page {
-  $10.32s ease both;
-}
+        /* ===========================================================
+           TABLET 561 - 999px : 2 columns
+           =========================================================== */
+        @media(max-width:999px){
+          .fp-hero{min-height:230px}.fp-hero-art{width:110px;height:110px}
+          .fp-main-head{align-items:flex-start;flex-direction:column}
+          .fp-actions{width:100%}
+        }
 
-@keyframes fpPageEnter {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+        /* ===========================================================
+           DESKTOP >= 901px : large sizes, wide columns
+           =========================================================== */
+        @media(min-width:901px){
+          .fp-page{padding:34px clamp(24px,2.2vw,56px) 60px}
+          .fp-back{font-size:16px;margin-bottom:26px;gap:10px}
+          .fp-back svg{width:20px;height:20px}
+          .fp-hero{min-height:340px;padding:clamp(36px,4vw,60px);border-radius:30px}
+          .fp-eyebrow{font-size:14px;letter-spacing:2.4px}
+          .fp-hero h1{font-size:clamp(40px,3.8vw,58px);margin:22px 0 14px}
+          .fp-hero p{font-size:19px;line-height:1.75}
+          .fp-hero-id{font-size:16px;padding:14px 20px;border-radius:13px;margin-top:26px}
+          .fp-hero-art{width:190px;height:190px;border-radius:52px}
+          .fp-hero-art svg{width:84px;height:84px}
+          .fp-main{margin-top:32px;border-radius:26px}
+          .fp-main-head{padding:28px 36px}
+          .fp-main-symbol{width:56px;height:56px;border-radius:16px}
+          .fp-main-symbol svg{width:28px;height:28px}
+          .fp-main-head h2{font-size:26px}
+          .fp-main-head p{font-size:15px}
+          .fp-actions{gap:14px}
+          .fp-btn{font-size:16px;padding:15px 24px;border-radius:13px;gap:10px}
+          .fp-btn svg{width:20px;height:20px}
+          .fp-body{padding:36px}
+          .fp-section-heading{font-size:20px;margin-bottom:22px;gap:12px}
+          .fp-section-heading svg{width:24px;height:24px}
+          .fp-grid{gap:20px}
+          .fp-info{gap:20px;padding:24px;border-radius:18px}
+          .fp-info-icon{width:60px;height:60px;border-radius:17px}
+          .fp-info-icon svg{width:28px;height:28px}
+          .fp-info span{font-size:15px;margin-bottom:8px}
+          .fp-info strong{font-size:20px}
+          .fp-locked .fp-info-content small{font-size:14px;margin-top:8px}
+          .fp-protected-note{font-size:16px;line-height:1.7;padding:20px 22px;margin-top:26px;border-radius:15px;gap:14px}
+          .fp-protected-note svg{width:24px;height:24px}
+          .fp-message{font-size:16px;padding:16px 20px;border-radius:13px}
+          .fp-success{font-size:30px;padding:24px 30px;border-radius:18px}
+          .fp-success svg{width:34px;height:34px}
+          .fp-modal{max-width:780px;padding:38px;border-radius:28px}
+          .fp-modal-head{margin-bottom:28px}
+          .fp-modal-head h2{font-size:30px}
+          .fp-close{width:50px;height:50px;border-radius:13px}
+          .fp-close svg{width:24px;height:24px}
+          .fp-form-grid{gap:20px}
+          .fp-field{gap:10px}
+          .fp-field label{font-size:16px}
+          .fp-field input,.fp-field textarea{font-size:17px;padding:16px 18px;border-radius:13px}
+          .fp-field textarea{min-height:140px}
+          .fp-field small{font-size:14px}
+          .fp-locked-label{font-size:14px}
+          .fp-submit{font-size:18px;padding:18px;border-radius:14px;margin-top:26px}
+          .fp-rules{gap:14px;padding:20px;border-radius:14px;margin:20px 0}
+          .fp-rule{font-size:15px;gap:10px}
+          .fp-footer{font-size:14px;margin-top:30px}
+        }
 
-/* Hero entrance */
-.fp-hero {
-  $10.32s cubic-bezier(.2,.8,.2,1) both;
-}
+        /* more columns as the screen gets wider */
+        @media(min-width:1100px){.fp-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+        @media(min-width:1700px){.fp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
-@keyframes fpHeroEnter {
-  from {
-    opacity: 0;
-    transform: translateY(22px) scale(.985);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
+        /* ===========================================================
+           ANDROID / PHONES <= 560px
+           =========================================================== */
+        @media(max-width:560px){
+          .fp-page{padding:14px 12px calc(34px + env(safe-area-inset-bottom));min-height:100dvh}
+          .fp-back{font-size:15px;min-height:44px;margin-bottom:10px}
+          .fp-hero{min-height:0;padding:24px 20px;border-radius:20px}
+          .fp-hero-art{display:none}
+          .fp-eyebrow{font-size:12px}
+          .fp-hero h1{font-size:30px}
+          .fp-hero p{font-size:15px;line-height:1.6}
+          .fp-hero-id{font-size:14px;padding:11px 14px}
+          .fp-main{border-radius:18px;margin-top:16px}
+          .fp-main-head{padding:16px;gap:14px}
+          .fp-main-head h2{font-size:19px}
+          .fp-main-head p{font-size:13.5px}
+          .fp-actions{width:100%;flex-direction:column}
+          .fp-actions button{width:100%;min-height:50px;font-size:15px;border-radius:13px}
+          .fp-body{padding:16px}
+          .fp-section-heading{font-size:16px}
+          .fp-grid,.fp-form-grid,.fp-rules{grid-template-columns:1fr}
+          .fp-grid{gap:12px}
+          .fp-wide,.fp-field.full{grid-column:auto}
+          .fp-info{padding:15px;gap:13px;border-radius:15px}
+          .fp-info:hover{transform:none}
+          .fp-info-icon{width:46px;height:46px}
+          .fp-info span{font-size:13px}
+          .fp-info strong{font-size:16px}
+          .fp-locked .fp-info-content small{font-size:12px}
+          .fp-protected-note{font-size:13.5px;padding:14px}
+          .fp-message{font-size:14px}
+          .fp-success{font-size:19px;padding:16px;align-items:flex-start}
+          .fp-footer{font-size:12.5px}
 
-/* Hero decorative icon */
-.fp-hero-art {
-  animation: fpArtFloat 5s ease-in-out infinite;
-}
+          /* modals become bottom sheets */
+          .fp-overlay{padding:0;place-items:end stretch}
+          .fp-modal{max-width:100%;max-height:94dvh;padding:20px 16px calc(16px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;animation:fpSheetEnter .3s cubic-bezier(.2,.8,.2,1) both}
+          .fp-modal-head h2{font-size:21px}
+          .fp-close{width:44px;height:44px}
+          .fp-field label{font-size:14px}
+          .fp-field input,.fp-field textarea{font-size:16px;min-height:50px;padding:13px 14px}
+          .fp-field textarea{min-height:120px}
+          .fp-field small{font-size:13px}
+          .fp-locked-label{font-size:12.5px}
+          .fp-rule{font-size:13.5px}
+          .fp-eye{padding:10px;right:4px}
+          .fp-submit{min-height:52px;font-size:16px;position:sticky;bottom:0}
+        }
+        @media(max-width:360px){
+          .fp-hero h1{font-size:26px}
+          .fp-info strong{font-size:15px}
+          .fp-success{font-size:17px}
+        }
+        @media(hover:none){.fp-info:hover,.fp-btn:hover{transform:none !important}}
 
-@keyframes fpArtFloat {
-  0%, 100% {
-    transform: rotate(4deg) translateY(0);
-  }
-  50% {
-    transform: rotate(1deg) translateY(-9px);
-  }
-}
-
-/* Main profile panel */
-.fp-main {
-  animation: fpPanelEnter .8s ease .15s both;
-}
-
-@keyframes fpPanelEnter {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Information cards: staggered entrance */
-.fp-info {
-  animation: fpCardEnter .55s ease both;
-  transition:
-    transform .25s ease,
-    box-shadow .25s ease,
-    border-color .25s ease,
-    background .25s ease;
-}
-
-.fp-info:nth-child(1) { animation-delay: .10s; }
-.fp-info:nth-child(2) { animation-delay: .16s; }
-.fp-info:nth-child(3) { animation-delay: .22s; }
-.fp-info:nth-child(4) { animation-delay: .28s; }
-.fp-info:nth-child(5) { animation-delay: .34s; }
-.fp-info:nth-child(6) { animation-delay: .40s; }
-.fp-info:nth-child(7) { animation-delay: .46s; }
-.fp-info:nth-child(8) { animation-delay: .52s; }
-
-@keyframes fpCardEnter {
-  from {
-    opacity: 0;
-    transform: translateY(13px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Information card hover */
-.fp-info:not(.fp-locked):hover {
-  transform: translateY(-4px);
-  border-color: #d8c092;
-  background: #fffefa;
-  box-shadow: 0 9px 22px #2029450d;
-}
-
-.fp-info-icon {
-  transition:
-    transform .3s ease,
-    background .3s ease;
-}
-
-.fp-info:not(.fp-locked):hover .fp-info-icon {
-  transform: scale(1.08) rotate(-4deg);
-  background: #f3e8d2;
-}
-
-/* Buttons */
-.fp-btn,
-.fp-submit,
-.fp-close,
-.fp-back {
-  transition:
-    transform .22s ease,
-    box-shadow .22s ease,
-    background .22s ease,
-    border-color .22s ease;
-}
-
-.fp-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 15px #20294512;
-}
-
-.fp-btn.gold:hover:not(:disabled) {
-  background: #d0aa66;
-  box-shadow: 0 7px 18px #c19a5235;
-}
-
-.fp-submit:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 18px #20294525;
-}
-
-.fp-close:hover {
-  transform: rotate(90deg);
-  background: #e9ebf0;
-}
-
-.fp-back:hover {
-  transform: translateX(-4px);
-}
-
-/* Modal entrance */
-.fp-overlay {
-  animation: fpOverlayEnter .25s ease both;
-}
-
-.fp-modal {
-  animation: fpModalEnter .35s cubic-bezier(.2,.8,.2,1) both;
-}
-
-@keyframes fpOverlayEnter {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes fpModalEnter {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* Protected information remains visually restricted */
-.fp-locked {
-  transition: none;
-}
-
-.fp-locked:hover {
-  transform: none;
-  box-shadow: none;
-}
-
-/* Focus accessibility */
-.fp-btn:focus-visible,
-.fp-submit:focus-visible,
-.fp-close:focus-visible,
-.fp-back:focus-visible {
-  outline: 3px solid #c19a52;
-  outline-offset: 3px;
-}
-
-/* Respect reduced-motion preferences */
-@media (prefers-reduced-motion: reduce) {
-  .fp-page *,
-  .fp-page *::before,
-  .fp-page *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-
-/* Broader and more visible borders */
-
-.fp-hero {
-  border: 2px solid #c19a52;
-}
-
-.fp-main {
-  border: 2px solid #d5dbe6;
-}
-
-.fp-info {
-  border: 1.5px solid #d5dbe6;
-}
-
-.fp-protected-note {
-  border: 1.5px solid #d9c79f;
-}
-
-.fp-panel,
-.fp-modal {
-  border: 2px solid #d5dbe6;
-}
-
-/* Stronger border on hover */
-.fp-info:not(.fp-locked):hover {
-  border: 2px solid #c19a52;
-}
-
-.fp-btn {
-  border-width: 1.5px;
-}
-
-.fp-btn.gold {
-  border: 2px solid #b18b4b;
-}
-
-      
-/* ===========================================================
-   UI UPGRADE: clearer, larger, brighter (appended override)
-   =========================================================== */
-.fp-page, .fp-page button, .fp-page input, .fp-page textarea { font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-.fp-page { color: #141d38; }
-.fp-back { color: #7a5a22; font-weight: 850; }
-.fp-hero p { color: #e6ebf7; font-weight: 500; }
-.fp-eyebrow { color: #ffd98a; font-weight: 900; }
-.fp-main { border: 1.5px solid #e2d6ba; box-shadow: 0 12px 34px rgba(32,41,69,.11); }
-.fp-main-head { background: #fffdf8; border-bottom: 1.5px solid #eadfc4; }
-.fp-main-head h2 { color: #141d38; font-weight: 850; }
-.fp-main-head p { color: #5d6882; }
-.fp-section-heading { color: #141d38; font-weight: 850; }
-.fp-info { border: 1.5px solid #e6dcc4; background: #fff; }
-.fp-info span { color: #5d6882; font-weight: 700; }
-.fp-info strong { color: #141d38; font-weight: 800; }
-.fp-info:not(.fp-locked):hover { border-color: #c19a52; }
-.fp-locked { background: #eceef3; opacity: .85; }
-.fp-locked .fp-info-content small { color: #5d6882; }
-.fp-protected-note { color: #44506a; font-weight: 500; border: 1.5px solid #e6dcc4; }
-.fp-btn { color: #141d38; font-weight: 850; border: 1.5px solid #d9cfb4; }
-.fp-btn.gold { color: #141d38; }
-.fp-field label { color: #2f3850; font-weight: 800; }
-.fp-field input, .fp-field textarea { color: #141d38; border: 1.5px solid #cfd4e0; font-family: inherit; }
-.fp-field input:focus, .fp-field textarea:focus { border-color: #c19a52; box-shadow: 0 0 0 4px #c19a5230; }
-.fp-modal { border: 1.5px solid #e2d6ba; }
-.fp-modal-head h2 { color: #141d38; font-weight: 850; }
-.fp-rule { color: #5d6882; font-weight: 600; }
-.fp-rule.pass { color: #1f7a4d; }
-.fp-footer { color: #5d6882; }
-.fp-btn:focus-visible, .fp-submit:focus-visible, .fp-back:focus-visible, .fp-close:focus-visible { outline: 3px solid #c19a52; outline-offset: 3px; }
-
-@media (min-width: 901px) {
-  .fp-page { padding: 34px clamp(24px, 4vw, 70px) 60px; }
-  .fp-wrap { max-width: 1480px; }
-  .fp-back { font-size: 16px; margin-bottom: 26px; gap: 10px; }
-  .fp-back svg { width: 20px; height: 20px; }
-  .fp-hero { min-height: 340px; padding: clamp(36px, 4vw, 60px); border-radius: 30px; }
-  .fp-hero-content { max-width: 900px; }
-  .fp-eyebrow { font-size: 14px; letter-spacing: 2.4px; }
-  .fp-hero h1 { font-size: clamp(40px, 3.8vw, 58px); margin: 22px 0 14px; }
-  .fp-hero p { font-size: 19px; line-height: 1.75; max-width: 760px; }
-  .fp-hero-id { font-size: 16px; padding: 14px 20px; border-radius: 13px; margin-top: 26px; }
-  .fp-hero-art { width: 190px; height: 190px; border-radius: 52px; }
-  .fp-hero-art svg { width: 84px; height: 84px; }
-  .fp-main { margin-top: 32px; border-radius: 26px; }
-  .fp-main-head { padding: 28px 36px; }
-  .fp-main-symbol { width: 56px; height: 56px; border-radius: 16px; }
-  .fp-main-symbol svg { width: 28px; height: 28px; }
-  .fp-main-head h2 { font-size: 24px; }
-  .fp-main-head p { font-size: 15px; }
-  .fp-actions { gap: 14px; }
-  .fp-btn { font-size: 16px; padding: 15px 24px; border-radius: 13px; gap: 10px; }
-  .fp-btn svg { width: 20px; height: 20px; }
-  .fp-body { padding: 36px; }
-  .fp-section-heading { font-size: 19px; margin-bottom: 22px; gap: 12px; }
-  .fp-section-heading svg { width: 24px; height: 24px; }
-  .fp-grid { gap: 20px; }
-  .fp-info { gap: 20px; padding: 24px; border-radius: 18px; }
-  .fp-info-icon { width: 60px; height: 60px; border-radius: 17px; }
-  .fp-info-icon svg { width: 28px; height: 28px; }
-  .fp-info span { font-size: 15px; margin-bottom: 8px; }
-  .fp-info strong { font-size: 20px; line-height: 1.45; }
-  .fp-locked .fp-info-content small { font-size: 14px; margin-top: 8px; }
-  .fp-protected-note { font-size: 16px; line-height: 1.7; padding: 20px 22px; margin-top: 26px; border-radius: 15px; gap: 14px; }
-  .fp-protected-note svg { width: 24px; height: 24px; }
-  .fp-message { font-size: 16px; padding: 16px 20px; border-radius: 13px; }
-  .fp-modal { max-width: 780px; padding: 38px; border-radius: 28px; }
-  .fp-modal-head { margin-bottom: 28px; }
-  .fp-modal-head h2 { font-size: 30px; }
-  .fp-close { width: 50px; height: 50px; border-radius: 13px; }
-  .fp-close svg { width: 24px; height: 24px; }
-  .fp-form-grid { gap: 20px; }
-  .fp-field { gap: 10px; }
-  .fp-field label { font-size: 16px; }
-  .fp-field input, .fp-field textarea { font-size: 17px; padding: 16px 18px; border-radius: 13px; }
-  .fp-field textarea { min-height: 140px; }
-  .fp-field small { font-size: 14px; }
-  .fp-locked-label { font-size: 14px; }
-  .fp-submit { font-size: 18px; padding: 18px; border-radius: 14px; margin-top: 26px; font-weight: 850; }
-  .fp-rules { gap: 14px; padding: 20px; border-radius: 14px; margin: 20px 0; }
-  .fp-rule { font-size: 15px; gap: 10px; }
-  .fp-footer { font-size: 14px; margin-top: 30px; }
-}
+        @media(prefers-reduced-motion:reduce){
+          .fp-page *,.fp-page *::before,.fp-page *::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+        }
       `}</style>
 
       <div className="fp-wrap">
@@ -693,7 +539,12 @@ export default function FacultyProfile() {
         </section>
 
         {error && <div className="fp-message fp-error">{error}</div>}
-        {notice && <div className="fp-message fp-success">{notice}</div>}
+        {notice && (
+          <div className="fp-message fp-success" role="status">
+            <CheckCircle2 size={22} />
+            <span>{notice}</span>
+          </div>
+        )}
 
         <section className="fp-main">
           <div className="fp-main-head">
@@ -728,7 +579,7 @@ export default function FacultyProfile() {
                 <div className="fp-info-icon"><BookOpen size={19} /></div>
                 <div className="fp-info-content">
                   <span>Educational Details</span>
-                  <strong>{profile?.educationalDetails || "Not provided"}</strong>
+                  <strong className={profile?.educationalDetails ? "" : "fp-empty"}>{profile?.educationalDetails || "Not provided"}</strong>
                 </div>
               </div>
             </div>
@@ -742,7 +593,7 @@ export default function FacultyProfile() {
           </div>
         </section>
 
-        <div className="fp-footer">Faculty Account Â· DPP Institute of Technology</div>
+        <div className="fp-footer">Faculty Account · DPP Institute of Technology</div>
       </div>
 
       {editOpen && (
@@ -750,7 +601,7 @@ export default function FacultyProfile() {
           <section className="fp-modal" onClick={(e) => e.stopPropagation()}>
             <div className="fp-modal-head">
               <h2>Edit Faculty Profile</h2>
-              <button className="fp-close" onClick={() => setEditOpen(false)}><X size={18} /></button>
+              <button className="fp-close" onClick={() => setEditOpen(false)} aria-label="Close dialog"><X size={18} /></button>
             </div>
 
             <form onSubmit={saveProfile}>
@@ -774,7 +625,7 @@ export default function FacultyProfile() {
 
                 <div className="fp-field full">
                   <label>Alternate Mobile Number</label>
-                  <input type="tel" value={form.alternatePhoneNumber || ""} onChange={(e) => updateForm("alternatePhoneNumber", e.target.value)} placeholder="Enter alternate mobile number" />
+                  <input type="tel" inputMode="numeric" value={form.alternatePhoneNumber || ""} onChange={(e) => updateForm("alternatePhoneNumber", e.target.value)} placeholder="Enter alternate mobile number" />
                   {alternateError && <small>{alternateError}</small>}
                 </div>
 
@@ -797,7 +648,7 @@ export default function FacultyProfile() {
           <section className="fp-modal" onClick={(e) => e.stopPropagation()}>
             <div className="fp-modal-head">
               <h2>Change Password</h2>
-              <button className="fp-close" onClick={() => setPasswordOpen(false)}><X size={18} /></button>
+              <button className="fp-close" onClick={() => setPasswordOpen(false)} aria-label="Close dialog"><X size={18} /></button>
             </div>
 
             <form onSubmit={changePassword}>
@@ -815,7 +666,7 @@ export default function FacultyProfile() {
                       onChange={(e) => setPasswords((old) => ({ ...old, [key]: e.target.value }))}
                       required
                     />
-                    <button type="button" className="fp-eye" onClick={() => togglePassword(key)}>
+                    <button type="button" className="fp-eye" onClick={() => togglePassword(key)} aria-label={showPasswords[key] ? "Hide password" : "Show password"}>
                       {showPasswords[key] ? <EyeOff size={17} /> : <Eye size={17} />}
                     </button>
                   </div>
