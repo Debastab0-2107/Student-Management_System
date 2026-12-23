@@ -91,6 +91,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
         }
 
+        // Mobile/native clients may send Authorization: Bearer <token>.
+        // Web cookie authentication remains the primary path and fallback.
+        if (token == null || token.trim().isEmpty()) {
+            String authHeader = request.getHeader("Authorization");
+            if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                String bearer = authHeader.substring(7).trim();
+                if (!bearer.isEmpty()) {
+                    token = bearer;
+                }
+            }
+        }
+
         if (token == null || token.trim().isEmpty()) {
             filterChain.doFilter(request, response);
             return;

@@ -74,11 +74,12 @@ public class AuthController {
             // NEW: Store Admin JWT in HttpOnly cookie
             CookieUtil.addTokenCookie(response, token);
 
-            // JWT is no longer returned in response body
+            // JWT remains in HttpOnly cookie for web. Also returned as accessToken for native/mobile clients.
             return ResponseEntity.ok(
                     Map.of(
                             "message", "Admin login successful",
-                            "role", "ADMIN"));
+                            "role", "ADMIN",
+                            "accessToken", token));
 
         } catch (IllegalArgumentException e) {
 
@@ -137,11 +138,13 @@ public class AuthController {
             // NEW: Store Student JWT in HttpOnly cookie
             CookieUtil.addTokenCookie(response, token);
 
-            // JWT is no longer returned in response body
+            // JWT remains in HttpOnly cookie for web. Also returned as accessToken for native/mobile clients.
             return ResponseEntity.ok(
                     Map.of(
                             "message", "Student login successful",
-                            "role", "STUDENT"));
+                            "studentId", request.getStudentId().trim(),
+                            "role", "STUDENT",
+                            "accessToken", token));
 
         } catch (IllegalArgumentException e) {
 

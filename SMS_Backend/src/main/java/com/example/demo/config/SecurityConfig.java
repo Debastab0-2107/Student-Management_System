@@ -56,12 +56,18 @@ public class SecurityConfig {
             // Enable CORS for React frontend cookie requests
             .cors(cors -> {})
 
-         // UPDATED: Enable CSRF protection for HttpOnly cookie authentication
+         // UPDATED: Enable CSRF protection for HttpOnly cookie authentication.
+         // Native/mobile clients using Authorization: Bearer are not cookie-authenticated,
+         // so CSRF is not required for those requests. Web cookie flow remains protected.
             .csrf(csrf -> csrf
                 .csrfTokenRepository(
                     CookieCsrfTokenRepository.withHttpOnlyFalse()
                 )
                 .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler())
+                .ignoringRequestMatchers(request -> {
+                    String auth = request.getHeader("Authorization");
+                    return auth != null && auth.startsWith("Bearer ");
+                })
             )
 
             // JWT authentication remains stateless
@@ -153,14 +159,17 @@ public class SecurityConfig {
     // ==========================================
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.cors.allowed-origins:http://localhost:5173}") String allowedOrigins) {
 
         CorsConfiguration config = new CorsConfiguration();
 
-        // React frontend origin
-        config.setAllowedOrigins(
-            List.of("http://localhost:5173")
-        );
+        // Configurable origins for web frontend and local/mobile dev clients.
+        List<String> origins = java.util.Arrays.stream((allowedOrigins == null ? "http://localhost:5173" : allowedOrigins).split(","))
+                .map(String::trim)
+                .filter(v -> !v.isEmpty())
+                .toList();
+        config.setAllowedOriginPatterns(origins);
 
         // Allowed HTTP methods
         config.setAllowedMethods(

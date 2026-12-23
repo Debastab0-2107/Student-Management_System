@@ -76,13 +76,14 @@ public class TeacherAuthController {
         // Store Teacher JWT in the existing HTTPOnly cookie
         CookieUtil.addTokenCookie(response, token);
 
-        // Do not expose JWT in the response body
+        // JWT remains in HttpOnly cookie for web. Also returned as accessToken for native/mobile clients.
         return ResponseEntity.ok(Map.of(
                 "message", "Teacher login successful",
                 "teacherId", teacherId,
                 "role", "TEACHER",
                 "mustChangePassword",
-                credential.mustChangePassword()));
+                credential.mustChangePassword(),
+                "accessToken", token));
     }
 
     private boolean isBlank(String value) {
