@@ -475,24 +475,24 @@ For the detailed endpoint list, request/role mapping, and notes, see:
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="https://placehold.co/960x540/292e4d/fff8ea?text=Landing+Page+Screenshot" alt="Landing page placeholder" />
+      <img src="./Demo/LandingPage.gif" alt="Landing page placeholder" />
       <br/>
       <sub><b>Landing Page</b> (add screenshot/GIF)</sub>
     </td>
     <td width="50%" align="center">
-      <img src="https://placehold.co/960x540/f7ecd3/292e4d?text=Student+Dashboard+Screenshot" alt="Student dashboard placeholder" />
+      <img src="./Demo/StudentDashboard.gif" alt="Student dashboard placeholder" />
       <br/>
       <sub><b>Student Dashboard</b> (add screenshot/GIF)</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="https://placehold.co/960x540/fff8ea/292e4d?text=Admin+Workspace+Screenshot" alt="Admin workspace placeholder" />
+      <img src="./Demo/AdminWorkSpace.gif" alt="Admin workspace placeholder" />
       <br/>
       <sub><b>Admin Workspace</b> (add screenshot/GIF)</sub>
     </td>
     <td width="50%" align="center">
-      <img src="https://placehold.co/960x540/3b4266/fff8ea?text=Faculty+Portal+Screenshot" alt="Faculty portal placeholder" />
+      <img src="./Demo/TeacherDashboard.gif" alt="Faculty portal placeholder" />
       <br/>
       <sub><b>Faculty Portal</b> (add screenshot/GIF)</sub>
     </td>
@@ -516,14 +516,14 @@ These sequence diagrams are already present in the repository and help explain k
       <sub><b>Student Data Retrieval</b></sub>
     </td>
     <td align="center" width="33%">
-      <img src="./Sequence-Diagram/Faculty_Excel_Upload_Sequence_Diagram.png" alt="Faculty Excel Upload Sequence Diagram" width="100%" />
+      <img src="./Sequence-Diagram/Excel_upload_sequence.png" alt=" Excel Upload Sequence Diagram (administrator)" width="100%" />
       <br/>
-      <sub><b>Faculty Excel Upload</b></sub>
+      <sub><b>Excel Upload Sequence</b></sub>
     </td>
   </tr>
 </table>
 
-<img src="https://user-images.githubusercontent.com/74038190/212284100-561aa473-3905-4a80-b561-0d28506553ee.gif" width="100%" alt="animated divider" />
+<img src="https://user-images.githubusercontent.com/74038190/212284100-561aa473-3905-4a80-b561-0d28506553ee.gif" width="100%" alt="animated divider" />  
 
 ## 🧪 Build / Check Commands
 
@@ -563,21 +563,21 @@ mvn package           # build the project
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="https://avatars.githubusercontent.com/u/0?v=4" width="96" alt="Debastab Das avatar placeholder" style="border-radius:50%"/>
+      <img src="https://avatars.githubusercontent.com/u/218130557?v=4" width="96" alt="Debastab Das avatar placeholder" style="border-radius:50%"/>
       <br/>
       <b>Debastab Das</b>
       <br/>
       <sub>Frontend</sub>
     </td>
     <td align="center" width="33%">
-      <img src="https://avatars.githubusercontent.com/u/0?v=4" width="96" alt="Parambrata Moitra avatar placeholder" style="border-radius:50%"/>
+      <img src="https://avatars.githubusercontent.com/u/274006183?v=4" width="96" alt="Parambrata Moitra avatar placeholder" style="border-radius:50%"/>
       <br/>
       <b>Parambrata Moitra</b>
       <br/>
       <sub>Backend</sub>
     </td>
     <td align="center" width="33%">
-      <img src="https://avatars.githubusercontent.com/u/0?v=4" width="96" alt="Priyanshu Dhar avatar placeholder" style="border-radius:50%"/>
+      <img src="https://avatars.githubusercontent.com/u/278484795?v=4" width="96" alt="Priyanshu Dhar avatar placeholder" style="border-radius:50%"/>
       <br/>
       <b>Priyanshu Dhar</b>
       <br/>
