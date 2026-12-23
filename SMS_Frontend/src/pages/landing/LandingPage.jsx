@@ -1,8 +1,8 @@
 // File: src/pages/landing/LandingPage.jsx
-// Redesigned college landing page: login-first hero on a campus photo, 3D tilt,
+// Redesigned college landing page: login-first hero, 3D tilt + CSS 3D cubes,
 // scroll reveals, count-up stats, pop-up (modal) details for almost everything,
-// campus photography, and a middle section
-// (stats band, bento services, photo login panels with steps, photo campus tiles).
+// a college-campus picture (inline SVG, or your own photo) and a redesigned middle section
+// (stats band, bento services, ID-card portals with steps, colourful campus tiles).
 // Only needs: react, react-router-dom, lucide-react (already in your project).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -26,17 +26,8 @@ const CONTACT = {
 };
 
 /* OPTIONAL: path to a real photo of your college (e.g. put campus.jpg in /public and use "/campus.jpg").
-   Leave empty "" to use the default campus photos below. */
+   Leave empty "" to show the drawn campus picture instead. */
 const CAMPUS_PHOTO = "";
-
-const photo = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1600&q=80`;
-const HERO_PHOTO = CAMPUS_PHOTO || photo("1562774053-701939374585");
-const BANNER_PHOTO = CAMPUS_PHOTO || photo("1541339907198-e08756dedf3f");
-const ROLE_PHOTO = {
-  student: photo("1523240795612-9a054b0db644"),
-  faculty: photo("1524178232363-1fb2b075b655"),
-  admin: photo("1497366216548-37526070297c"),
-};
 
 const roles = [
   {
@@ -123,6 +114,9 @@ const facilities = [
     intro: "Home to seminars, guest lectures, fests and celebrations.",
     points: ["Seminars and guest lectures", "Cultural programmes", "Modern audio-visual setup"] },
 ];
+
+/* Colour pattern for the campus tiles (navy / paper / gold, checkerboard feel) */
+const tileVariants = ["is-navy", "is-paper", "is-gold", "is-gold", "is-navy", "is-paper"];
 
 const notices = [
   { icon: Megaphone, tone: "gold", title: "Admissions open for the new session", tag: "Admissions",
@@ -242,11 +236,129 @@ function Cube({ size, style }) {
   );
 }
 
-/* Framed banner with the campus photo. */
-function CampusBanner({ src }) {
+/* ---- Campus picture (inline SVG, navy / gold / cream) ---- */
+function CampusWindows({ x, y, cols, rows }) {
+  const out = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      out.push(<rect key={`${r}-${c}`} x={x + c * 40} y={y + r * 38} width="14" height="22" rx="7" fill="#292e4d" opacity=".82" />);
+    }
+  }
+  return <g>{out}</g>;
+}
+
+function CampusTree({ x, s = 1 }) {
+  return (
+    <g transform={`translate(${x} 392) scale(${s}) translate(0 -392)`}>
+      <rect x="-5" y="338" width="10" height="54" fill="#8a5a14" />
+      <circle cx="0" cy="318" r="34" fill="#5f7e58" />
+      <circle cx="-20" cy="334" r="24" fill="#7d9a73" />
+      <circle cx="21" cy="332" r="26" fill="#7d9a73" />
+    </g>
+  );
+}
+
+function CampusScene({ className = "", sky = false }) {
+  return (
+    <svg className={className} viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" role="img"
+      aria-label="DPP Institute of Technology campus" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="cs-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#bfc6e0" />
+          <stop offset=".6" stopColor="#f6e9cc" />
+          <stop offset="1" stopColor="#fff8ea" />
+        </linearGradient>
+        <linearGradient id="cs-wall" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#e2cf9f" />
+          <stop offset=".5" stopColor="#f3e6c8" />
+          <stop offset="1" stopColor="#e2cf9f" />
+        </linearGradient>
+        <linearGradient id="cs-dome" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ead9b3" />
+          <stop offset="1" stopColor="#c8a66a" />
+        </linearGradient>
+      </defs>
+
+      {sky && (
+        <g>
+          <rect width="1200" height="420" fill="url(#cs-sky)" />
+          <circle cx="1010" cy="92" r="46" fill="#ead9b3" opacity=".9" />
+          <circle cx="1010" cy="92" r="70" fill="#ead9b3" opacity=".3" />
+          <g fill="#fff" opacity=".85">
+            <ellipse cx="220" cy="80" rx="60" ry="16" /><ellipse cx="262" cy="70" rx="40" ry="14" />
+            <ellipse cx="820" cy="140" rx="54" ry="13" /><ellipse cx="852" cy="132" rx="34" ry="11" />
+          </g>
+        </g>
+      )}
+
+      {/* lawn + path */}
+      <rect x="0" y="386" width="1200" height="34" fill="#7d9a73" opacity={sky ? 1 : 0.55} />
+      <polygon points="560,386 640,386 720,420 480,420" fill="#e2cf9f" />
+
+      {/* outer wings */}
+      <rect x="120" y="300" width="150" height="86" fill="url(#cs-wall)" stroke="#8a5a14" strokeOpacity=".35" />
+      <rect x="930" y="300" width="150" height="86" fill="url(#cs-wall)" stroke="#8a5a14" strokeOpacity=".35" />
+      <rect x="112" y="292" width="166" height="10" fill="#292e4d" />
+      <rect x="922" y="292" width="166" height="10" fill="#292e4d" />
+      <CampusWindows x={146} y={318} cols={3} rows={1} />
+      <CampusWindows x={956} y={318} cols={3} rows={1} />
+
+      {/* inner wings */}
+      <rect x="260" y="238" width="250" height="148" fill="url(#cs-wall)" stroke="#8a5a14" strokeOpacity=".35" />
+      <rect x="690" y="238" width="250" height="148" fill="url(#cs-wall)" stroke="#8a5a14" strokeOpacity=".35" />
+      <rect x="250" y="226" width="270" height="14" fill="#292e4d" />
+      <rect x="680" y="226" width="270" height="14" fill="#292e4d" />
+      <rect x="250" y="240" width="270" height="4" fill="#c8a66a" />
+      <rect x="680" y="240" width="270" height="4" fill="#c8a66a" />
+      <CampusWindows x={284} y={262} cols={5} rows={2} />
+      <CampusWindows x={714} y={262} cols={5} rows={2} />
+
+      {/* central block + pediment */}
+      <rect x="500" y="196" width="200" height="190" fill="url(#cs-wall)" stroke="#8a5a14" strokeOpacity=".4" />
+      <polygon points="486,196 600,128 714,196" fill="#f3e6c8" stroke="#8a5a14" strokeOpacity=".5" strokeWidth="2" />
+      <polygon points="514,192 600,141 686,192" fill="none" stroke="#c8a66a" strokeWidth="3" />
+      <circle cx="600" cy="176" r="10" fill="#292e4d" />
+      <circle cx="600" cy="176" r="4" fill="#ead9b3" />
+
+      {/* columns */}
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <g key={i}>
+          <rect x={516 + i * 33} y="200" width="14" height="168" fill="#fff8ea" stroke="#8a5a14" strokeOpacity=".35" />
+          <rect x={512 + i * 33} y="196" width="22" height="8" fill="#c8a66a" />
+          <rect x={512 + i * 33} y="364" width="22" height="8" fill="#c8a66a" />
+        </g>
+      ))}
+      {/* door */}
+      <path d="M580 386 V318 a20 20 0 0 1 40 0 V386 Z" fill="#191d35" />
+      <path d="M600 298 V386" stroke="#c8a66a" strokeWidth="2" />
+
+      {/* steps */}
+      <rect x="486" y="372" width="228" height="8" fill="#e2cf9f" />
+      <rect x="474" y="380" width="252" height="8" fill="#ead9b3" />
+
+      {/* clock tower + dome + flag */}
+      <rect x="566" y="78" width="68" height="56" fill="#f3e6c8" stroke="#8a5a14" strokeOpacity=".5" />
+      <rect x="560" y="72" width="80" height="8" fill="#292e4d" />
+      <circle cx="600" cy="106" r="17" fill="#fff" stroke="#292e4d" strokeWidth="3" />
+      <path d="M600 106 V95 M600 106 L608 111" stroke="#292e4d" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M568 72 a32 32 0 0 1 64 0 Z" fill="url(#cs-dome)" stroke="#8a5a14" strokeOpacity=".5" />
+      <path d="M600 40 V14" stroke="#292e4d" strokeWidth="3" />
+      <path d="M600 14 L632 24 L600 34 Z" fill="#c8a66a" stroke="#8a5a14" strokeOpacity=".6" />
+
+      {/* trees */}
+      <CampusTree x={70} s={0.95} />
+      <CampusTree x={200} s={0.8} />
+      <CampusTree x={1000} s={0.8} />
+      <CampusTree x={1130} s={0.95} />
+    </svg>
+  );
+}
+
+/* Framed banner. Shows your real photo when CAMPUS_PHOTO is set, otherwise the drawn campus. */
+function CampusBanner({ photo = "" }) {
   return (
     <figure className="rp-campusbanner">
-      <img src={src} alt="DPP Institute of Technology campus" loading="lazy" decoding="async" />
+      {photo ? <img src={photo} alt="DPP Institute of Technology campus" loading="lazy" /> : <CampusScene sky />}
       <figcaption>
         <span>Our campus</span>
         <b>DPP Institute of Technology</b>
@@ -919,73 +1031,6 @@ function LandingPage() {
           .rp-modal { padding: 26px 20px; }
           .rp-modal-image img { height: 168px; }
         }
-
-        /* ---- Campus photo hero ---- */
-        .rp-hero-art { position: absolute; inset: 0; pointer-events: none; }
-        .rp-hero-art img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .55; }
-        .rp-hero-art::after { content: ""; position: absolute; inset: 0;
-          background: linear-gradient(90deg,rgba(242, 249, 222, 0.88) 0%, rgba(255,253,248,.92) , rgba(255,248,234,.5) 45%); }
-
-        /* ---- Portals: three photo panels joined in one block, hovered one grows ---- */
-        .rp-page .rp-tri { position: relative; display: grid; grid-template-columns: 1fr; border-radius: 28px; overflow: hidden;
-          border: 1px solid rgba(234,217,179,.3); box-shadow: 0 30px 60px rgba(0,0,0,.35); background: var(--rp-navy-dark); }
-        .rp-page .rp-tri-cell { display: flex; min-width: 0; }
-        .rp-page .rp-tri-cell + .rp-tri-cell { border-top: 1px solid rgba(255,255,255,.18); }
-        .rp-page .rp-tri-panel { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end;
-          width: 100%; min-height: 440px; padding: 28px; color: #fff; overflow: hidden; }
-        .rp-page .rp-tri-panel img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover;
-          transition: transform .8s cubic-bezier(.22,1,.36,1); }
-        .rp-page .rp-tri-panel::before { content: ""; position: absolute; inset: 0; z-index: -1;
-          background: linear-gradient(180deg, rgba(14,17,38,.2) 0%, rgba(14,17,38,.72) 50%, rgba(14,17,38,.95) 100%); }
-        .rp-page .rp-tri-panel h3 { font-size: 26px; font-weight: 600; color: #fff; }
-        .rp-page .rp-tri-panel p { margin: 10px 0 14px; font-size: 15px; line-height: 1.65; color: rgba(255,255,255,.9); overflow-wrap: break-word; }
-        .rp-page .rp-tri-panel ul { margin: 0 0 20px; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.95); }
-        .rp-page .rp-tri-panel li { display: flex; align-items: center; gap: 8px; }
-        .rp-page .rp-tri-panel li svg { width: 16px; height: 16px; color: var(--rp-gold-light); flex: none; }
-        .rp-page .rp-tri-panel .rp-portal-top { margin-bottom: auto; }
-        .rp-page .rp-tri-panel .rp-portal-go svg { transition: transform .25s; }
-        .rp-page .rp-tri-panel:hover .rp-portal-go svg { transform: translate(3px, -3px); }
-        .rp-portals.is-flash .rp-tri { animation: rp-flash 1.1s ease-out 2; }
-        @media (hover: hover) { .rp-page .rp-tri-panel:hover img { transform: scale(1.07); } }
-        @media (min-width: 1021px) {
-          .rp-page .rp-tri { display: flex; }
-          .rp-page .rp-tri-cell { flex: 1; transition: flex .6s cubic-bezier(.22,1,.36,1); }
-          .rp-page .rp-tri-cell + .rp-tri-cell { border-top: 0; border-left: 1px solid rgba(255,255,255,.18); }
-          .rp-page .rp-tri-panel { min-height: 560px; padding: 34px; }
-        }
-        @media (min-width: 1021px) and (hover: hover) {
-          .rp-page .rp-tri:hover .rp-tri-cell { flex: .85; }
-          .rp-page .rp-tri:hover .rp-tri-cell:hover { flex: 1.4; }
-        }
-
-        /* ---- Campus: photo tiles ---- */
-        .rp-ptiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-        .rp-page .rp-ptile { position: relative; overflow: hidden; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0;
-          border-radius: 24px; cursor: pointer; background: var(--rp-navy); text-align: left; color: #fff;
-          box-shadow: 0 10px 28px rgba(25,29,53,.18); transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s; }
-        .rp-page .rp-ptile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.22,1,.36,1); }
-        .rp-page .rp-ptile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,17,38,.05) 30%, rgba(14,17,38,.88)); }
-        .rp-page .rp-ptile-icon { position: absolute; z-index: 1; top: 16px; left: 16px; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center;
-          background: linear-gradient(180deg, var(--rp-gold-light), var(--rp-gold)); color: var(--rp-navy-dark); }
-        .rp-page .rp-ptile-icon svg { width: 22px; height: 22px; }
-        .rp-page .rp-ptile-txt { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 18px; display: grid; gap: 4px; }
-        .rp-page .rp-ptile h3 { font-size: 22px; font-weight: 600; color: #fff; }
-        .rp-page .rp-ptile p { margin: 0; font-size: 14px; color: rgba(255,255,255,.88); }
-        .rp-page .rp-ptile-more { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13.5px; font-weight: 800; color: var(--rp-gold-light); }
-        .rp-page .rp-ptile-more svg { width: 16px; height: 16px; transition: transform .25s; }
-        .rp-page .rp-ptile:active { transform: scale(.98); }
-        @media (hover: hover) {
-          .rp-page .rp-ptile:hover { transform: translateY(-6px); box-shadow: 0 26px 48px rgba(25,29,53,.3); }
-          .rp-page .rp-ptile:hover img { transform: scale(1.08); }
-          .rp-page .rp-ptile:hover .rp-ptile-more svg { transform: translate(3px, -3px); }
-        }
-        @media (max-width: 1020px) { .rp-ptiles { grid-template-columns: 1fr 1fr; } }
-        @media (max-width: 640px) {
-          .rp-ptiles { grid-template-columns: 1fr; }
-          .rp-hero-art::after { background: linear-gradient(180deg, rgba(255,253,248,.93), rgba(255,248,234,.8)); }
-          .rp-page .rp-tri-panel { min-height: 400px; padding: 22px; }
-        }
-
         /* Scale the whole page up on large screens (matches the look of 125-150% browser zoom) */
         .rp-page { --z: 1; }
         @media (min-width: 1280px) { .rp-page { zoom: 1.2; --z: 1.2; } }
@@ -1047,10 +1092,17 @@ function LandingPage() {
       <main>
         {/* ---------------- Hero: login hub gets the spotlight ---------------- */}
         <section id="home" className="rp-hero">
-          {/* Campus photo behind the hero, softened so the text stays readable */}
-          <div className="rp-hero-art" aria-hidden="true">
-            <img src={HERO_PHOTO} alt="" decoding="async" />
+          <div className="rp-bg3d" aria-hidden="true">
+            <div className="rp-floor" />
+            <div className="rp-orb" style={{ width: 140, height: 140, left: "44%", top: "18%", background: "radial-gradient(circle at 30% 30%, #fff, rgba(41,46,77,.25))" }} />
+            <div className="rp-orb" style={{ width: 90, height: 90, left: "6%", top: "58%", animationDelay: "-3s", background: "radial-gradient(circle at 30% 30%, #fff, rgba(200,166,106,.4))" }} />
+            <Cube size={70} style={{ left: "41%", top: "62%" }} />
+            <Cube size={46} style={{ left: "3%", top: "22%", animationDelay: "-6s, -2s" }} />
+            <Cube size={38} style={{ right: "3%", bottom: "20%", animationDelay: "-10s, -4s" }} />
           </div>
+
+          {/* College campus skyline behind the hero content */}
+          <CampusScene className="rp-hero-scene" />
 
           <div className="rp-container rp-hero-grid">
             <Reveal>
@@ -1167,18 +1219,22 @@ function LandingPage() {
 
         {/* ---------------- Login section (target of the Login button) ---------------- */}
         <section id="portals" className={`rp-section rp-portals${flash ? " is-flash" : ""}`}>
+          <div className="rp-bg3d" aria-hidden="true">
+            <Cube size={54} style={{ left: "4%", top: "14%", animationDuration: "26s, 9s" }} />
+            <Cube size={40} style={{ right: "5%", bottom: "12%", animationDuration: "20s, 7s" }} />
+          </div>
           <div className="rp-container" style={{ position: "relative" }}>
             <Reveal className="rp-head">
               <span className="rp-eyebrow"><Lock /> Secure sign in</span>
               <h2>Sign in to your portal</h2>
               <p>Choose the portal that matches your role. Each one takes you to its own secure login.</p>
             </Reveal>
-            <Reveal>
-              <div className="rp-tri">
-                {roles.map(({ role, title, to, icon: Icon, tone, description, perks }) => (
-                  <div className="rp-tri-cell" key={role}>
-                    <Link to={to} className={`rp-tri-panel rp-tone-${tone}`}>
-                      <img src={ROLE_PHOTO[role]} alt="" loading="lazy" decoding="async" />
+            <div className="rp-portal-grid">
+              {roles.map(({ role, title, to, icon: Icon, tone, description, perks }, i) => (
+                <Reveal key={role} delay={i * 110}>
+                  <Tilt max={9}>
+                    <Link to={to} className={`rp-portal rp-tone-${tone}`}>
+                      <span className="rp-portal-num" aria-hidden="true">0{i + 1}</span>
                       <span className="rp-portal-top">
                         <span className="rp-portal-icon"><Icon /></span>
                         <span className="rp-portal-chip">{role}</span>
@@ -1188,10 +1244,10 @@ function LandingPage() {
                       <ul>{perks.map((p) => (<li key={p}><Check />{p}</li>))}</ul>
                       <span className="rp-portal-go">Go to login <ArrowUpRight /></span>
                     </Link>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
+                  </Tilt>
+                </Reveal>
+              ))}
+            </div>
 
             <div className="rp-steps">
               {steps.map((s, i) => (
@@ -1219,22 +1275,22 @@ function LandingPage() {
             </Reveal>
 
             {/* College campus picture (set CAMPUS_PHOTO at the top of this file to use your own photo) */}
-            <Reveal><CampusBanner src={BANNER_PHOTO} /></Reveal>
+            <Reveal><CampusBanner photo={CAMPUS_PHOTO} /></Reveal>
 
-            <div className="rp-ptiles">
+            <div className="rp-tiles">
               {facilities.map((f, i) => {
                 const Icon = f.icon;
                 return (
                   <Reveal key={f.title} delay={(i % 3) * 80}>
-                    <button type="button" className="rp-ptile" onClick={() => setModal(f)}>
-                      <img src={f.image} alt="" loading="lazy" decoding="async" />
-                      <span className="rp-ptile-icon"><Icon /></span>
-                      <span className="rp-ptile-txt">
+                    <Tilt max={7}>
+                      <button type="button" className={`rp-tile rp-tone-${f.tone} ${tileVariants[i % tileVariants.length]}`} onClick={() => setModal(f)}>
+                        <span className="rp-tile-num" aria-hidden="true">0{i + 1}</span>
+                        <span className="rp-tile-icon"><Icon /></span>
                         <h3>{f.title}</h3>
                         <p>{f.short}</p>
-                        <span className="rp-ptile-more">Details <ArrowUpRight /></span>
-                      </span>
-                    </button>
+                        <span className="rp-tile-more">Details <ArrowUpRight /></span>
+                      </button>
+                    </Tilt>
                   </Reveal>
                 );
               })}

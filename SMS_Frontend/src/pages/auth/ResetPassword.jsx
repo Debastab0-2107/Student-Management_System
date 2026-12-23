@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -13,13 +13,13 @@ import {
   RotateCcw,
   ShieldCheck,
 } from "lucide-react";
-import { resetStudentPassword, resetFacultyPassword } from "../../services/auth";
+import { resetStudentPassword } from "../../services/auth";
 
 const PASSWORD_RULES = [
   { label: "At least 8 characters", test: (value) => value.length >= 8 },
-  { label: "At least one uppercase letter (A-Z)", test: (value) => /[A-Z]/.test(value) },
-  { label: "At least one lowercase letter (a-z)", test: (value) => /[a-z]/.test(value) },
-  { label: "At least one number (0-9)", test: (value) => /[0-9]/.test(value) },
+  { label: "At least one uppercase letter (A–Z)", test: (value) => /[A-Z]/.test(value) },
+  { label: "At least one lowercase letter (a–z)", test: (value) => /[a-z]/.test(value) },
+  { label: "At least one number (0–9)", test: (value) => /[0-9]/.test(value) },
   { label: "At least one special character from @ . - _", test: (value) => /[@._-]/.test(value) },
 ];
 
@@ -42,30 +42,7 @@ function describeResetError(error) {
   return "Unable to reset your password right now. Please try again later.";
 }
 
-export default function ResetPassword({ mode = "faculty" }) {
-  const isStudent = mode === "student";
-  const config = isStudent
-    ? {
-        roleLabel: "STUDENT PASSWORD RESET",
-        kicker: "STUDENT ACCOUNT RECOVERY",
-        portalName: "Student portal",
-        loginPath: "/login/student",
-        forgotPath: "/student/forgot-password",
-        loginLabel: "Back to Student Login",
-        requestLabel: "Request a new reset link",
-        submit: resetStudentPassword,
-      }
-    : {
-        roleLabel: "FACULTY PASSWORD RESET",
-        kicker: "FACULTY ACCOUNT RECOVERY",
-        portalName: "Faculty portal",
-        loginPath: "/login/faculty",
-        forgotPath: "/faculty/forgot-password",
-        loginLabel: "Back to Faculty Login",
-        requestLabel: "Request a new reset link",
-        submit: resetFacultyPassword,
-      };
-
+export default function ResetPassword() {
   const [searchParams] = useSearchParams();
   const token = (searchParams.get("token") || "").trim();
 
@@ -106,7 +83,7 @@ export default function ResetPassword({ mode = "faculty" }) {
     setLoading(true);
 
     try {
-      await config.submit({ token, newPassword });
+      await resetStudentPassword({ token, newPassword });
       setSuccess(true);
       setNewPassword("");
       setConfirmPassword("");
@@ -303,103 +280,6 @@ export default function ResetPassword({ mode = "faculty" }) {
           .rsp-rules,.rsp-security{font-size:13px;}
           .rsp-submit{font-size:16px;}
         }
-
-
-        /* =========================================
-           ENLARGED DESKTOP LAYOUT + PREMIUM BACKGROUND
-           ========================================= */
-        .rsp-page{
-          min-height:100svh;padding:34px;
-          background:
-            radial-gradient(ellipse at 12% 18%,rgba(255,255,255,.95),transparent 32%),
-            radial-gradient(ellipse at 88% 82%,rgba(193,154,82,.20),transparent 30%),
-            linear-gradient(135deg,#f8f3e9 0%,#eee6d6 48%,#e5e9f1 100%);
-        }
-        .rsp-page::before{
-          content:"";position:fixed;width:470px;height:470px;top:-180px;right:-100px;border-radius:50%;
-          background:linear-gradient(145deg,rgba(43,58,102,.18),rgba(43,58,102,.035));
-          border:1px solid rgba(43,58,102,.16);
-          box-shadow:inset 0 0 0 28px rgba(255,255,255,.13),inset 0 0 0 58px rgba(255,255,255,.08),0 30px 80px rgba(32,41,69,.08);
-          opacity:1;pointer-events:none;z-index:0;
-        }
-        .rsp-page::after{
-          content:"";position:fixed;width:390px;height:390px;left:-160px;bottom:-160px;border-radius:50%;
-          background:linear-gradient(145deg,rgba(193,154,82,.30),rgba(193,154,82,.06));
-          border:1px solid rgba(193,154,82,.28);
-          box-shadow:inset 0 0 0 22px rgba(255,255,255,.16),inset 0 0 0 48px rgba(255,255,255,.10),0 25px 65px rgba(32,41,69,.10);
-          pointer-events:none;z-index:0;
-        }
-        .rsp-shell{width:min(1240px,100%);min-height:min(800px,calc(100svh - 68px));border-radius:36px;
-          box-shadow:0 42px 110px rgba(32,41,69,.24),0 14px 38px rgba(32,41,69,.12);}
-        .rsp-visual{margin:12px;padding:38px 42px 34px;border-radius:30px;gap:22px;}
-        .rsp-visual-media{min-height:min(390px,43vh);border-radius:26px;}
-        .rsp-brand{top:54px;left:62px;gap:14px;font-size:14px;letter-spacing:1.8px;}
-        .rsp-brand-icon{width:54px;height:54px;border-radius:16px;}
-        .rsp-kicker{font-size:15px;margin-bottom:14px;}
-        .rsp-visual-copy h1{font-size:clamp(42px,3.8vw,54px);line-height:1.16;}
-        .rsp-visual-copy p{font-size:18px;line-height:1.8;max-width:480px;}
-        .rsp-points{margin-top:20px;gap:13px;}
-        .rsp-point{font-size:16px;gap:13px;}
-        .rsp-point-icon{width:36px;height:36px;border-radius:11px;}
-        .rsp-visual-foot{font-size:15px;gap:26px;}
-        .rsp-form-card{margin:42px -min(72px,5.8vw) 42px 14px;padding:52px clamp(38px,4vw,62px) 44px;border-radius:32px;
-          box-shadow:0 38px 96px rgba(32,41,69,.25),0 14px 34px rgba(32,41,69,.12),inset 0 1px 0 rgba(255,255,255,.95);}
-        .rsp-form-wrap{max-width:490px;}
-        .rsp-back{font-size:16px;gap:10px;margin-bottom:28px;}
-        .rsp-icon-badge{width:68px;height:68px;border-radius:19px;margin-bottom:22px;}
-        .rsp-icon-badge svg{width:29px;height:29px;}
-        .rsp-form-kicker{font-size:15px;letter-spacing:2.2px;margin-bottom:12px;}
-        .rsp-form-wrap h2{font-size:clamp(44px,4.2vw,56px);line-height:1.12;}
-        .rsp-subtitle{font-size:18px;line-height:1.75;margin:16px 0 30px;}
-        .rsp-form{gap:17px;}
-        .rsp-label{font-size:17px;margin-left:5px;}
-        .rsp-input-shell{min-height:70px;padding:0 20px;gap:15px;border-radius:18px;}
-        .rsp-input-shell>svg:first-child{width:22px;height:22px;}
-        .rsp-input-shell input{font-size:18px;padding:17px 0;}
-        .rsp-toggle{min-width:48px;min-height:48px;}
-        .rsp-toggle svg{width:21px;height:21px;}
-        .rsp-rules{padding:19px 20px;border-radius:17px;margin-top:7px;}
-        .rsp-rules-title{font-size:14px;margin-bottom:12px;}
-        .rsp-rules-list{gap:11px 15px;}
-        .rsp-rule{font-size:15px;line-height:1.5;gap:9px;}
-        .rsp-rule-dot{width:17px;height:17px;}
-        .rsp-submit{min-height:70px;margin-top:13px;padding:0 30px;font-size:19px;gap:15px;}
-        .rsp-submit svg{width:22px;height:22px;}
-        .rsp-notice,.rsp-info{padding:17px 19px;font-size:16px;line-height:1.7;border-radius:16px;}
-        .rsp-links{margin-top:25px;gap:20px;}
-        .rsp-link{font-size:15px;}
-        .rsp-link svg{width:17px;height:17px;}
-        .rsp-security{margin-top:26px;font-size:15px;line-height:1.75;gap:13px;}
-        .rsp-security svg{width:20px;height:20px;}
-        .rsp-copyright{font-size:14px;margin-top:24px;}
-
-        @media (max-width:1100px) and (min-width:861px){
-          .rsp-shell{min-height:760px;}
-          .rsp-form-card{margin:34px -38px 34px 8px;padding:38px 32px;}
-          .rsp-form-wrap h2{font-size:43px;}
-          .rsp-visual{padding:28px 30px;}
-          .rsp-visual-copy h1{font-size:40px;}
-        }
-        @media (max-width:860px){
-          .rsp-page{padding:28px 18px;background:
-            radial-gradient(circle at 90% 8%,rgba(43,58,102,.12),transparent 30%),
-            radial-gradient(circle at 5% 90%,rgba(193,154,82,.18),transparent 32%),
-            linear-gradient(145deg,#fffdf9,#f1eadb);}
-          .rsp-page::before{width:280px;height:280px;top:-100px;right:-110px;}
-          .rsp-page::after{width:250px;height:250px;left:-120px;bottom:-100px;}
-          .rsp-form-card{padding:36px 28px;}
-          .rsp-form-wrap{max-width:100%;}
-          .rsp-form-wrap h2{font-size:42px;}
-          .rsp-input-shell{min-height:64px;}
-          .rsp-submit{min-height:64px;}
-        }
-        @media (max-width:680px){
-          .rsp-form-card{padding:30px 22px;}
-          .rsp-form-wrap h2{font-size:36px;}
-          .rsp-subtitle{font-size:16px;}
-          .rsp-rules-list{grid-template-columns:1fr;}
-        }
-
       `}</style>
 
       <svg className="rsp-leaf-art" viewBox="0 0 240 240" fill="none" aria-hidden="true">
@@ -419,7 +299,7 @@ export default function ResetPassword({ mode = "faculty" }) {
 
       <div className="rsp-content">
         <section className="rsp-shell">
-          <aside className="rsp-visual" aria-label="Password reset visual">
+          <aside className="rsp-visual" aria-label="Student password reset visual">
             <div className="rsp-brand">
               <span className="rsp-brand-icon"><Building2 size={21} /></span>
               <span>DPP INSTITUTE OF TECHNOLOGY</span>
@@ -442,23 +322,23 @@ export default function ResetPassword({ mode = "faculty" }) {
 
             <div className="rsp-visual-foot">
               <span><ShieldCheck size={15} /> Single-use link</span>
-              <span><Mail size={15} /> {config.portalName}</span>
+              <span><Mail size={15} /> Student portal</span>
             </div>
           </aside>
 
           <div className="rsp-form-card">
-            <Link className="rsp-back" to={config.loginPath}><ArrowLeft size={16} /> {config.loginLabel}</Link>
+            <Link className="rsp-back" to="/login/student"><ArrowLeft size={16} /> Back to Student Login</Link>
 
             <div className="rsp-form-wrap">
               <div className="rsp-icon-badge"><KeyRound size={24} /></div>
-              <p className="rsp-form-kicker">{config.roleLabel}</p>
+              <p className="rsp-form-kicker">STUDENT PASSWORD RESET</p>
 
               {success ? (
                 <div className="rsp-success" role="status">
                   <div className="rsp-success-icon"><CheckCircle2 size={30} /></div>
                   <h3>Your password has been reset successfully.</h3>
                   <p>Sign in with your new password. You will not be logged in automatically.</p>
-                  <Link className="rsp-success-link" to={config.loginPath}>{config.loginLabel} <ArrowRight size={16} /></Link>
+                  <Link className="rsp-success-link" to="/login/student">Back to Student Login <ArrowRight size={16} /></Link>
                 </div>
               ) : !token ? (
                 <>
@@ -545,13 +425,13 @@ export default function ResetPassword({ mode = "faculty" }) {
                   </form>
 
                   {error && <div className="rsp-notice" role="alert">{error}</div>}
-                  <div className="rsp-info" role="status">No OTP step is required for this password reset flow.</div>
+                  <div className="rsp-info" role="status">No OTP step is required for the Student password reset flow.</div>
                 </>
               )}
 
               <div className="rsp-links">
-                <Link className="rsp-link" to={config.forgotPath}><RotateCcw size={14} /> {config.requestLabel}</Link>
-                <Link className="rsp-link" to={config.loginPath}>{config.loginLabel}</Link>
+                <Link className="rsp-link" to="/student/forgot-password"><RotateCcw size={14} /> Request a new reset link</Link>
+                <Link className="rsp-link" to="/login/student">Back to Student Login</Link>
               </div>
 
               <div className="rsp-security">
@@ -567,4 +447,3 @@ export default function ResetPassword({ mode = "faculty" }) {
     </main>
   );
 }
-

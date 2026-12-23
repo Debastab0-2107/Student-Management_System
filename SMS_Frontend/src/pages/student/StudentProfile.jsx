@@ -752,15 +752,10 @@ export default function StudentProfile() {
             </section>
 
             {/* ====================================== */}
-            {/* RESPONSIVE PROFILE CONTENT GRID         */}
-            {/* ====================================== */}
-            <div className="sp-content-grid">
-
-            {/* ====================================== */}
             {/* PERSONAL DETAILS                       */}
             {/* ====================================== */}
 
-            <section className="sp-section sp-personal-section">
+            <section className="sp-section">
               <div className="sp-section-heading">
 
                 <div className="sp-section-title-group">
@@ -827,7 +822,7 @@ export default function StudentProfile() {
             {/* ACADEMIC DETAILS                      */}
             {/* ====================================== */}
 
-            <section className="sp-section sp-academic-section">
+            <section className="sp-section">
               <div className="sp-section-heading">
 
                 <div className="sp-section-title-group">
@@ -904,7 +899,7 @@ export default function StudentProfile() {
             {/* PARENT / GUARDIAN DETAILS              */}
             {/* ====================================== */}
 
-            <section className="sp-section sp-family-section">
+            <section className="sp-section">
               <div className="sp-section-heading">
 
                 <div className="sp-section-title-group">
@@ -963,7 +958,7 @@ export default function StudentProfile() {
             {/* PASSWORD & SECURITY                    */}
             {/* ====================================== */}
 
-            <section className="sp-security-card sp-security-section">
+            <section className="sp-security-card">
 
               <div className="sp-security-icon">
                 <LockKeyhole size={23} />
@@ -1019,8 +1014,6 @@ export default function StudentProfile() {
               </button>
 
             </section>
-
-            </div>{/* end sp-content-grid */}
 
           </>
         )}
@@ -1390,9 +1383,7 @@ export default function StudentProfile() {
                     : "Password changed!"}
                 </h2>
 
-                <p className="sp-success-message">
-                  {successMessage}
-                </p>
+                <p>{successMessage}</p>
 
                 <div className="sp-success-progress">
                   <span />
@@ -4087,317 +4078,6 @@ function ProfileStyles() {
         @media (prefers-reduced-motion: reduce) {
           .sp-page, .sp-page * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
         }
-
-
-        /* =====================================================
-           HORIZONTAL PROFILE LAYOUT (base)
-           ===================================================== */
-        .sp-content-grid {
-          display: grid;
-          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-          align-items: start;
-          gap: 30px;
-          width: 100%;
-          margin-top: 30px;
-        }
-
-        .sp-content-grid > .sp-section,
-        .sp-content-grid > .sp-security-card {
-          min-width: 0;
-          margin-top: 0;
-        }
-
-        .sp-content-grid > .sp-personal-section,
-        .sp-content-grid > .sp-security-section {
-          grid-column: 1 / -1;
-        }
-
-        .sp-content-grid > .sp-personal-section .sp-details-grid {
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-        }
-
-        .sp-content-grid > .sp-academic-section .sp-details-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .sp-content-grid > .sp-family-section .sp-details-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .sp-content-grid > .sp-security-section {
-          display: flex;
-          align-items: center;
-          flex-wrap: nowrap;
-        }
-
-        .sp-content-grid > .sp-security-section .sp-security-content {
-          flex: 1 1 auto;
-          min-width: 260px;
-        }
-
-        .sp-content-grid > .sp-security-section .sp-security-status {
-          margin-left: auto;
-        }
-
-        @media (min-width: 901px) and (max-width: 1450px) {
-          .sp-content-grid {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 26px;
-          }
-          .sp-content-grid > .sp-personal-section,
-          .sp-content-grid > .sp-security-section {
-            grid-column: auto;
-          }
-          .sp-content-grid > .sp-personal-section .sp-details-grid {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-          }
-          .sp-content-grid > .sp-academic-section .sp-details-grid {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-          }
-          .sp-content-grid > .sp-family-section .sp-details-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-          }
-        }
-
-        @media (max-width: 900px) {
-          .sp-content-grid {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 22px;
-            margin-top: 22px;
-          }
-          .sp-content-grid > .sp-personal-section,
-          .sp-content-grid > .sp-security-section {
-            grid-column: auto;
-          }
-          .sp-content-grid > .sp-personal-section .sp-details-grid,
-          .sp-content-grid > .sp-academic-section .sp-details-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-          }
-          .sp-content-grid > .sp-security-section {
-            flex-wrap: wrap;
-          }
-        }
-
-        @media (max-width: 520px) {
-          .sp-content-grid > .sp-personal-section .sp-details-grid,
-          .sp-content-grid > .sp-academic-section .sp-details-grid,
-          .sp-content-grid > .sp-family-section .sp-details-grid {
-            grid-template-columns: minmax(0, 1fr);
-          }
-        }
-
-
-        /* =====================================================
-           LAYOUT FIX v2 - full-width sections, no broken words,
-           proper Android/mobile layout, larger success message.
-           (kept LAST so it overrides everything above)
-           ===================================================== */
-
-        /* ---------- Fonts: reliable sans-serif fallback ---------- */
-        .sp-page, .sp-page *, .sp-modal-backdrop, .sp-modal-backdrop * {
-          font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
-        }
-
-        /* ---------- Use the WHOLE screen width (no 1680px cap) ---------- */
-        .sp-page { padding-left: clamp(20px, 2.2vw, 56px); padding-right: clamp(20px, 2.2vw, 56px); }
-        .sp-page .sp-container { width: 100%; max-width: 2600px; }
-        @media (min-width: 2000px) {
-          .sp-page .sp-content-grid > .sp-personal-section .sp-details-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-          .sp-page .sp-content-grid > .sp-academic-section .sp-details-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-          .sp-page .sp-content-grid > .sp-family-section   .sp-details-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-        }
-
-        /* ---------- Every section uses the FULL width ---------- */
-        .sp-page .sp-content-grid {
-          grid-template-columns: minmax(0, 1fr);
-          gap: 30px;
-        }
-        .sp-page .sp-content-grid > .sp-section,
-        .sp-page .sp-content-grid > .sp-security-card {
-          grid-column: 1 / -1;
-        }
-
-        /* Cards flow into as many columns as fit (min ~280px each) */
-        .sp-page .sp-content-grid .sp-details-grid {
-          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        }
-        @media (min-width: 1500px) {
-          .sp-page .sp-content-grid > .sp-personal-section .sp-details-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-          .sp-page .sp-content-grid > .sp-academic-section .sp-details-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-          .sp-page .sp-content-grid > .sp-family-section   .sp-details-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-        }
-
-        /* ---------- Badge moves to the corner => value gets full width ---------- */
-        .sp-page .sp-readonly,
-        .sp-page .sp-missing-badge {
-          position: absolute;
-          top: 14px;
-          right: 16px;
-          z-index: 2;
-        }
-        .sp-page .sp-detail:has(.sp-readonly, .sp-missing-badge) .sp-detail-label {
-          padding-right: 96px;
-        }
-
-        /* ---------- No more "provide / d" ---------- */
-        .sp-page .sp-detail-value {
-          overflow-wrap: break-word;
-          word-break: normal;
-          hyphens: none;
-        }
-        .sp-page .sp-detail-value.sp-value-empty {
-          white-space: nowrap;
-        }
-        .sp-page .sp-detail-content { gap: 8px; }
-
-        /* Security card: keep one tidy row on desktop */
-        .sp-page .sp-content-grid > .sp-security-section { flex-wrap: nowrap; }
-
-        /* ---------- LARGER SUCCESS MESSAGE (desktop) ---------- */
-        .sp-page .sp-success-content .sp-success-message {
-          max-width: 760px;
-          margin-top: 6px;
-          color: #27355f;
-          font-size: 22px;
-          font-weight: 700;
-          line-height: 1.5;
-          letter-spacing: -.1px;
-        }
-        @media (min-width: 901px) {
-          .sp-page .sp-success-content .sp-success-message {
-            font-size: 30px;
-            max-width: 820px;
-          }
-          .sp-page .sp-success-content h2 { font-size: 44px; }
-        }
-
-        /* =====================================================
-           TABLET (<= 900px)
-           ===================================================== */
-        @media (max-width: 900px) {
-          .sp-page .sp-content-grid .sp-details-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-          }
-          .sp-page .sp-content-grid > .sp-security-section { flex-wrap: wrap; }
-        }
-
-        /* =====================================================
-           ANDROID / PHONES (<= 700px)
-           ===================================================== */
-        @media (max-width: 700px) {
-
-          .sp-page {
-            padding: 16px 14px calc(36px + env(safe-area-inset-bottom));
-            min-height: 100dvh;
-          }
-          .sp-page .sp-container { width: 100%; }
-          .sp-page .sp-circle-one, .sp-page .sp-circle-two { display: none; }
-
-          .sp-page .sp-back { font-size: 14px; padding: 6px 0; min-height: 44px; }
-          .sp-page .sp-heading { gap: 14px; margin: 8px 0 18px; align-items: center; }
-          .sp-page .sp-heading-icon { width: 50px; height: 50px; border-radius: 15px; }
-          .sp-page .sp-eyebrow, .sp-page .sp-section-kicker { font-size: 11px; letter-spacing: 1.6px; }
-          .sp-page .sp-heading h1 { font-size: 28px; }
-          .sp-page .sp-heading p { font-size: 14px; line-height: 1.5; }
-
-          .sp-page .sp-identity-card { padding: 18px; gap: 14px; border-radius: 20px; flex-wrap: wrap; }
-          .sp-page .sp-avatar { width: 56px; height: 56px; border-radius: 17px; }
-          .sp-page .sp-identity-label { font-size: 11px; }
-          .sp-page .sp-identity-text { flex: 1; min-width: 0; }
-          .sp-page .sp-identity-text h2 { font-size: 21px; overflow-wrap: anywhere; }
-          .sp-page .sp-identity-text p { font-size: 14px; }
-          .sp-page .sp-verified { margin-left: 0; width: 100%; justify-content: center; font-size: 13px; padding: 11px 14px; }
-
-          .sp-page .sp-content-grid { gap: 16px; margin-top: 16px; }
-          .sp-page .sp-section { padding: 20px 16px; border-radius: 20px; margin-top: 0; }
-          .sp-page .sp-section-heading { flex-direction: column; align-items: stretch; gap: 14px; margin-bottom: 16px; }
-          .sp-page .sp-section-title-group { gap: 12px; }
-          .sp-page .sp-section-heading-icon { width: 42px; height: 42px; }
-          .sp-page .sp-section-heading h2,
-          .sp-page .sp-security-content h2 { font-size: 21px; margin: 5px 0 4px; }
-          .sp-page .sp-section-heading p,
-          .sp-page .sp-security-content p { font-size: 14px; line-height: 1.55; }
-          .sp-page .sp-fixed-label { align-self: flex-start; font-size: 12px; padding: 8px 12px; }
-          .sp-page .sp-primary-button { width: 100%; min-height: 48px; font-size: 15px; border-radius: 13px; }
-
-          .sp-page .sp-content-grid .sp-details-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-          .sp-page .sp-detail { min-height: 78px; padding: 14px; gap: 13px; border-radius: 16px; }
-          .sp-page .sp-detail:hover { transform: none; }
-          .sp-page .sp-detail-icon { width: 46px; height: 46px; border-radius: 14px; }
-          .sp-page .sp-detail-label { font-size: 12.5px; }
-          .sp-page .sp-detail:has(.sp-readonly, .sp-missing-badge) .sp-detail-label { padding-right: 72px; }
-          .sp-page .sp-detail-value { font-size: 16px; }
-          .sp-page .sp-readonly,
-          .sp-page .sp-missing-badge { top: 11px; right: 12px; font-size: 11px; padding: 4px 9px; display: inline-flex; }
-
-          .sp-page .sp-content-grid > .sp-security-section {
-            flex-direction: column; align-items: stretch; gap: 14px; padding: 20px 16px; border-radius: 20px;
-          }
-          .sp-page .sp-security-icon { width: 52px; height: 52px; }
-          .sp-page .sp-security-content { min-width: 0; }
-          .sp-page .sp-security-status { flex-direction: row; align-items: center; justify-content: space-between; margin-left: 0; }
-          .sp-page .sp-security-status-label { font-size: 13px; }
-          .sp-page .sp-active-status { font-size: 12px; }
-          .sp-page .sp-password-reminder { font-size: 12px; }
-          .sp-page .sp-secondary-button { width: 100%; margin-left: 0; min-height: 48px; font-size: 15px; border-radius: 13px; }
-
-          /* ---------- Modal = bottom sheet ---------- */
-          .sp-page .sp-modal-backdrop { padding: 0; align-items: end; place-items: end stretch; }
-          .sp-page .sp-modal {
-            width: 100%; max-width: 100%;
-            max-height: 94dvh;
-            padding: 20px 16px calc(16px + env(safe-area-inset-bottom));
-            border-radius: 24px 24px 0 0;
-            animation: sp-modal-in .28s cubic-bezier(.2,.8,.2,1) both;
-          }
-          .sp-page .sp-modal-header { margin-bottom: 16px; padding-right: 0; }
-          .sp-page .sp-modal-close { width: 44px; height: 44px; }
-          .sp-page .sp-modal-header h2 { font-size: 22px; padding-right: 50px; }
-          .sp-page .sp-modal-header p { font-size: 14px; }
-          .sp-page .sp-modal-error { font-size: 13px; margin: 0 0 14px; }
-
-          .sp-page .sp-form-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-          .sp-page .sp-form-field { font-size: 13px; gap: 7px; }
-          .sp-page .sp-form-field input { height: 50px; font-size: 16px; padding: 0 14px; border-radius: 12px; }
-          .sp-page .sp-field-warning { font-size: 12.5px; }
-
-          .sp-page .sp-password-fields { gap: 14px; }
-          .sp-page .sp-password-input input { padding-right: 52px; }
-          .sp-page .sp-password-input button { right: 6px; padding: 10px; }
-          .sp-page .sp-password-rules { padding: 14px; }
-          .sp-page .sp-password-rules-title { font-size: 13px; }
-          .sp-page .sp-password-rule-list { grid-template-columns: minmax(0, 1fr); gap: 9px; }
-          .sp-page .sp-password-rule { font-size: 13px; }
-          .sp-page .sp-password-rule-icon { width: 22px; height: 22px; }
-          .sp-page .sp-password-match, .sp-page .sp-password-hint { font-size: 13px; }
-
-          .sp-page .sp-modal-actions {
-            position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom));
-            flex-direction: column-reverse; gap: 10px;
-            margin: 18px -16px 0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
-            background: #fff;
-          }
-          .sp-page .sp-modal-actions button { width: 100%; min-height: 50px; font-size: 15px; border-radius: 13px; }
-
-          /* success screen on phones */
-          .sp-page .sp-success-content { min-height: 340px; }
-          .sp-page .sp-success-content h2 { font-size: 28px; }
-          .sp-page .sp-success-content .sp-success-message { font-size: 19px; max-width: 100%; }
-        }
-
-        @media (max-width: 360px) {
-          .sp-page .sp-detail { gap: 10px; padding: 12px; }
-          .sp-page .sp-detail-icon { width: 40px; height: 40px; }
-          .sp-page .sp-detail-value { font-size: 15px; }
-          .sp-page .sp-heading h1 { font-size: 25px; }
-          .sp-page .sp-success-content .sp-success-message { font-size: 17px; }
-        }
-
-        @media (hover: none) {
-          .sp-page .sp-detail:hover,
-          .sp-page .sp-security-card:hover { transform: none; }
-        }
-
       `}</style>
   );
 }
