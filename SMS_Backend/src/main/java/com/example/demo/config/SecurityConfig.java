@@ -81,7 +81,8 @@ public class SecurityConfig {
             		        "/auth/login",
             		        "/auth/student/login",
             		        "/auth/teacher/login",
-            		        "/auth/csrf"
+            		        "/auth/csrf",
+            		        "/api/contact"
             		    ).permitAll()
                 // ==================================
                 // STUDENT LOGOUT

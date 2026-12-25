@@ -887,4 +887,10 @@ pm run build).
 
 
 
-
+### Contact Us form automatically sends email to dpp202526@gmail.com  [Debastab, 25/12/26, 12:27pm]
+	1. ADDED - src/main/java/com/example/demo/dto/request/ContactMessageRequest.java--ContactMessageRequest (name, email, category, subject, message)
+	2. ADDED - src/main/java/com/example/demo/service/ContactEmailService.java--sendContactMessage()
+	3. ADDED - src/main/java/com/example/demo/serviceimpl/ContactEmailServiceImpl.java--sendContactMessage(), stripHeaderBreaks()
+	4. ADDED - src/main/java/com/example/demo/Controller/ContactController.java--submitContactMessage(), allowRequest()
+	5. UPDATED - src/main/java/com/example/demo/config/SecurityConfig.java--securityFilterChain() (added "/api/contact" to permitAll)
+	6. UPDATED - src/main/resources/application.properties--app.contact.recipient-email (defaults to dpp202526@gmail.com)
