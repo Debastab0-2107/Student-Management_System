@@ -71,19 +71,15 @@ function pointAt(p, idx) {
 
 function makeMats(pal) {
   return {
-    navy: new THREE.MeshPhysicalMaterial({
+    navy: new THREE.MeshStandardMaterial({
       color: pal.cover,
-      roughness: 0.42,
-      metalness: 0.14,
-      clearcoat: 0.35,
-      clearcoatRoughness: 0.45,
+      roughness: 0.38,
+      metalness: 0.18,
     }),
-    navyLight: new THREE.MeshPhysicalMaterial({
+    navyLight: new THREE.MeshStandardMaterial({
       color: pal.coverLight,
-      roughness: 0.46,
-      metalness: 0.12,
-      clearcoat: 0.25,
-      clearcoatRoughness: 0.5,
+      roughness: 0.42,
+      metalness: 0.15,
     }),
     gold: new THREE.MeshStandardMaterial({
       color: pal.metal,
@@ -380,12 +376,13 @@ export default function BooksScene3D({ theme = "navy" }) {
     let py = 0;
     let spx = 0;
     let spy = 0;
+    let scrollY = window.scrollY;
+    let maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
 
     const draw = (time) => {
       const dt = Math.min((time - last) / 1000 || 0, 0.05);
       last = time;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const p = max <= 0 ? 0 : THREE.MathUtils.clamp(window.scrollY / max, 0, 1);
+      const p = maxScroll <= 0 ? 0 : THREE.MathUtils.clamp(scrollY / maxScroll, 0, 1);
       const small = w < 800;
       const unit = Math.min(w, h) * (small ? 0.072 : 0.11);
       const ease = first || still ? 1 : 1 - Math.pow(0.001, dt);
@@ -444,7 +441,8 @@ export default function BooksScene3D({ theme = "navy" }) {
       lastW = nextW;
       w = nextW;
       h = el.clientHeight || window.innerHeight || 1;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 800 ? 1.5 : 2));
+      maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 800 ? 1.25 : 1.5));
       renderer.setSize(w, h);
       camera.right = w;
       camera.top = h;
@@ -457,22 +455,30 @@ export default function BooksScene3D({ theme = "navy" }) {
       px = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
       py = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
     };
-    const onScrollReduced = () => {
+    const onScroll = () => {
+      scrollY = window.scrollY;
       if (still) draw(0);
     };
     const onResize = () => resize(false);
+    const bodyObserver = typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(() => {
+          maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
+        })
+      : null;
+    if (bodyObserver) bodyObserver.observe(document.body);
 
     resize(true);
     window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("scroll", onScrollReduced, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("visibilitychange", start);
 
     return () => {
       cancelAnimationFrame(raf);
+      if (bodyObserver) bodyObserver.disconnect();
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("scroll", onScrollReduced);
+      window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", start);
       renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
 

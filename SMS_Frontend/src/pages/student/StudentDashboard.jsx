@@ -246,25 +246,16 @@ export default function StudentDashboard() {
         .sd-shell a { text-decoration: none; color: inherit; }
 
         .sd-grid-bg {
-          position: fixed;
-          inset: 0;
-          z-index: -1;
-          pointer-events: none;
-          background-image:
-            linear-gradient(rgba(32, 41, 69, 0.038) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(32, 41, 69, 0.038) 1px, transparent 1px);
-          background-size: 62px 62px;
-          mask-image: linear-gradient(to bottom, #000, transparent 78%);
-          -webkit-mask-image: linear-gradient(to bottom, #000, transparent 78%);
+          display: none;
         }
 
         @keyframes sdRise {
-          from { opacity: 0; transform: translateY(20px); }
+          from { opacity: 0; transform: translateY(16px); }
           to { opacity: 1; transform: translateY(0); }
         }
         @keyframes sdSpin { to { transform: rotate(360deg); } }
 
-        /* Sticky Frosted Obsidian Topbar */
+        /* Sticky Obsidian Topbar — zero backdrop-filter lag */
         .sd-bar {
           position: sticky;
           top: 0;
@@ -275,11 +266,9 @@ export default function StudentDashboard() {
           align-items: center;
           justify-content: space-between;
           gap: 16px;
-          background: rgba(18, 24, 45, 0.94);
+          background: rgba(18, 24, 45, 0.97);
           border-bottom: 2px solid var(--gold);
-          backdrop-filter: blur(16px);
-          -webkit-backdrop-filter: blur(16px);
-          box-shadow: 0 12px 32px rgba(18, 24, 45, 0.22);
+          box-shadow: 0 10px 26px rgba(18, 24, 45, 0.22);
         }
         .sd-bar-left, .sd-bar-right { display: flex; align-items: center; gap: 14px; }
         .sd-menu-btn, .sd-bell {
@@ -395,9 +384,12 @@ export default function StudentDashboard() {
             radial-gradient(460px 260px at 90% 18%, rgba(193, 154, 82, 0.26), transparent 64%),
             linear-gradient(135deg, #fffdf8 0%, #f8f0df 58%, #f1e3c4 100%);
           border: 1px solid rgba(193, 154, 82, 0.44);
-          box-shadow: 0 24px 52px rgba(20, 28, 51, 0.1), inset 0 1px 0 #fff;
-          animation: sdRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+          box-shadow: 0 22px 46px rgba(20, 28, 51, 0.1), inset 0 1px 0 #fff;
+          transform: translate3d(0, 0, 0);
+          transition: transform 0.34s cubic-bezier(0.34, 1.38, 0.48, 1), border-color 0.22s ease;
+          animation: sdRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
+        .sd-hero:hover { transform: translate3d(0, -4px, 0); border-color: var(--gold); }
         .sd-ribbon {
           position: absolute;
           top: 0;
@@ -445,13 +437,17 @@ export default function StudentDashboard() {
           gap: 8px;
           padding: 9px 15px;
           border-radius: 999px;
-          background: rgba(255, 255, 255, 0.85);
+          background: rgba(255, 255, 255, 0.9);
           border: 1px solid rgba(32, 41, 69, 0.14);
           color: var(--navy-deep);
           font-size: 14px;
           font-weight: 700;
+          transform: translate3d(0, 0, 0);
+          transition: transform 0.28s cubic-bezier(0.34, 1.45, 0.48, 1), border-color 0.2s ease;
         }
-        .sd-pill svg { color: var(--gold-ink); }
+        .sd-pill:hover { transform: translate3d(0, -3px, 0) scale(1.03); border-color: var(--gold); }
+        .sd-pill:nth-child(1) svg { color: #2558a8; }
+        .sd-pill:nth-child(2) svg { color: #a06b14; }
 
         .sd-hero-art {
           position: relative;
@@ -468,18 +464,20 @@ export default function StudentDashboard() {
           border: 1.5px solid rgba(193, 154, 82, 0.55);
           animation: sdSpin 22s linear infinite;
         }
-        .sd-ring.inner { inset: 16px; border-style: dashed; animation-direction: reverse; }
+        .sd-ring.inner { inset: 16px; border-style: dashed; border-color: rgba(37, 88, 168, 0.42); animation-direction: reverse; }
         .sd-book-ic {
           width: 88px;
           height: 88px;
           border-radius: 26px;
           display: grid;
           place-items: center;
-          background: linear-gradient(145deg, var(--navy), var(--navy-deep));
-          color: var(--gold-light);
-          box-shadow: 0 18px 34px rgba(18, 24, 45, 0.28);
+          background: linear-gradient(145deg, #25407a, var(--navy-deep));
+          color: #ffd98a;
+          box-shadow: 0 16px 32px rgba(18, 24, 45, 0.28);
           transform: rotate(-7deg);
+          transition: transform 0.34s cubic-bezier(0.34, 1.48, 0.48, 1);
         }
+        .sd-hero:hover .sd-book-ic { transform: rotate(0deg) scale(1.07); }
 
         /* Integrated Deep Navy Date Tile */
         .sd-date-tile {
@@ -495,9 +493,12 @@ export default function StudentDashboard() {
             radial-gradient(280px circle at 90% 10%, rgba(233, 203, 140, 0.24), transparent 62%),
             linear-gradient(155deg, #1b2440 0%, #11172a 100%);
           border: 1px solid rgba(233, 203, 140, 0.34);
-          box-shadow: 0 24px 52px rgba(17, 23, 42, 0.24);
-          animation: sdRise 0.65s 0.06s cubic-bezier(0.22, 1, 0.36, 1) both;
+          box-shadow: 0 22px 46px rgba(17, 23, 42, 0.24);
+          transform: translate3d(0, 0, 0);
+          transition: transform 0.34s cubic-bezier(0.34, 1.38, 0.48, 1), border-color 0.22s ease;
+          animation: sdRise 0.58s 0.05s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
+        .sd-date-tile:hover { transform: translate3d(0, -4px, 0); border-color: var(--gold-light); }
         .sd-date-top { display: flex; align-items: center; justify-content: space-between; }
         .sd-date-top span { color: var(--gold-light); font-size: 11.5px; font-weight: 800; letter-spacing: 0.16em; }
         .sd-date-ic {
@@ -506,10 +507,12 @@ export default function StudentDashboard() {
           border-radius: 13px;
           display: grid;
           place-items: center;
-          background: rgba(255, 255, 255, 0.1);
-          border: 1px solid rgba(233, 203, 140, 0.32);
-          color: var(--gold-light);
+          background: rgba(255, 196, 118, 0.18);
+          border: 1px solid rgba(255, 212, 148, 0.44);
+          color: #ffd59e;
+          transition: transform 0.3s cubic-bezier(0.34, 1.5, 0.48, 1);
         }
+        .sd-date-tile:hover .sd-date-ic { transform: scale(1.1) rotate(-6deg); }
         .sd-date-mid { display: flex; align-items: center; gap: 18px; margin: 18px 0; }
         .sd-date-big {
           min-width: 80px;
@@ -549,13 +552,16 @@ export default function StudentDashboard() {
           gap: 16px;
           padding: 22px 24px;
           border-radius: 22px;
-          background: rgba(255, 255, 255, 0.94);
+          background: rgba(255, 255, 255, 0.96);
           border: 1px solid var(--rule);
-          box-shadow: 0 14px 32px rgba(20, 28, 51, 0.06);
-          transition: transform 0.22s ease, border-color 0.22s ease;
-          animation: sdRise 0.6s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+          box-shadow: 0 12px 28px rgba(20, 28, 51, 0.06);
+          transform: translate3d(0, 0, 0);
+          transition:
+            transform 0.32s cubic-bezier(0.34, 1.48, 0.48, 1),
+            border-color 0.22s ease;
+          animation: sdRise 0.56s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-        .sd-ov-card:hover { transform: translateY(-4px); border-color: var(--gold); }
+        .sd-ov-card:hover { transform: translate3d(0, -6px, 0) scale(1.015); border-color: var(--gold); }
         .sd-ov-ic {
           flex: none;
           width: 56px;
@@ -563,13 +569,15 @@ export default function StudentDashboard() {
           border-radius: 16px;
           display: grid;
           place-items: center;
+          transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.48, 1);
         }
-        .sd-ov-ic.gold { background: var(--gold-pale); color: var(--gold-ink); border: 1px solid rgba(193, 154, 82, 0.45); }
-        .sd-ov-ic.navy { background: var(--navy-deep); color: var(--gold-light); }
-        .sd-ov-ic.mint { background: var(--mint); color: var(--mint-dark); border: 1px solid #b8e4cc; }
+        .sd-ov-card:hover .sd-ov-ic { transform: scale(1.1) rotate(-5deg); }
+        .sd-ov-ic.gold { background: linear-gradient(145deg, #fff3d4, #f4d895); color: #8c5a10; border: 1px solid rgba(193, 154, 82, 0.5); }
+        .sd-ov-ic.navy { background: linear-gradient(145deg, #e5effd, #c7dcfb); color: #21519e; border: 1px solid rgba(37, 88, 168, 0.28); }
+        .sd-ov-ic.mint { background: linear-gradient(145deg, #e1f8ed, #bfead4); color: #1b7349; border: 1px solid rgba(37, 130, 86, 0.28); }
         .sd-ov-copy { flex: 1; min-width: 0; }
         .sd-ov-copy span { display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-        .sd-ov-copy strong { display: block; margin-top: 4px; font-size: 20px; font-weight: 800; color: var(--navy-deep); overflow-wrap: anywhere; }
+        .sd-ov-copy strong { display: block; margin-top: 4px; font-size: 20px; font-weight: 800; color: var(--navy-deep); overflow-wrap: break-word; }
         .sd-ov-copy small { display: block; margin-top: 3px; font-size: 13.5px; color: var(--muted); }
 
         /* Main Workspace Split */
@@ -641,15 +649,23 @@ export default function StudentDashboard() {
           color: var(--navy-deep);
           font-size: 13.5px;
           font-weight: 700;
+          transition: transform 0.25s cubic-bezier(0.34, 1.48, 0.48, 1);
         }
-        .sd-r-chip svg { color: var(--gold-ink); }
+        .sd-r-chip:hover { transform: translate3d(0, -2px, 0) scale(1.03); }
+        .sd-r-chip:nth-child(1) { background: #ebf2fd; border-color: rgba(37, 88, 168, 0.28); }
+        .sd-r-chip:nth-child(1) svg { color: #2558a8; }
+        .sd-r-chip:nth-child(2) { background: #f2edfb; border-color: rgba(99, 70, 176, 0.28); }
+        .sd-r-chip:nth-child(2) svg { color: #6346b0; }
         .sd-routine-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
         .sd-sec-card {
           padding: 18px;
           border-radius: 18px;
           background: #f8f9fc;
           border: 1px solid var(--rule);
+          transform: translate3d(0, 0, 0);
+          transition: transform 0.3s cubic-bezier(0.34, 1.42, 0.48, 1), border-color 0.2s ease;
         }
+        .sd-sec-card:hover { transform: translate3d(0, -4px, 0); border-color: var(--gold); }
         .sd-sec-card-h {
           display: flex;
           align-items: center;
@@ -674,7 +690,13 @@ export default function StudentDashboard() {
           background: #fff;
           border: 1px solid rgba(32, 41, 69, 0.1);
           border-left: 4px solid var(--gold);
+          transform: translate3d(0, 0, 0);
+          transition: transform 0.26s cubic-bezier(0.34, 1.45, 0.48, 1), border-color 0.2s ease;
         }
+        .sd-class-item:nth-child(4n+2) { border-left-color: #2f66bd; }
+        .sd-class-item:nth-child(4n+3) { border-left-color: #278a61; }
+        .sd-class-item:nth-child(4n+4) { border-left-color: #7c58b8; }
+        .sd-class-item:hover { transform: translate3d(5px, -1px, 0); border-color: rgba(193, 154, 82, 0.6); }
         .sd-class-time {
           min-width: 64px;
           font-size: 13px;
@@ -697,6 +719,7 @@ export default function StudentDashboard() {
           font-size: 14.5px;
           font-weight: 600;
         }
+        .sd-empty svg { color: #a85c74; flex-shrink: 0; }
 
         /* Reshuffled Academic Performance Bento Pair:
            Internal Marks -> Deep Navy Obsidian
@@ -713,9 +736,11 @@ export default function StudentDashboard() {
           padding: 30px;
           border-radius: 26px;
           border: 1px solid transparent;
-          transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+          transform: translate3d(0, 0, 0);
+          transition: transform 0.34s cubic-bezier(0.34, 1.48, 0.48, 1), border-color 0.22s ease;
         }
-        .sd-mark-card:hover { transform: translateY(-6px); }
+        .sd-mark-card:hover { transform: translate3d(0, -7px, 0) scale(1.018); }
+        .sd-mark-card:active { transform: translate3d(0, -2px, 0) scale(0.99); transition-duration: 0.12s; }
         .sd-mark-card.ca {
           background:
             radial-gradient(280px circle at 90% 10%, rgba(233, 203, 140, 0.24), transparent 64%),
@@ -737,9 +762,11 @@ export default function StudentDashboard() {
           display: grid;
           place-items: center;
           margin-bottom: 18px;
+          transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.48, 1);
         }
-        .sd-mark-card.ca .sd-mark-ic { background: linear-gradient(145deg, var(--gold-light), var(--gold)); color: var(--navy-deep); }
-        .sd-mark-card.uni .sd-mark-ic { background: var(--navy-deep); color: var(--gold-light); }
+        .sd-mark-card:hover .sd-mark-ic { transform: scale(1.1) rotate(-5deg); }
+        .sd-mark-card.ca .sd-mark-ic { background: linear-gradient(145deg, #ffe9b5, #e2ab4f); color: #162040; }
+        .sd-mark-card.uni .sd-mark-ic { background: linear-gradient(145deg, #2b4c94, #172347); color: #fae0a0; }
         .sd-mark-k { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; opacity: 0.8; }
         .sd-mark-card strong { margin: 6px 0 8px; font-size: 26px; font-weight: 800; }
         .sd-mark-card p { margin: 0 0 20px; font-size: 15.5px; line-height: 1.55; opacity: 0.86; }
@@ -765,16 +792,19 @@ export default function StudentDashboard() {
           font-size: 13.5px;
           font-weight: 600;
         }
-        .sd-disclaimer svg { color: var(--gold-ink); flex-shrink: 0; }
+        .sd-disclaimer svg { color: #217a5f; flex-shrink: 0; }
 
         /* Calendar Card */
         .sd-cal {
           padding: 24px;
           border-radius: 26px;
-          background: rgba(255, 255, 255, 0.96);
+          background: rgba(255, 255, 255, 0.97);
           border: 1px solid rgba(193, 154, 82, 0.36);
           box-shadow: 0 18px 40px rgba(20, 28, 51, 0.08);
+          transform: translate3d(0, 0, 0);
+          transition: transform 0.32s cubic-bezier(0.34, 1.42, 0.48, 1), border-color 0.22s ease;
         }
+        .sd-cal:hover { transform: translate3d(0, -4px, 0); border-color: var(--gold); }
         .sd-cal-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
         .sd-cal-h span { display: block; color: var(--gold-ink); font-size: 11px; font-weight: 800; letter-spacing: 0.16em; }
         .sd-cal-h h3 { margin: 2px 0 0; color: var(--navy-deep); font-size: 21px; font-weight: 800; }
@@ -815,9 +845,9 @@ export default function StudentDashboard() {
           color: var(--navy-deep);
           font-size: 13.5px;
           font-weight: 700;
-          transition: background 0.16s, color 0.16s;
+          transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.48, 1), background 0.16s ease, color 0.16s ease;
         }
-        .sd-cal-days button:hover { background: var(--gold-pale); }
+        .sd-cal-days button:hover { background: var(--gold-pale); transform: scale(1.1); }
         .sd-cal-days button.is-today { border: 1.5px solid var(--gold); color: var(--gold-ink); }
         .sd-cal-days button.is-selected { background: var(--navy-deep); color: var(--gold-light); }
         .sd-cal-sel {
@@ -843,7 +873,10 @@ export default function StudentDashboard() {
           background: rgba(18, 24, 45, 0.96);
           border: 1px solid rgba(233, 203, 140, 0.32);
           color: #fff;
+          transform: translate3d(0, 0, 0);
+          transition: transform 0.3s cubic-bezier(0.34, 1.42, 0.48, 1), border-color 0.22s ease;
         }
+        .sd-security:hover { transform: translate3d(0, -4px, 0); border-color: rgba(125, 227, 181, 0.55); }
         .sd-sec-ic {
           flex: none;
           width: 52px;
@@ -851,10 +884,12 @@ export default function StudentDashboard() {
           border-radius: 15px;
           display: grid;
           place-items: center;
-          background: rgba(233, 203, 140, 0.14);
-          border: 1px solid rgba(233, 203, 140, 0.38);
-          color: var(--gold-light);
+          background: rgba(72, 199, 142, 0.16);
+          border: 1px solid rgba(125, 227, 181, 0.45);
+          color: #7de3b5;
+          transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.48, 1);
         }
+        .sd-security:hover .sd-sec-ic { transform: scale(1.08) rotate(-5deg); }
         .sd-sec-copy { flex: 1; min-width: 220px; }
         .sd-sec-copy strong { display: block; font-size: 17px; color: #fff; }
         .sd-sec-copy p { margin: 4px 0 0; font-size: 14px; color: rgba(232, 237, 248, 0.78); }
@@ -864,8 +899,8 @@ export default function StudentDashboard() {
           gap: 7px;
           padding: 9px 16px;
           border-radius: 999px;
-          background: linear-gradient(135deg, var(--gold-light), var(--gold));
-          color: var(--navy-deep);
+          background: linear-gradient(135deg, #d7f8e6, #8ee0ba);
+          color: #103a28;
           font-size: 13px;
           font-weight: 800;
         }
@@ -894,7 +929,10 @@ export default function StudentDashboard() {
           border-radius: 999px;
           font-size: 13.5px;
           font-weight: 800;
+          transition: transform 0.24s cubic-bezier(0.34, 1.48, 0.48, 1), border-color 0.2s ease;
         }
+        .sd-footer button:hover { transform: translate3d(0, -3px, 0); border-color: #2558a8; }
+        .sd-footer button svg { color: #2558a8; }
 
         /* Help Panel */
         .sd-help {
