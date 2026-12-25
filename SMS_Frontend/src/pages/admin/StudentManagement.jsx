@@ -1200,24 +1200,228 @@ function StudentScaleStyles() {
   padding: 32px clamp(28px, 2.8vw, 52px) 48px; overscroll-behavior: contain; scrollbar-gutter: stable;
 }
 
-/* Operation cards (Student Operations page) — progressive 1/2/3/4/5 col grid */
-.sm-right .sm-operation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
-@media (min-width: 1200px) { .sm-right .sm-operation-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 1700px) { .sm-right .sm-operation-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (min-width: 2200px) { .sm-right .sm-operation-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.sm-right .sm-operation { position: relative; min-height: 230px; gap: 20px; padding: 28px; border-radius: 22px; background: #fff; border: 2px solid #e5d9bb; box-shadow: 0 8px 22px #20294514; }
+/* Operation cards (Student Operations page) —
+   Matches FacultyDashboard's fixed 7-card bouncy CSS Grid expanding row format */
+.sm-right .sm-operation-grid {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.4vw, 20px);
+}
+.sm-op-row {
+  display: grid;
+  gap: clamp(10px, 1.4vw, 20px);
+  width: 100%;
+  align-items: stretch;
+  transition: grid-template-columns 0.56s cubic-bezier(0.34, 1.38, 0.42, 1);
+}
+.sm-op-row-1 { grid-template-columns: 1.7fr 1fr 1fr; }
+.sm-op-row-2 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+.sm-right .sm-operation {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+  min-height: clamp(220px, 20vw, 275px);
+  gap: 0;
+  padding: clamp(16px, 1.9vw, 26px);
+  border-radius: clamp(15px, 1.5vw, 20px);
+  border: 1.5px solid #e2d6ba;
+  background: #ffffff;
+  box-shadow: 0 8px 20px rgba(32, 41, 69, 0.06);
+  color: #202945;
+  overflow: hidden;
+  text-decoration: none;
+  contain: layout style paint;
+  transform: translate3d(0, 0, 0);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    transform 0.44s cubic-bezier(0.34, 1.48, 0.48, 1),
+    border-color 0.24s ease,
+    opacity 0.26s ease;
+}
+.sm-right .sm-operation::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #202945, #c19a52);
+  opacity: 0.92;
+}
+.sm-right .sm-operation.is-lead {
+  background: linear-gradient(145deg, #ffffff 0%, #fbf4e7 100%);
+  border-color: #d8c397;
+}
+.sm-right .sm-operation.is-lead .sm-op-tag {
+  background: #fbf4e7;
+  color: #a27b38;
+  border: 1px solid #e2d6ba;
+}
 .sm-right .sm-operation .sm-soon { position: absolute; top: 16px; right: 16px; white-space: nowrap; }
-.sm-right .sm-operation:not(.disabled):hover { border-color: #c19a52; }
-.sm-right .sm-operation.disabled { background: #f4f2ec; opacity: .85; }
-.sm-right .sm-operation-icon { width: 70px; height: 70px; border-radius: 20px; background: #f8e9c8; color: #a8742a; }
-.sm-right .sm-operation-icon svg { width: 36px; height: 36px; }
-.sm-right .sm-operation-content h3 { font-size: 24px; font-weight: 850; color: #141d38; margin: 4px 0 10px; overflow-wrap: break-word; word-break: normal; }
-.sm-right .sm-operation-content p { font-size: 16px; line-height: 1.6; color: #4d556a; font-weight: 500; overflow-wrap: break-word; word-break: normal; }
-.sm-right .sm-operation-meta { font-size: 14px; font-weight: 850; margin-top: 20px; color: #8a6420; flex-wrap: wrap; }
-.sm-right .sm-operation-meta span { white-space: nowrap; }
-.sm-right .sm-operation-meta svg { width: 18px; height: 18px; }
+.sm-right .sm-operation.disabled { background: #eef0f4; opacity: .78; border-color: #c9b98f; box-shadow: none; }
+.sm-right .sm-operation.disabled::before { background: #aab4cb; }
+
+/* Card header: icon badge + numbered index */
+.sm-op-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.sm-right .sm-operation-icon {
+  width: clamp(44px, 3.8vw, 56px);
+  height: clamp(44px, 3.8vw, 56px);
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(193, 154, 82, 0.25);
+  background: #f7f0e3;
+  color: #a27b38;
+}
+.sm-right .sm-operation-icon svg { width: clamp(21px, 1.8vw, 25px); height: clamp(21px, 1.8vw, 25px); }
+.sm-right .sm-operation-icon.gold   { background: #f7f0e3; color: #a27b38; border-color: #e6d6b5; }
+.sm-right .sm-operation-icon.blue   { background: #eaf1fc; color: #5276b5; border-color: #cddcf5; }
+.sm-right .sm-operation-icon.purple { background: #f0ecfb; color: #8066b8; border-color: #dbd0f3; }
+.sm-right .sm-operation-icon.green  { background: #e8f5ee; color: #428b63; border-color: #c8e5d4; }
+.sm-right .sm-operation-icon.orange { background: #fff0e5; color: #c27a42; border-color: #f3d6be; }
+.sm-right .sm-operation-icon.pink   { background: #f9ebf1; color: #b45e83; border-color: #ecd0dc; }
+
+.sm-op-num {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #9098ad;
+}
+.sm-op-tag {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #f5f6fa;
+  color: #303b5d;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  white-space: nowrap;
+}
+.sm-right .sm-operation-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+}
+.sm-right .sm-operation-content h3 {
+  font-size: clamp(16.5px, 1.45vw, 22px);
+  font-weight: 800;
+  line-height: 1.25;
+  color: #202945;
+  margin: 0 0 8px;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.sm-right .sm-operation.is-lead .sm-operation-content h3 {
+  font-size: clamp(20px, 1.8vw, 27px);
+}
+.sm-right .sm-operation-content p {
+  font-size: clamp(13px, 1.02vw, 15.5px);
+  line-height: 1.56;
+  color: #4f5a74;
+  font-weight: 500;
+  margin: 0 0 18px;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.sm-right .sm-operation-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
+  font-size: 14px;
+  font-weight: 800;
+  color: #202945;
+  flex-wrap: wrap;
+}
+.sm-right .sm-operation-meta span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.sm-right .sm-operation-meta .sm-operation-arrow { color: #202945; font-size: 14.5px; font-weight: 800; }
+.sm-right .sm-operation-meta svg { width: 16px; height: 16px; }
 .sm-right .sm-soon { font-size: 12px; padding: 6px 12px; font-weight: 850; white-space: nowrap; }
-.sm-right a.sm-operation { text-decoration: none; }
+
+/* PC Hover (works down to 680px / ~60% PC window width):
+   Single-pass bouncy grid-template-columns expansion along exact fixed areas */
+@media (hover: hover) and (pointer: fine) and (min-width: 680px) {
+  .sm-op-row-1:has(> .sm-operation:nth-child(1):not(.disabled):hover) {
+    grid-template-columns: 2.4fr 0.72fr 0.72fr;
+  }
+  .sm-op-row-1:has(> .sm-operation:nth-child(2):not(.disabled):hover) {
+    grid-template-columns: 0.95fr 2.1fr 0.72fr;
+  }
+  .sm-op-row-1:has(> .sm-operation:nth-child(3):not(.disabled):hover) {
+    grid-template-columns: 0.95fr 0.72fr 2.1fr;
+  }
+  .sm-op-row-2:has(> .sm-operation:nth-child(1):not(.disabled):hover) {
+    grid-template-columns: 2.1fr 0.7fr 0.7fr 0.7fr;
+  }
+  .sm-op-row-2:has(> .sm-operation:nth-child(2):not(.disabled):hover) {
+    grid-template-columns: 0.7fr 2.1fr 0.7fr 0.7fr;
+  }
+  .sm-op-row-2:has(> .sm-operation:nth-child(3):not(.disabled):hover) {
+    grid-template-columns: 0.7fr 0.7fr 2.1fr 0.7fr;
+  }
+  .sm-op-row-2:has(> .sm-operation:nth-child(4):not(.disabled):hover) {
+    grid-template-columns: 0.7fr 0.7fr 0.7fr 2.1fr;
+  }
+  .sm-op-row:has(.sm-operation:not(.disabled):hover) .sm-operation:not(:hover) {
+    opacity: 0.8;
+    border-color: #dde1ea;
+  }
+  .sm-right .sm-operation:not(.disabled):hover {
+    transform: translate3d(0, -3px, 0);
+    border-color: #c19a52;
+    opacity: 1;
+  }
+  .sm-right .sm-operation:not(.disabled):active {
+    transform: translate3d(0, 0, 0) scale(0.985);
+    transition-duration: 0.14s;
+  }
+}
+
+/* Android / Touch View: smooth elastic tap press + single column */
+@media (hover: none), (pointer: coarse), (max-width: 679px) {
+  .sm-right .sm-operation:not(.disabled):active {
+    transform: scale(0.975);
+    border-color: #c19a52;
+    transition-duration: 0.12s;
+  }
+}
+@media (max-width: 1120px) and (min-width: 680px) {
+  .sm-op-top { margin-bottom: 12px; }
+  .sm-op-tag { font-size: 9.5px; padding: 3px 8px; margin-bottom: 7px; }
+  .sm-right .sm-operation-meta { font-size: 12.5px; }
+  .sm-right .sm-operation-content p { margin-bottom: 12px; line-height: 1.46; }
+}
+@media (max-width: 679px) {
+  .sm-op-row-1, .sm-op-row-2 { grid-template-columns: 1fr; gap: 14px; }
+  .sm-right .sm-operation { min-height: auto; padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-op-row, .sm-right .sm-operation {
+    animation: none !important;
+    transition: none !important;
+  }
+}
 
 /* Student table (Student List page) */
 .sl-right .sl-table-wrap { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: thin; border: 2px solid #c6b17f; border-radius: 16px; box-shadow: 0 6px 18px rgba(88,69,34,.12); }
@@ -1548,194 +1752,210 @@ export default function StudentManagement() {
 
         <div className="sm-right-scroll">
           <div className="sm-operation-grid">
-            <button
-              className="sm-operation"
-              onClick={() => {
-                setNotice({ type: "", text: "" });
-                setUploadOpen(true);
-              }}
-            >
-              <div className="sm-operation-icon">
-                <FileSpreadsheet size={25} />
-              </div>
-
-              <div className="sm-operation-content">
-                <h3>Add Students</h3>
-
-                <p>
-                  Import new student records in bulk using the department Excel sheet.
-                </p>
-
-                <div className="sm-operation-meta">
-                  <span>
-                    EXCEL IMPORT <Upload size={14} />
-                  </span>
-
-                  <span className="sm-operation-arrow">
-                    Open option →
-                  </span>
+            {/* ROW 1 — 3 operations (matches FacultyDashboard 1.7fr / 1fr / 1fr bouncy grid) */}
+            <div className="sm-op-row sm-op-row-1">
+              <button
+                className="sm-operation is-lead"
+                onClick={() => {
+                  setNotice({ type: "", text: "" });
+                  setUploadOpen(true);
+                }}
+              >
+                <div className="sm-op-top">
+                  <div className="sm-operation-icon gold">
+                    <FileSpreadsheet size={25} />
+                  </div>
+                  <span className="sm-op-num">01</span>
                 </div>
-              </div>
-            </button>
 
-            <button
-              className="sm-operation"
-              onClick={() => {
-                setNotice({ type: "", text: "" });
-                setUniversityUploadOpen(true);
-              }}
-            >
-              <div className="sm-operation-icon">
-                <ShieldCheck size={25} />
-              </div>
+                <div className="sm-operation-content">
+                  <span className="sm-op-tag">EXCEL IMPORT</span>
+                  <h3>Add Students</h3>
 
-              <div className="sm-operation-content">
-                <h3>Add University Details</h3>
+                  <p>
+                    Import new student records in bulk using the department Excel sheet.
+                  </p>
 
-                <p>
-                  Upload University Roll Numbers and Registration Numbers for
-                  existing students using an Excel sheet.
-                </p>
-
-                <div className="sm-operation-meta">
-                  <span>
-                    UNIVERSITY IDENTIFIERS <Upload size={14} />
-                  </span>
-
-                  <span className="sm-operation-arrow">
-                    Open option →
-                  </span>
+                  <div className="sm-operation-meta">
+                    <span className="sm-operation-arrow">
+                      Open option →
+                    </span>
+                    <Upload size={15} />
+                  </div>
                 </div>
-              </div>
-            </button>
+              </button>
 
-            <button
-              className="sm-operation"
-              onClick={() => { setNotice({ type: "", text: "" }); setSemesterModal("marks"); }}
-            >
-              <div className="sm-operation-icon">
-                <FileSpreadsheet size={25} />
-              </div>
-
-              <div className="sm-operation-content">
-                <h3>Add Semester Marks</h3>
-
-                <p>
-                  Upload semester-wise marks through an authorised Excel workbook.
-                </p>
-
-                <div className="sm-operation-meta">
-                  <span>EXCEL IMPORT</span>
-                  <span className="sm-operation-arrow">Open option →</span>
+              <button
+                className="sm-operation"
+                onClick={() => {
+                  setNotice({ type: "", text: "" });
+                  setUniversityUploadOpen(true);
+                }}
+              >
+                <div className="sm-op-top">
+                  <div className="sm-operation-icon blue">
+                    <ShieldCheck size={25} />
+                  </div>
+                  <span className="sm-op-num">02</span>
                 </div>
-              </div>
-            </button>
 
+                <div className="sm-operation-content">
+                  <span className="sm-op-tag">IDENTIFIERS</span>
+                  <h3>Add University Details</h3>
 
+                  <p>
+                    Upload University Roll Numbers and Registration Numbers for
+                    existing students using an Excel sheet.
+                  </p>
 
-<Link
-  className="sm-operation"
-  to="/admin/semester-results"
-  onClick={() => setNotice({ type: "", text: "" })}
->
-  <div className="sm-operation-icon">
-    <GraduationCap size={25} />
-  </div>
-
-  <div className="sm-operation-content">
-    <h3>View Semester Results</h3>
-
-    <p>
-      View university semester results of all students.
-      Filter by MCA or BCA, search student records,
-      inspect subject-wise marks and print individual results.
-    </p>
-
-    <div className="sm-operation-meta">
-      <span>RESULT MANAGEMENT</span>
-
-      <span className="sm-operation-arrow">
-        View results →
-      </span>
-    </div>
-  </div>
-</Link>
-
-            <button
-              className="sm-operation"
-              onClick={() => { setNotice({ type: "", text: "" }); setSemesterModal("promotion"); }}
-            >
-              <div className="sm-operation-icon">
-                <Layers3 size={25} />
-              </div>
-
-              <div className="sm-operation-content">
-                <h3>Increase Semester</h3>
-
-                <p>
-                  Select a course and batch/session to promote the relevant students.
-                </p>
-
-                <div className="sm-operation-meta">
-                  <span>SESSION MANAGEMENT</span>
-                  <span className="sm-operation-arrow">Open option →</span>
+                  <div className="sm-operation-meta">
+                    <span className="sm-operation-arrow">
+                      Open option →
+                    </span>
+                  </div>
                 </div>
-              </div>
-            </button>
+              </button>
 
-            <Link
-              className="sm-operation"
-              to="/admin/students/list"
-            >
-              <div className="sm-operation-icon">
-                <List size={25} />
-              </div>
-
-              <div className="sm-operation-content">
-                <h3>Show Student List</h3>
-
-                <p>
-                  Search, filter, print, export, and manage the status of student records.
-                </p>
-
-                <div className="sm-operation-meta">
-                  <span>STUDENT DIRECTORY</span>
-
-                  <span className="sm-operation-arrow">
-                    View records →
-                  </span>
+              <button
+                className="sm-operation"
+                onClick={() => { setNotice({ type: "", text: "" }); setSemesterModal("marks"); }}
+              >
+                <div className="sm-op-top">
+                  <div className="sm-operation-icon purple">
+                    <FileSpreadsheet size={25} />
+                  </div>
+                  <span className="sm-op-num">03</span>
                 </div>
-              </div>
-            </Link>
 
-            {/* NEW: INTERNAL MARKS (CA MARKS) */}
-            <Link
-              className="sm-operation"
-              to="/admin/internal-marks"
-              onClick={() => setNotice({ type: "", text: "" })}
-            >
-              <div className="sm-operation-icon">
-                <ClipboardList size={25} />
-              </div>
+                <div className="sm-operation-content">
+                  <span className="sm-op-tag">EXCEL IMPORT</span>
+                  <h3>Add Semester Marks</h3>
 
-              <div className="sm-operation-content">
-                <h3>Internal Marks</h3>
+                  <p>
+                    Upload semester-wise marks through an authorised Excel workbook.
+                  </p>
 
-                <p>
-                  View continuous assessment (CA) marks uploaded by faculty.
-                  Filter by semester and course, and search by student,
-                  subject or teacher ID.
-                </p>
-
-                <div className="sm-operation-meta">
-                  <span>CONTINUOUS ASSESSMENT</span>
-
-                  <span className="sm-operation-arrow">
-                    View marks →
-                  </span>
+                  <div className="sm-operation-meta">
+                    <span className="sm-operation-arrow">Open option →</span>
+                  </div>
                 </div>
-              </div>
-            </Link>
+              </button>
+            </div>
+
+            {/* ROW 2 — 4 operations (matches FacultyDashboard 1fr / 1fr / 1fr / 1fr bouncy grid) */}
+            <div className="sm-op-row sm-op-row-2">
+              <Link
+                className="sm-operation"
+                to="/admin/semester-results"
+                onClick={() => setNotice({ type: "", text: "" })}
+              >
+                <div className="sm-op-top">
+                  <div className="sm-operation-icon green">
+                    <GraduationCap size={25} />
+                  </div>
+                  <span className="sm-op-num">04</span>
+                </div>
+
+                <div className="sm-operation-content">
+                  <span className="sm-op-tag">RESULTS</span>
+                  <h3>View Semester Results</h3>
+
+                  <p>
+                    View university semester results of all students.
+                    Filter by MCA or BCA, search student records,
+                    inspect subject-wise marks and print individual results.
+                  </p>
+
+                  <div className="sm-operation-meta">
+                    <span className="sm-operation-arrow">
+                      View results →
+                    </span>
+                  </div>
+                </div>
+              </Link>
+
+              <button
+                className="sm-operation"
+                onClick={() => { setNotice({ type: "", text: "" }); setSemesterModal("promotion"); }}
+              >
+                <div className="sm-op-top">
+                  <div className="sm-operation-icon orange">
+                    <Layers3 size={25} />
+                  </div>
+                  <span className="sm-op-num">05</span>
+                </div>
+
+                <div className="sm-operation-content">
+                  <span className="sm-op-tag">SESSION</span>
+                  <h3>Increase Semester</h3>
+
+                  <p>
+                    Select a course and batch/session to promote the relevant students.
+                  </p>
+
+                  <div className="sm-operation-meta">
+                    <span className="sm-operation-arrow">Open option →</span>
+                  </div>
+                </div>
+              </button>
+
+              <Link
+                className="sm-operation"
+                to="/admin/students/list"
+              >
+                <div className="sm-op-top">
+                  <div className="sm-operation-icon pink">
+                    <List size={25} />
+                  </div>
+                  <span className="sm-op-num">06</span>
+                </div>
+
+                <div className="sm-operation-content">
+                  <span className="sm-op-tag">DIRECTORY</span>
+                  <h3>Show Student List</h3>
+
+                  <p>
+                    Search, filter, print, export, and manage the status of student records.
+                  </p>
+
+                  <div className="sm-operation-meta">
+                    <span className="sm-operation-arrow">
+                      View records →
+                    </span>
+                  </div>
+                </div>
+              </Link>
+
+              <Link
+                className="sm-operation"
+                to="/admin/internal-marks"
+                onClick={() => setNotice({ type: "", text: "" })}
+              >
+                <div className="sm-op-top">
+                  <div className="sm-operation-icon gold">
+                    <ClipboardList size={25} />
+                  </div>
+                  <span className="sm-op-num">07</span>
+                </div>
+
+                <div className="sm-operation-content">
+                  <span className="sm-op-tag">ASSESSMENT</span>
+                  <h3>Internal Marks</h3>
+
+                  <p>
+                    View continuous assessment (CA) marks uploaded by faculty.
+                    Filter by semester and course, and search by student,
+                    subject or teacher ID.
+                  </p>
+
+                  <div className="sm-operation-meta">
+                    <span className="sm-operation-arrow">
+                      View marks →
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
