@@ -7,7 +7,6 @@ import {
   BookOpenCheck,
   CalendarDays,
   CheckCircle2,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   CircleHelp,
@@ -19,7 +18,6 @@ import {
   UserRound,
   X,
   Clock3,
-  LayoutDashboard,
   CalendarCheck,
   LockKeyhole,
 } from "lucide-react";
@@ -57,10 +55,6 @@ export default function StudentDashboard() {
 
   const today = new Date();
 
-  // =========================================
-  // AUTHENTICATION AND PROFILE
-  // =========================================
-
   useEffect(() => {
     let active = true;
 
@@ -72,7 +66,6 @@ export default function StudentDashboard() {
 
       try {
         const response = await api.get("/student/profile");
-
         if (active) {
           setProfile(response.data);
         }
@@ -80,40 +73,29 @@ export default function StudentDashboard() {
         if (!active) return;
 
         const status = error.response?.status;
-
         if (status === 401 || status === 403) {
           clearAuthSession();
-
           navigate("/login/student", { replace: true });
           return;
         }
-
         setProfilePreview(true);
       }
     }
 
     loadProfile();
-
     return () => {
       active = false;
     };
   }, [navigate]);
 
-  // =========================================
-  // STUDENT DETAILS
-  // =========================================
-
   const shownProfile = profile || {
     name: "Student Name",
-    studentId:
-      localStorage.getItem("sms_student_id") || "STUDENT-XXXX",
+    studentId: localStorage.getItem("sms_student_id") || "STUDENT-XXXX",
     sessionId: "Session details pending",
   };
 
   const displayName =
-    shownProfile.name ||
-    shownProfile.studentName ||
-    "Student";
+    shownProfile.name || shownProfile.studentName || "Student";
 
   const studentId =
     shownProfile.studentId ||
@@ -135,33 +117,18 @@ export default function StudentDashboard() {
     null;
 
   const getSemesterLabel = (value) => {
-    if (
-      value === null ||
-      value === undefined ||
-      value === ""
-    ) {
+    if (value === null || value === undefined || value === "") {
       return "Semester not assigned";
     }
-
-    if (
-      typeof value === "string" &&
-      /semester/i.test(value)
-    ) {
+    if (typeof value === "string" && /semester/i.test(value)) {
       return value;
     }
-
     const semesterNumber = Number(value);
-
-    if (
-      !Number.isInteger(semesterNumber) ||
-      semesterNumber < 1
-    ) {
+    if (!Number.isInteger(semesterNumber) || semesterNumber < 1) {
       return String(value);
     }
-
     const suffix =
-      semesterNumber % 100 >= 11 &&
-      semesterNumber % 100 <= 13
+      semesterNumber % 100 >= 11 && semesterNumber % 100 <= 13
         ? "th"
         : semesterNumber % 10 === 1
         ? "st"
@@ -170,12 +137,10 @@ export default function StudentDashboard() {
         : semesterNumber % 10 === 3
         ? "rd"
         : "th";
-
     return `${semesterNumber}${suffix} Semester`;
   };
 
-  const currentSemesterLabel =
-    getSemesterLabel(semesterValue);
+  const currentSemesterLabel = getSemesterLabel(semesterValue);
 
   const courseCode = String(
     shownProfile.courseId ||
@@ -206,25 +171,18 @@ export default function StudentDashboard() {
     department: "STUDENT DEPARTMENT",
   };
 
-  const courseDisplay =
-    `${course.name} \u2014 ${course.fullName}`;
-
-  // =========================================
-  // CALENDAR
-  // =========================================
+  const courseDisplay = `${course.name} — ${course.fullName}`;
 
   const monthStart = new Date(
     calendarDate.getFullYear(),
     calendarDate.getMonth(),
     1
   );
-
   const daysInMonth = new Date(
     calendarDate.getFullYear(),
     calendarDate.getMonth() + 1,
     0
   ).getDate();
-
   const calendarStartDay = monthStart.getDay();
 
   const changeMonth = (amount) => {
@@ -239,1724 +197,868 @@ export default function StudentDashboard() {
 
   const goToToday = () => {
     const now = new Date();
-
     setCalendarDate(now);
     setSelectedDate(now);
   };
 
-  // =========================================
-  // TODAY'S CLASSES
-  // =========================================
-
-  const getTodayClasses = (section) => {
-    return getClassesForDay(
-      today.getDay(),
-      section,
-      courseCode
-    );
-  };
+  const getTodayClasses = (section) =>
+    getClassesForDay(today.getDay(), section, courseCode);
 
   const totalClasses = SECTION_NAMES.reduce(
-    (total, section) =>
-      total + getTodayClasses(section).length,
+    (total, section) => total + getTodayClasses(section).length,
     0
   );
 
-  // =========================================
-  // RENDER
-  // =========================================
-
   return (
-    <div className="academic-dashboard">
-
+    <div className="sd-shell">
       <style>{`
-
-        /* =========================================
-           DESIGN TOKENS (original navy / gold / cream)
-        ========================================= */
-
-        .academic-dashboard {
+        /* Reshuffled palette: same Navy / Gold / Cream family,
+           inverted into a luminous Cream-Gold daylight hero + Deep Navy obsidian anchors.
+           Motion language inspired by Motionsites-AI/claude-skill. */
+        .sd-shell {
+          --navy-deep: #12182d;
           --navy: #202945;
-          --navy-2: #303b5d;
-          --navy-3: #3c4b72;
-          --navy-dark: #151c33;
-
+          --navy-mid: #303b5d;
           --gold: #c19a52;
-          --gold-dark: #a27b38;
-          --gold-soft: #e9cb8c;
-          --gold-light: #fbf4e7;
-
+          --gold-light: #e9cb8c;
+          --gold-pale: #fbf3e2;
+          --gold-ink: #7a5818;
           --mint: #e4f5ed;
-          --mint-dark: #2f7d5c;
-
-          --blue-light: #e9efff;
-          --blue-dark: #3f5c9e;
-
-          --ink: #202945;
-          --muted: #4f5a74;
-
-          --border: #d9dfeb;
-          --surface: #ffffff;
+          --mint-dark: #256e50;
+          --ink: #161f38;
+          --muted: #505b74;
+          --rule: rgba(32, 41, 69, 0.12);
 
           min-height: 100vh;
           width: 100%;
           position: relative;
           isolation: isolate;
-          overflow: hidden;
-
+          overflow-x: clip;
           color: var(--ink);
-          font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
-          font-weight: 500;
-          -webkit-font-smoothing: antialiased;
-          text-rendering: optimizeLegibility;
-
           background:
-            radial-gradient(circle at 5% 5%, rgba(193,154,82,.16), transparent 30%),
-            radial-gradient(circle at 95% 30%, rgba(103,129,190,.16), transparent 32%),
-            linear-gradient(135deg, #f0f3fa 0%, #e9eef8 48%, #f7f3ea 100%);
+            radial-gradient(ellipse at 6% 8%, rgba(193, 154, 82, 0.16), transparent 36%),
+            radial-gradient(ellipse at 92% 24%, rgba(48, 59, 93, 0.1), transparent 38%),
+            linear-gradient(155deg, #fbf9f4 0%, #f1f3f8 52%, #f8f2e6 100%);
+        }
+        .sd-shell *, .sd-shell *::before, .sd-shell *::after { box-sizing: border-box; }
+        .sd-shell button, .sd-shell a, .sd-shell select { font: inherit; }
+        .sd-shell button { cursor: pointer; }
+        .sd-shell a { text-decoration: none; color: inherit; }
+
+        .sd-grid-bg {
+          display: none;
         }
 
-        .academic-dashboard *,
-        .academic-dashboard *::before,
-        .academic-dashboard *::after {
-          box-sizing: border-box;
+        @keyframes sdRise {
+          from { opacity: 0; transform: translateY(16px); }
+          to { opacity: 1; transform: translateY(0); }
         }
+        @keyframes sdSpin { to { transform: rotate(360deg); } }
 
-        .academic-dashboard button,
-        .academic-dashboard a,
-        .academic-dashboard select {
-          font: inherit;
-        }
-
-        .academic-dashboard button { cursor: pointer; }
-        .academic-dashboard a { text-decoration: none; color: inherit; }
-
-        /* =========================================
-           BACKGROUND
-        ========================================= */
-
-        .ad-background {
-          position: absolute;
-          inset: 0;
-          z-index: -1;
-          pointer-events: none;
-          overflow: hidden;
-        }
-
-        .ad-background::before {
-          content: "";
-          position: absolute;
-          inset: 0;
-          background-image:
-            linear-gradient(rgba(48,59,93,.045) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(48,59,93,.045) 1px, transparent 1px);
-          background-size: 60px 60px;
-          mask-image: linear-gradient(to bottom, #000, transparent 75%);
-          -webkit-mask-image: linear-gradient(to bottom, #000, transparent 75%);
-        }
-
-        .ad-orb {
-          position: absolute;
-          border-radius: 50%;
-          animation: orbFloat 10s ease-in-out infinite;
-        }
-
-        .ad-orb-one {
-          width: 360px; height: 360px;
-          background: rgba(193,154,82,.12);
-          top: 100px; left: -190px;
-        }
-
-        .ad-orb-two {
-          width: 450px; height: 450px;
-          background: rgba(101,124,188,.12);
-          right: -220px; top: 420px;
-          animation-delay: -4s;
-        }
-
-        .ad-orb-three {
-          width: 220px; height: 220px;
-          background: rgba(32,41,69,.07);
-          left: 40%; bottom: -120px;
-          animation-delay: -7s;
-        }
-
-        @keyframes orbFloat {
-          0%,100% { transform: translate3d(0,0,0); }
-          50% { transform: translate3d(18px,-22px,0); }
-        }
-
-        /* =========================================
-           LAYOUT
-        ========================================= */
-
-        .ad-main {
-          width: 100%;
-          max-width: 1680px;
-          margin: 0 auto;
-          min-height: 100vh;
-        }
-
-        .ad-content { padding: 30px 40px 40px; }
-
-        /* =========================================
-           TOP BAR (navy)
-        ========================================= */
-
-        .ad-topbar {
-          height: 72px;
-          padding: 0 36px;
+        /* Sticky Obsidian Topbar — zero backdrop-filter lag */
+        .sd-bar {
+          position: sticky;
+          top: 0;
+          z-index: 40;
+          height: 76px;
+          padding: 0 clamp(16px, 3vw, 40px);
           display: flex;
           align-items: center;
           justify-content: space-between;
-          background: linear-gradient(110deg, var(--navy-dark), var(--navy) 60%, var(--navy-2));
-          border-bottom: 3px solid var(--gold);
-          box-shadow: 0 8px 24px rgba(32,41,69,.22);
-        }
-
-        .ad-top-left,
-        .ad-top-right {
-          display: flex;
-          align-items: center;
           gap: 16px;
+          background: rgba(18, 24, 45, 0.97);
+          border-bottom: 2px solid var(--gold);
+          box-shadow: 0 10px 26px rgba(18, 24, 45, 0.22);
         }
-
-        .ad-brand-icon {
-          width: 43px; height: 43px;
-          display: grid; place-items: center;
-          color: var(--gold-soft);
-          background: rgba(255,255,255,.1);
-          border: 1.5px solid var(--gold);
-          border-radius: 14px;
-        }
-
-        .ad-brand-copy strong {
-          display: block;
-          font-size: 18px;
-          font-weight: 850;
-          color: #fff;
-        }
-
-        .ad-brand-copy span {
-          display: block;
-          margin-top: 3px;
-          color: var(--gold-soft);
-          font-size: 10px;
-          font-weight: 800;
-          letter-spacing: 1.2px;
-        }
-
-        .ad-breadcrumb {
-          display: flex;
-          align-items: center;
-          gap: 9px;
-          margin-left: 20px;
-          color: #b9c2dc;
-          font-size: 18px;
-          font-weight: 600;
-        }
-
-        .ad-breadcrumb strong { color: #fff; font-weight: 800; }
-
-        .ad-menu-button,
-        .ad-notification,
-        .ad-avatar {
+        .sd-bar-left, .sd-bar-right { display: flex; align-items: center; gap: 14px; }
+        .sd-menu-btn, .sd-bell {
+          width: 44px;
+          height: 44px;
+          border-radius: 13px;
           display: grid;
           place-items: center;
-          border: 1.5px solid rgba(255,255,255,.28);
+          border: 1px solid rgba(255, 255, 255, 0.22);
+          background: rgba(255, 255, 255, 0.08);
           color: #fff;
-          background: rgba(255,255,255,.08);
-          transition: .25s ease;
+          position: relative;
+          transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.18s;
         }
-
-        .ad-menu-button { width: 40px; height: 40px; border-radius: 12px; }
-
-        .ad-menu-button:hover,
-        .ad-notification:hover {
+        .sd-menu-btn:hover, .sd-bell:hover {
           background: var(--gold);
           border-color: var(--gold);
-          color: var(--navy-dark);
+          color: var(--navy-deep);
+          transform: translateY(-2px);
         }
-
-        .ad-notification {
-          width: 42px; height: 42px;
-          position: relative;
-          border-radius: 14px;
-        }
-
-        .ad-notification:hover { transform: translateY(-3px); }
-
-        .ad-notification-dot {
+        .sd-bell-dot {
           position: absolute;
-          top: 8px; right: 9px;
-          width: 9px; height: 9px;
-          border: 2px solid var(--navy);
-          background: #e5484d;
+          top: 9px;
+          right: 9px;
+          width: 8px;
+          height: 8px;
           border-radius: 50%;
+          background: #e5484d;
+          border: 2px solid var(--navy-deep);
         }
-
-        .ad-avatar {
-          width: 43px; height: 43px;
-          font-size: 17px;
-          font-weight: 850;
-          color: var(--navy-dark);
-          background: linear-gradient(140deg, var(--gold-soft), var(--gold));
-          border-color: var(--gold-soft);
-          border-radius: 15px;
+        .sd-brand-ic {
+          width: 44px;
+          height: 44px;
+          border-radius: 13px;
+          display: grid;
+          place-items: center;
+          background: linear-gradient(145deg, var(--gold-light), var(--gold));
+          color: var(--navy-deep);
         }
-
-        .ad-avatar:hover { transform: rotate(-5deg) scale(1.06); }
-
-        .ad-secure {
-          display: flex;
+        .sd-brand-txt strong { display: block; color: #fff; font-size: 16.5px; font-weight: 800; line-height: 1.15; }
+        .sd-brand-txt span { display: block; margin-top: 2px; color: var(--gold-light); font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em; }
+        .sd-crumb { display: inline-flex; align-items: center; gap: 8px; margin-left: 10px; color: rgba(255, 255, 255, 0.56); font-size: 14.5px; }
+        .sd-crumb strong { color: #fff; }
+        .sd-secure {
+          display: inline-flex;
           align-items: center;
           gap: 7px;
-          color: #9fe0bf;
-          font-size: 17px;
+          padding: 7px 14px;
+          border-radius: 999px;
+          background: rgba(159, 224, 191, 0.14);
+          border: 1px solid rgba(159, 224, 191, 0.36);
+          color: #a8e6c6;
+          font-size: 13px;
           font-weight: 800;
         }
+        .sd-avatar {
+          width: 44px;
+          height: 44px;
+          border-radius: 14px;
+          border: 1.5px solid var(--gold-light);
+          background: linear-gradient(145deg, var(--gold-light), var(--gold));
+          color: var(--navy-deep);
+          font-size: 15.5px;
+          font-weight: 800;
+          display: grid;
+          place-items: center;
+          transition: transform 0.2s ease;
+        }
+        .sd-avatar:hover { transform: scale(1.06) rotate(-4deg); }
 
-        /* =========================================
-           PREVIEW NOTICE
-        ========================================= */
+        .sd-main {
+          width: 100%;
+          max-width: 1560px;
+          margin: 0 auto;
+          padding: 28px clamp(16px, 3.2vw, 40px) 42px;
+        }
 
-        .ad-preview {
+        .sd-preview {
           display: flex;
           align-items: center;
-          gap: 10px;
-          padding: 13px 17px;
-          margin-bottom: 20px;
-          border: 1.5px solid #c9a24f;
+          gap: 11px;
+          padding: 13px 18px;
+          margin-bottom: 22px;
+          border-radius: 14px;
+          background: #fff6de;
+          border: 1px solid #d9b45e;
           border-left: 5px solid var(--gold);
-          border-radius: 13px;
-          background: #fff6dd;
           color: #5a3f0c;
-          font-size: 18px;
+          font-size: 15px;
           font-weight: 700;
         }
 
-        /* =========================================
-           HERO (the bold navy moment)
-        ========================================= */
+        /* Reshuffled Split Hero Bento:
+           Left: Warm Champagne-Cream Daylight Hero Card (instead of heavy dark block)
+           Right: Inverted Deep Navy Live Date Focus Tile */
+        .sd-hero-grid {
+          display: grid;
+          grid-template-columns: 1.48fr 0.52fr;
+          gap: 22px;
+          margin-bottom: 24px;
+        }
 
-        .ad-hero {
+        .sd-hero {
           position: relative;
-          isolation: isolate;
           overflow: hidden;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 30px;
-          min-height: 265px;
-          padding: 40px 48px;
-          color: #fff;
+          gap: 28px;
+          padding: clamp(30px, 3.6vw, 46px);
+          border-radius: 28px;
           background:
-            radial-gradient(circle at 78% 30%, rgba(193,154,82,.26), transparent 26%),
-            linear-gradient(115deg, #151c33 0%, #202945 52%, #344365 100%);
-          border: 1px solid rgba(255,255,255,.14);
-          border-left: 6px solid var(--gold);
-          border-radius: 27px;
-          box-shadow: 0 22px 46px rgba(32,41,69,.28), inset 0 1px rgba(255,255,255,.12);
-          animation: heroEnter .75s cubic-bezier(.2,.8,.2,1) both;
+            radial-gradient(460px 260px at 90% 18%, rgba(193, 154, 82, 0.26), transparent 64%),
+            linear-gradient(135deg, #fffdf8 0%, #f8f0df 58%, #f1e3c4 100%);
+          border: 1px solid rgba(193, 154, 82, 0.44);
+          box-shadow: 0 22px 46px rgba(20, 28, 51, 0.1), inset 0 1px 0 #fff;
+          transform: translate3d(0, 0, 0);
+          transition: transform 0.34s cubic-bezier(0.34, 1.38, 0.48, 1), border-color 0.22s ease;
+          animation: sdRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-
-        @keyframes heroEnter {
-          from { opacity: 0; transform: translateY(22px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-
-        .ad-hero::before {
-          content: "";
+        .sd-hero:hover { transform: translate3d(0, -4px, 0); border-color: var(--gold); }
+        .sd-ribbon {
           position: absolute;
-          z-index: -1;
-          width: 430px; height: 430px;
-          right: 5%; top: -280px;
-          border: 1px solid rgba(255,255,255,.12);
-          border-radius: 50%;
-          box-shadow:
-            0 0 0 30px rgba(255,255,255,.025),
-            0 0 0 65px rgba(255,255,255,.025),
-            0 0 0 100px rgba(255,255,255,.02);
+          top: 0;
+          right: 30px;
+          padding: 8px 16px;
+          border-radius: 0 0 12px 12px;
+          background: var(--navy-deep);
+          color: var(--gold-light);
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 0.14em;
         }
-
-        .ad-hero::after {
-          content: "\\2726";
-          position: absolute;
-          right: 34%; top: 24%;
-          color: var(--gold-soft);
-          font-size: 26px;
-          opacity: .75;
-          animation: sparkle 3s ease-in-out infinite;
-        }
-
-        @keyframes sparkle {
-          0%,100% { opacity: .45; transform: scale(.8) rotate(0); }
-          50% { opacity: 1; transform: scale(1.25) rotate(35deg); }
-        }
-
-        .ad-hero-copy { max-width: 730px; position: relative; z-index: 2; }
-
-        .ad-eyebrow {
-          display: inline-flex;
-          align-items: center;
-          gap: 9px;
-          padding: 8px 13px;
-          border: 1.5px solid rgba(233,203,140,.45);
-          border-radius: 30px;
-          background: rgba(255,255,255,.1);
-          color: var(--gold-soft);
-          font-size: 10px;
-          font-weight: 850;
-          letter-spacing: 1.7px;
-        }
-
-        .ad-hero h1 {
-          margin: 22px 0 9px;
-          font-size: clamp(31px, 4vw, 47px);
-          line-height: 1.12;
-          font-weight: 850;
-          letter-spacing: -1.6px;
-          color: #fff;
-        }
-
-        .ad-hero h1 span { color: var(--gold-soft); }
-
-        .ad-hero-description {
-          margin: 0;
-          max-width: 590px;
-          color: #dde3f2;
-          font-size: 17px;
-          line-height: 1.8;
-        }
-
-        .ad-hero-meta {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 10px;
-          margin-top: 23px;
-        }
-
-        .ad-meta-pill {
+        .sd-eyebrow {
           display: inline-flex;
           align-items: center;
           gap: 8px;
-          padding: 9px 13px;
-          border: 1.5px solid rgba(255,255,255,.28);
-          border-radius: 30px;
-          background: rgba(255,255,255,.1);
+          padding: 7px 14px;
+          border-radius: 999px;
+          background: var(--navy-deep);
+          color: var(--gold-light);
+          font-size: 11.5px;
+          font-weight: 800;
+          letter-spacing: 0.16em;
+        }
+        .sd-hero h1 {
+          margin: 18px 0 10px;
+          color: var(--navy-deep);
+          font-size: clamp(32px, 3.8vw, 52px);
+          line-height: 1.08;
+          font-weight: 800;
+          letter-spacing: -0.025em;
+        }
+        .sd-hero h1 span { color: var(--gold-ink); }
+        .sd-hero-desc {
+          margin: 0;
+          max-width: 560px;
+          color: #464e62;
+          font-size: clamp(16px, 1.15vw, 18.5px);
+          line-height: 1.65;
+        }
+        .sd-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+        .sd-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          padding: 9px 15px;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.9);
+          border: 1px solid rgba(32, 41, 69, 0.14);
+          color: var(--navy-deep);
+          font-size: 14px;
+          font-weight: 700;
+          transform: translate3d(0, 0, 0);
+          transition: transform 0.28s cubic-bezier(0.34, 1.45, 0.48, 1), border-color 0.2s ease;
+        }
+        .sd-pill:hover { transform: translate3d(0, -3px, 0) scale(1.03); border-color: var(--gold); }
+        .sd-pill:nth-child(1) svg { color: #2558a8; }
+        .sd-pill:nth-child(2) svg { color: #a06b14; }
+
+        .sd-hero-art {
+          position: relative;
+          flex-shrink: 0;
+          width: 156px;
+          height: 156px;
+          display: grid;
+          place-items: center;
+        }
+        .sd-ring {
+          position: absolute;
+          inset: 0;
+          border-radius: 50%;
+          border: 1.5px solid rgba(193, 154, 82, 0.55);
+          animation: sdSpin 22s linear infinite;
+        }
+        .sd-ring.inner { inset: 16px; border-style: dashed; border-color: rgba(37, 88, 168, 0.42); animation-direction: reverse; }
+        .sd-book-ic {
+          width: 88px;
+          height: 88px;
+          border-radius: 26px;
+          display: grid;
+          place-items: center;
+          background: linear-gradient(145deg, #25407a, var(--navy-deep));
+          color: #ffd98a;
+          box-shadow: 0 16px 32px rgba(18, 24, 45, 0.28);
+          transform: rotate(-7deg);
+          transition: transform 0.34s cubic-bezier(0.34, 1.48, 0.48, 1);
+        }
+        .sd-hero:hover .sd-book-ic { transform: rotate(0deg) scale(1.07); }
+
+        /* Integrated Deep Navy Date Tile */
+        .sd-date-tile {
+          position: relative;
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          padding: 28px;
+          border-radius: 28px;
           color: #fff;
-          font-size: 17px;
+          background:
+            radial-gradient(280px circle at 90% 10%, rgba(233, 203, 140, 0.24), transparent 62%),
+            linear-gradient(155deg, #1b2440 0%, #11172a 100%);
+          border: 1px solid rgba(233, 203, 140, 0.34);
+          box-shadow: 0 22px 46px rgba(17, 23, 42, 0.24);
+          transform: translate3d(0, 0, 0);
+          transition: transform 0.34s cubic-bezier(0.34, 1.38, 0.48, 1), border-color 0.22s ease;
+          animation: sdRise 0.58s 0.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .sd-date-tile:hover { transform: translate3d(0, -4px, 0); border-color: var(--gold-light); }
+        .sd-date-top { display: flex; align-items: center; justify-content: space-between; }
+        .sd-date-top span { color: var(--gold-light); font-size: 11.5px; font-weight: 800; letter-spacing: 0.16em; }
+        .sd-date-ic {
+          width: 44px;
+          height: 44px;
+          border-radius: 13px;
+          display: grid;
+          place-items: center;
+          background: rgba(255, 196, 118, 0.18);
+          border: 1px solid rgba(255, 212, 148, 0.44);
+          color: #ffd59e;
+          transition: transform 0.3s cubic-bezier(0.34, 1.5, 0.48, 1);
+        }
+        .sd-date-tile:hover .sd-date-ic { transform: scale(1.1) rotate(-6deg); }
+        .sd-date-mid { display: flex; align-items: center; gap: 18px; margin: 18px 0; }
+        .sd-date-big {
+          min-width: 80px;
+          height: 84px;
+          border-radius: 20px;
+          display: grid;
+          place-content: center;
+          text-align: center;
+          background: linear-gradient(145deg, var(--gold-light), var(--gold));
+          color: var(--navy-deep);
+        }
+        .sd-date-big strong { font-size: 36px; line-height: 1; font-weight: 800; }
+        .sd-date-big span { font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 2px; }
+        .sd-date-copy h3 { margin: 0; font-size: 23px; font-weight: 800; color: #fff; }
+        .sd-date-copy p { margin: 4px 0 0; font-size: 14px; color: rgba(232, 237, 248, 0.78); }
+        .sd-date-foot {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          padding-top: 14px;
+          border-top: 1px solid rgba(255, 255, 255, 0.14);
+          color: #a8e6c6;
+          font-size: 13.5px;
           font-weight: 700;
         }
 
-        .ad-meta-pill svg { color: var(--gold-soft); }
-
-        .ad-hero-art {
-          position: relative;
-          flex-shrink: 0;
-          width: 185px; height: 185px;
+        /* 3-Column Overview Strip */
+        .sd-overview {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 18px;
+          margin-bottom: 30px;
+        }
+        .sd-ov-card {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          padding: 22px 24px;
+          border-radius: 22px;
+          background: rgba(255, 255, 255, 0.96);
+          border: 1px solid var(--rule);
+          box-shadow: 0 12px 28px rgba(20, 28, 51, 0.06);
+          transform: translate3d(0, 0, 0);
+          transition:
+            transform 0.32s cubic-bezier(0.34, 1.48, 0.48, 1),
+            border-color 0.22s ease;
+          animation: sdRise 0.56s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .sd-ov-card:hover { transform: translate3d(0, -6px, 0) scale(1.015); border-color: var(--gold); }
+        .sd-ov-ic {
+          flex: none;
+          width: 56px;
+          height: 56px;
+          border-radius: 16px;
           display: grid;
           place-items: center;
+          transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.48, 1);
         }
+        .sd-ov-card:hover .sd-ov-ic { transform: scale(1.1) rotate(-5deg); }
+        .sd-ov-ic.gold { background: linear-gradient(145deg, #fff3d4, #f4d895); color: #8c5a10; border: 1px solid rgba(193, 154, 82, 0.5); }
+        .sd-ov-ic.navy { background: linear-gradient(145deg, #e5effd, #c7dcfb); color: #21519e; border: 1px solid rgba(37, 88, 168, 0.28); }
+        .sd-ov-ic.mint { background: linear-gradient(145deg, #e1f8ed, #bfead4); color: #1b7349; border: 1px solid rgba(37, 130, 86, 0.28); }
+        .sd-ov-copy { flex: 1; min-width: 0; }
+        .sd-ov-copy span { display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+        .sd-ov-copy strong { display: block; margin-top: 4px; font-size: 20px; font-weight: 800; color: var(--navy-deep); overflow-wrap: break-word; }
+        .sd-ov-copy small { display: block; margin-top: 3px; font-size: 13.5px; color: var(--muted); }
 
-        .ad-hero-ring {
-          position: absolute;
-          border: 1px solid rgba(233,203,140,.5);
-          border-radius: 50%;
-          animation: ringRotate 17s linear infinite;
-        }
-
-        .ad-hero-ring.one { inset: 0; }
-        .ad-hero-ring.two { inset: 18px; border-style: dashed; animation-direction: reverse; }
-
-        @keyframes ringRotate { to { transform: rotate(360deg); } }
-
-        .ad-hero-book {
-          width: 105px; height: 105px;
+        /* Main Workspace Split */
+        .sd-work {
           display: grid;
-          place-items: center;
-          color: #f6dea5;
-          border: 1px solid rgba(255,255,255,.3);
-          border-radius: 30px;
-          background: linear-gradient(145deg, #485b82, #202945);
-          box-shadow: 0 12px 35px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.3);
-          transform: rotate(-8deg);
-          animation: bookFloat 4s ease-in-out infinite;
+          grid-template-columns: 1.42fr 0.58fr;
+          gap: 24px;
+          align-items: start;
         }
-
-        @keyframes bookFloat {
-          0%,100% { transform: translateY(0) rotate(-8deg); }
-          50% { transform: translateY(-10px) rotate(-3deg); }
-        }
-
-        .ad-hero-ribbon {
-          position: absolute;
-          top: 0; right: 34px;
-          padding: 10px 17px;
-          border-radius: 0 0 12px 12px;
-          color: var(--navy-dark);
-          background: var(--gold-soft);
-          font-size: 9px;
-          font-weight: 900;
-          letter-spacing: 1px;
-        }
-
-        /* =========================================
-           SECTION TITLES
-        ========================================= */
-
-        .ad-section-title {
+        .sd-sec-head {
           display: flex;
           align-items: flex-end;
           justify-content: space-between;
-          gap: 15px;
-          margin-bottom: 18px;
+          gap: 16px;
+          flex-wrap: wrap;
+          margin-bottom: 16px;
         }
-
-        .ad-section-title > div > span {
+        .sd-sec-head > div > span {
           display: inline-block;
-          margin-bottom: 8px;
-          padding-left: 34px;
-          position: relative;
-          color: var(--gold-dark);
-          font-size: 10px;
-          font-weight: 900;
-          letter-spacing: 1.6px;
+          color: var(--gold-ink);
+          font-size: 11.5px;
+          font-weight: 800;
+          letter-spacing: 0.16em;
+          margin-bottom: 6px;
         }
-
-        .ad-section-title > div > span::before {
-          content: "";
-          position: absolute;
-          left: 0; top: 50%;
-          width: 24px; height: 3px;
-          border-radius: 4px;
-          background: var(--gold);
-        }
-
-        .ad-section-title h2 {
-          margin: 0;
-          color: var(--navy);
-          font-size: 24px;
-          font-weight: 850;
-          letter-spacing: -.6px;
-        }
-
-        .ad-section-title p {
-          margin: 6px 0 0;
-          color: var(--muted);
-          font-size: 18px;
-          line-height: 1.6;
-        }
-
-        .ad-text-link {
+        .sd-sec-head h2 { margin: 0; color: var(--navy-deep); font-size: 26px; font-weight: 800; }
+        .sd-sec-head p { margin: 5px 0 0; color: var(--muted); font-size: 15px; }
+        .sd-link-pill {
           display: inline-flex;
           align-items: center;
-          gap: 7px;
-          flex-shrink: 0;
-          padding: 9px 15px;
-          border-radius: 30px;
-          color: #fff;
-          background: white;
-          font-size: 18px;
+          gap: 8px;
+          padding: 10px 18px;
+          border-radius: 999px;
+          background: var(--navy-deep);
+          color: var(--gold-light);
+          font-size: 14px;
           font-weight: 800;
-          transition: .25s ease;
-          box-shadow: 0 8px 22px rgba(13, 25, 63, 0.1);
+          transition: transform 0.2s, background 0.2s;
         }
+        .sd-link-pill:hover { transform: translateY(-2px); background: var(--navy-mid); }
 
-        .ad-text-link:hover {
-          gap: 12px;
-          color: white;
-          background: var(--navy);
-          box-shadow: 0 8px 22px rgba(32,41,69,.10);
+        /* Routine Panel */
+        .sd-panel {
+          padding: 26px;
+          border-radius: 26px;
+          background: rgba(255, 255, 255, 0.94);
+          border: 1px solid var(--rule);
+          box-shadow: 0 18px 40px rgba(20, 28, 51, 0.08);
+          margin-bottom: 30px;
         }
-
-        /* =========================================
-           OVERVIEW CARDS
-        ========================================= */
-
-        .ad-overview {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0,1fr));
-          gap: 17px;
-          margin: 23px 0 34px;
-        }
-
-        .ad-overview-card {
-          position: relative;
-          overflow: hidden;
-          min-height: 124px;
-          padding: 21px;
-          display: flex;
-          align-items: center;
-          gap: 16px;
-          border: 1.5px solid var(--border);
-          border-bottom: 4px solid var(--navy);
-          border-radius: 20px;
-          background: #fff;
-          box-shadow: 0 8px 22px rgba(32,41,69,.10);
-          transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, border-color .35s ease;
-          animation: cardEnter .65s both;
-        }
-
-        .ad-overview-card:nth-child(2) { animation-delay: .1s; }
-        .ad-overview-card:nth-child(3) { animation-delay: .2s; }
-
-        @keyframes cardEnter {
-          from { opacity: 0; transform: translateY(17px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-
-        .ad-overview-card:hover {
-          transform: translateY(-6px);
-          border-color: var(--gold);
-          border-bottom-color: var(--gold);
-          box-shadow: 0 16px 32px rgba(32,41,69,.16);
-        }
-
-        .ad-overview-icon {
-          width: 53px; height: 53px;
-          flex-shrink: 0;
-          display: grid;
-          place-items: center;
-          border-radius: 17px;
-        }
-
-        .ad-overview-icon.gold { color: #8a6422; background: var(--gold-light); }
-        .ad-overview-icon.blue { color: var(--blue-dark); background: var(--blue-light); }
-        .ad-overview-icon.mint { color: var(--mint-dark); background: var(--mint); }
-
-        .ad-overview-copy { min-width: 0; }
-
-        .ad-overview-copy span {
-          display: block;
-          margin-bottom: 6px;
-          color: var(--muted);
-          font-size: 17px;
-          font-weight: 800;
-        }
-
-        .ad-overview-copy strong {
-          display: block;
-          color: var(--navy);
-          font-size: 18px;
-          font-weight: 850;
-          line-height: 1.3;
-          overflow-wrap: anywhere;
-        }
-
-        .ad-overview-copy small {
-          display: block;
-          margin-top: 5px;
-          color: var(--muted);
-          font-size: 10px;
-          font-weight: 600;
-          line-height: 1.5;
-        }
-
-        .ad-overview-check {
-          position: absolute;
-          top: 15px; right: 15px;
-          color: #2f9a68;
-        }
-
-        /* =========================================
-           WORKSPACE
-        ========================================= */
-
-        .ad-workspace {
-          display: grid;
-          grid-template-columns: minmax(0, 1.65fr) minmax(290px, .8fr);
-          gap: 23px;
-          align-items: start;
-        }
-
-        .ad-primary-column,
-        .ad-side-column {
-          display: flex;
-          flex-direction: column;
-          gap: 28px;
-          min-width: 0;
-        }
-
-        .ad-panel {
-          min-width: 0;
-          padding: 24px;
-          border: 1.5px solid var(--border);
-          border-radius: 21px;
-          background: #fff;
-          box-shadow: 0 8px 24px rgba(32,41,69,.09);
-          transition: box-shadow .3s ease, border-color .3s ease;
-        }
-
-        .ad-panel:hover {
-          border-color: #c5cede;
-          box-shadow: 0 14px 30px rgba(32,41,69,.13);
-        }
-
-        /* =========================================
-           TODAY'S TIMETABLE
-        ========================================= */
-
-        .ad-routine-heading {
+        .sd-routine-meta {
           display: flex;
           align-items: center;
           justify-content: space-between;
           flex-wrap: wrap;
           gap: 12px;
-          margin-bottom: 19px;
-        }
-
-        .ad-routine-date {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          padding: 9px 14px;
-          color: #fff;
-          background: var(--navy);
-          border-radius: 30px;
-          font-size: 17px;
-          font-weight: 800;
-        }
-
-        .ad-routine-date svg { color: var(--gold-soft); }
-
-        .ad-routine-heading .ad-routine-date:last-child {
-          color: var(--navy);
-          background: var(--gold-light);
-          border: 1.5px solid #d9bf86;
-        }
-
-        .ad-routine-heading .ad-routine-date:last-child svg { color: var(--gold-dark); }
-
-        .ad-routine-sections {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0,1fr));
-          gap: 14px;
-        }
-
-        .ad-section-card {
-          min-width: 0;
-          padding: 17px;
-          border: 1.5px solid var(--border);
-          border-radius: 17px;
-          background: linear-gradient(145deg, #ffffff, #f4f6fb);
-          transition: .3s ease;
-        }
-
-        .ad-section-card:hover {
-          transform: translateY(-3px);
-          border-color: var(--gold);
-          box-shadow: 0 10px 22px rgba(32,41,69,.11);
-        }
-
-        .ad-section-card-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 8px;
-          padding: 10px 12px;
-          margin: -4px -4px 8px;
-          border-radius: 11px;
-          background: var(--navy);
-        }
-
-        .ad-section-card-header strong {
-          color: #fff;
-          font-size: 17px;
-          font-weight: 850;
-        }
-
-        .ad-class-count {
-          padding: 5px 10px;
-          border-radius: 30px;
-          color: var(--navy-dark);
-          background: var(--gold-soft);
-          font-size: 9px;
-          font-weight: 850;
-          white-space: nowrap;
-        }
-
-        .ad-class-list { display: flex; flex-direction: column; }
-
-        .ad-class-item {
-          display: grid;
-          grid-template-columns: 73px minmax(0,1fr);
-          gap: 12px;
-          padding: 15px 0;
-          border-bottom: 1.5px solid #e3e8f2;
-        }
-
-        .ad-class-item:last-child { border-bottom: none; padding-bottom: 2px; }
-
-        .ad-class-time {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          gap: 5px;
-          color: var(--gold-dark);
-          font-size: 10px;
-          font-weight: 850;
-        }
-
-        .ad-class-time small { color: var(--muted); font-size: 9px; font-weight: 700; }
-
-        .ad-class-details { min-width: 0; }
-
-        .ad-class-details strong {
-          display: block;
-          color: var(--navy);
-          font-size: 18px;
-          font-weight: 850;
-        }
-
-        .ad-class-details p {
-          margin: 5px 0;
-          color: var(--muted);
-          font-size: 17px;
-          font-weight: 600;
-          line-height: 1.5;
-        }
-
-        .ad-class-details small {
-          display: inline-block;
-          padding: 5px 8px;
-          border-radius: 7px;
-          color: #14532d;
-          background: #e1f3e8;
-          border: 1px solid #a4d4b6;
-          font-size: 9px;
-          font-weight: 800;
-          line-height: 1.5;
-        }
-
-        .ad-empty-classes {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          min-height: 100px;
-          color: var(--muted);
-          font-size: 17px;
-          font-weight: 600;
-          line-height: 1.7;
-        }
-
-        .ad-empty-classes svg { flex-shrink: 0; color: var(--gold); }
-
-        /* =========================================
-           DATE WIDGET
-        ========================================= */
-
-        .ad-date-widget {
-          position: relative;
-          overflow: hidden;
-          padding: 24px;
-          border: 1.5px solid #d9bf86;
-          border-radius: 21px;
-          background:
-            radial-gradient(circle at 100% 0%, rgba(193,154,82,.22), transparent 42%),
-            linear-gradient(145deg, #fffdf8, #f9ecd0);
-          box-shadow: 0 10px 26px rgba(32,41,69,.11);
-          transition: .3s ease;
-        }
-
-        .ad-date-widget:hover {
-          transform: translateY(-4px);
-          box-shadow: 0 16px 30px rgba(32,41,69,.16);
-        }
-
-        .ad-date-widget-top {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-        }
-
-        .ad-date-widget-top > span {
-          color: #7a5513;
-          font-size: 10px;
-          font-weight: 900;
-          letter-spacing: 1.5px;
-        }
-
-        .ad-date-widget-icon {
-          width: 42px; height: 42px;
-          display: grid;
-          place-items: center;
-          color: var(--gold-soft);
-          background: var(--navy);
-          border-radius: 14px;
-        }
-
-        .ad-date-main {
-          display: flex;
-          align-items: center;
-          gap: 17px;
-          margin-top: 20px;
-        }
-
-        .ad-date-number {
-          width: 78px; height: 83px;
-          flex-shrink: 0;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: center;
-          gap: 5px;
-          color: #fff;
-          background: linear-gradient(145deg, var(--navy-2), var(--navy-dark));
-          border-bottom: 4px solid var(--gold);
-          border-radius: 16px;
-          box-shadow: 0 8px 18px rgba(32,41,69,.26);
-        }
-
-        .ad-date-number strong { font-size: 34px; line-height: 1; font-weight: 900; }
-
-        .ad-date-number span {
-          color: var(--gold-soft);
-          font-size: 10px;
-          font-weight: 850;
-          letter-spacing: 1.5px;
-          text-transform: uppercase;
-        }
-
-        .ad-date-copy h3 {
-          margin: 0 0 6px;
-          color: var(--navy);
-          font-size: 18px;
-          font-weight: 850;
-        }
-
-        .ad-date-copy p {
-          margin: 0 0 5px;
-          color: var(--muted);
-          font-size: 10px;
-          font-weight: 600;
-          line-height: 1.5;
-        }
-
-        .ad-date-footer {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          margin-top: 20px;
-          padding-top: 15px;
-          border-top: 1.5px solid #e2d0a6;
-          color: #1f6b47;
-          font-size: 10px;
-          font-weight: 800;
-        }
-
-        /* =========================================
-           CALENDAR
-        ========================================= */
-
-        .ad-calendar-panel {
-          padding: 22px;
-          border: 1.5px solid var(--border);
-          border-top: 5px solid var(--navy);
-          border-radius: 21px;
-          background: #fff;
-          box-shadow: 0 8px 24px rgba(32,41,69,.09);
-        }
-
-        .ad-calendar-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 10px;
+          padding-bottom: 16px;
           margin-bottom: 18px;
+          border-bottom: 1px dashed rgba(32, 41, 69, 0.18);
         }
-
-        .ad-calendar-header span {
-          display: block;
-          margin-bottom: 5px;
-          color: var(--gold-dark);
-          font-size: 9px;
-          font-weight: 900;
-          letter-spacing: 1.4px;
-        }
-
-        .ad-calendar-header h3 {
-          margin: 0;
-          color: var(--navy);
-          font-size: 19px;
-          font-weight: 850;
-        }
-
-        .ad-today-button {
-          padding: 8px 13px;
-          border: 1.5px solid var(--navy);
-          border-radius: 30px;
-          color: var(--navy);
-          background: #fff;
-          font-size: 10px;
-          font-weight: 850;
-          transition: .2s ease;
-        }
-
-        .ad-today-button:hover { color: #fff; background: var(--navy); }
-
-        .ad-calendar-controls {
-          display: grid;
-          grid-template-columns: 34px minmax(0,1fr) minmax(0,.8fr) 34px;
-          gap: 7px;
-          margin-bottom: 17px;
-        }
-
-        .ad-calendar-controls button {
-          width: 34px; height: 34px;
-          display: grid;
-          place-items: center;
-          border: 1.5px solid var(--navy);
-          border-radius: 10px;
-          color: #fff;
-          background: var(--navy);
-          transition: .2s ease;
-        }
-
-        .ad-calendar-controls button:hover {
-          color: var(--navy-dark);
-          background: var(--gold);
-          border-color: var(--gold);
-        }
-
-        .ad-calendar-controls select {
-          width: 100%;
-          min-width: 0;
-          padding: 0 7px;
-          border: 1.5px solid #c9d1e3;
-          border-radius: 9px;
-          color: var(--navy);
-          background: #f5f7fc;
-          font-size: 10px;
-          font-weight: 750;
-          outline: none;
-        }
-
-        .ad-calendar-controls select:focus { border-color: var(--gold); }
-
-        .ad-calendar-grid {
-          display: grid;
-          grid-template-columns: repeat(7, minmax(0,1fr));
-          gap: 5px;
-        }
-
-        .ad-calendar-weekdays { margin-bottom: 8px; }
-
-        .ad-calendar-weekdays span {
-          display: grid;
-          place-items: center;
-          height: 28px;
-          color: var(--gold-dark);
-          font-size: 9px;
-          font-weight: 900;
-        }
-
-        .ad-calendar-days button,
-        .ad-calendar-blank {
-          width: 100%;
-          aspect-ratio: 1;
-          min-width: 0;
-          display: grid;
-          place-items: center;
-          border-radius: 10px;
-        }
-
-        .ad-calendar-days button {
-          border: 1.5px solid transparent;
-          color: #2e3956;
-          background: #f5f7fc;
-          font-size: 10px;
+        .sd-r-chip {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          padding: 7px 14px;
+          border-radius: 999px;
+          background: var(--gold-pale);
+          border: 1px solid rgba(193, 154, 82, 0.38);
+          color: var(--navy-deep);
+          font-size: 13.5px;
           font-weight: 700;
-          transition: .2s ease;
+          transition: transform 0.25s cubic-bezier(0.34, 1.48, 0.48, 1);
         }
-
-        .ad-calendar-days button:hover {
-          color: var(--navy);
-          background: var(--gold-light);
-          border-color: #d9bf86;
-          transform: scale(1.07);
+        .sd-r-chip:hover { transform: translate3d(0, -2px, 0) scale(1.03); }
+        .sd-r-chip:nth-child(1) { background: #ebf2fd; border-color: rgba(37, 88, 168, 0.28); }
+        .sd-r-chip:nth-child(1) svg { color: #2558a8; }
+        .sd-r-chip:nth-child(2) { background: #f2edfb; border-color: rgba(99, 70, 176, 0.28); }
+        .sd-r-chip:nth-child(2) svg { color: #6346b0; }
+        .sd-routine-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+        .sd-sec-card {
+          padding: 18px;
+          border-radius: 18px;
+          background: #f8f9fc;
+          border: 1px solid var(--rule);
+          transform: translate3d(0, 0, 0);
+          transition: transform 0.3s cubic-bezier(0.34, 1.42, 0.48, 1), border-color 0.2s ease;
         }
-
-        .ad-calendar-days button.is-today {
-          border: 1.5px solid var(--gold);
-          color: #6b4a0f;
-          background: var(--gold-light);
-          font-weight: 900;
+        .sd-sec-card:hover { transform: translate3d(0, -4px, 0); border-color: var(--gold); }
+        .sd-sec-card-h {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 12px;
         }
-
-        .ad-calendar-days button.is-selected {
-          color: #fff;
-          background: var(--navy);
-          border-color: var(--navy);
-          box-shadow: 0 5px 12px rgba(32,41,69,.28);
-        }
-
-        .ad-calendar-days button.is-selected:hover { color: #fff; background: var(--navy-2); }
-
-        .ad-selected-date {
-          margin-top: 17px;
-          padding: 13px 15px;
-          border-radius: 13px;
-          background: linear-gradient(110deg, var(--navy), var(--navy-2));
-          border-left: 4px solid var(--gold);
-        }
-
-        .ad-selected-date span {
-          display: block;
-          margin-bottom: 6px;
-          color: var(--gold-soft);
-          font-size: 9px;
-          font-weight: 900;
-          letter-spacing: 1px;
-        }
-
-        .ad-selected-date strong {
-          color: #fff;
-          font-size: 17px;
+        .sd-sec-card-h strong { color: var(--navy-deep); font-size: 16px; font-weight: 800; }
+        .sd-count {
+          padding: 4px 10px;
+          border-radius: 999px;
+          background: var(--navy-deep);
+          color: var(--gold-light);
+          font-size: 12px;
           font-weight: 800;
-          line-height: 1.6;
         }
-
-        /* =========================================
-           MARKS
-        ========================================= */
-
-        .ad-marks-section { margin-top: 31px; }
-
-        .ad-marks-grid {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0,1fr));
-          gap: 17px;
+        .sd-class-list { display: grid; gap: 10px; }
+        .sd-class-item {
+          display: flex;
+          gap: 12px;
+          padding: 12px;
+          border-radius: 14px;
+          background: #fff;
+          border: 1px solid rgba(32, 41, 69, 0.1);
+          border-left: 4px solid var(--gold);
+          transform: translate3d(0, 0, 0);
+          transition: transform 0.26s cubic-bezier(0.34, 1.45, 0.48, 1), border-color 0.2s ease;
         }
+        .sd-class-item:nth-child(4n+2) { border-left-color: #2f66bd; }
+        .sd-class-item:nth-child(4n+3) { border-left-color: #278a61; }
+        .sd-class-item:nth-child(4n+4) { border-left-color: #7c58b8; }
+        .sd-class-item:hover { transform: translate3d(5px, -1px, 0); border-color: rgba(193, 154, 82, 0.6); }
+        .sd-class-time {
+          min-width: 64px;
+          font-size: 13px;
+          font-weight: 800;
+          color: var(--navy-deep);
+        }
+        .sd-class-time small { display: block; color: var(--muted); font-weight: 600; margin-top: 2px; }
+        .sd-class-det strong { display: block; color: var(--gold-ink); font-size: 13px; font-weight: 800; }
+        .sd-class-det p { margin: 2px 0; color: var(--navy-deep); font-size: 14.5px; font-weight: 700; }
+        .sd-class-det small { color: var(--muted); font-size: 12.5px; }
+        .sd-empty {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 18px;
+          border-radius: 14px;
+          background: #fff;
+          border: 1px dashed rgba(32, 41, 69, 0.22);
+          color: var(--muted);
+          font-size: 14.5px;
+          font-weight: 600;
+        }
+        .sd-empty svg { color: #a85c74; flex-shrink: 0; }
 
-        .ad-mark-card {
+        /* Reshuffled Academic Performance Bento Pair:
+           Internal Marks -> Deep Navy Obsidian
+           University Marks -> Satin Champagne Gold */
+        .sd-marks-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+        .sd-mark-card {
           position: relative;
           overflow: hidden;
-          min-height: 230px;
-          padding: 24px;
           display: flex;
           flex-direction: column;
           align-items: flex-start;
           text-align: left;
-          border: 1.5px solid var(--border);
-          border-radius: 21px;
-          background: #fff;
-          box-shadow: 0 8px 22px rgba(32,41,69,.09);
-          transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, border-color .35s ease;
+          min-height: 255px;
+          padding: 30px;
+          border-radius: 26px;
+          border: 1px solid transparent;
+          transform: translate3d(0, 0, 0);
+          transition: transform 0.34s cubic-bezier(0.34, 1.48, 0.48, 1), border-color 0.22s ease;
         }
-
-        .ad-mark-card::after {
-          content: "";
-          position: absolute;
-          width: 150px; height: 150px;
-          right: -65px; bottom: -85px;
-          border-radius: 50%;
-          background: rgba(193,154,82,.12);
-          transition: .4s ease;
+        .sd-mark-card:hover { transform: translate3d(0, -7px, 0) scale(1.018); }
+        .sd-mark-card:active { transform: translate3d(0, -2px, 0) scale(0.99); transition-duration: 0.12s; }
+        .sd-mark-card.ca {
+          background:
+            radial-gradient(280px circle at 90% 10%, rgba(233, 203, 140, 0.24), transparent 64%),
+            linear-gradient(150deg, #1b2440 0%, #11172a 100%);
+          color: #fff;
+          border-color: rgba(233, 203, 140, 0.3);
+          box-shadow: 0 22px 46px rgba(17, 23, 42, 0.24);
         }
-
-        .ad-mark-card:hover {
-          transform: translateY(-7px);
-          border-color: var(--navy);
-          box-shadow: 0 18px 34px rgba(32,41,69,.18);
+        .sd-mark-card.uni {
+          background: linear-gradient(150deg, #fbf1d8 0%, #ebd19a 64%, #d6b26f 100%);
+          color: var(--navy-deep);
+          border-color: rgba(122, 88, 24, 0.32);
+          box-shadow: 0 22px 46px rgba(145, 108, 42, 0.2);
         }
-
-        .ad-mark-card:hover::after { transform: scale(1.7); }
-
-        .ad-mark-card.ca {
-          border-top: 5px solid var(--gold);
-          background: linear-gradient(145deg, #fffdf6, #fbf0d6);
-        }
-
-        .ad-mark-card.university {
-          border-top: 5px solid var(--navy);
-          background: linear-gradient(145deg, #ffffff, #e9eefb);
-        }
-
-        .ad-mark-icon {
-          width: 52px; height: 52px;
+        .sd-mark-ic {
+          width: 56px;
+          height: 56px;
+          border-radius: 16px;
           display: grid;
           place-items: center;
-          margin-bottom: 19px;
-          border-radius: 17px;
+          margin-bottom: 18px;
+          transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.48, 1);
         }
-
-        .ad-mark-card.ca .ad-mark-icon { color: #6b4a0f; background: #f7e6bd; }
-        .ad-mark-card.university .ad-mark-icon { color: var(--gold-soft); background: var(--navy); }
-
-        .ad-mark-kicker {
-          color: var(--gold-dark);
-          font-size: 9px;
-          font-weight: 900;
-          letter-spacing: 1.2px;
-        }
-
-        .ad-mark-card > strong {
-          margin-top: 8px;
-          color: var(--navy);
-          font-size: 21px;
-          font-weight: 900;
-        }
-
-        .ad-mark-card > p {
-          margin: 9px 0 19px;
-          color: var(--muted);
-          font-size: 17px;
-          font-weight: 600;
-          line-height: 1.7;
-        }
-
-        .ad-mark-action {
+        .sd-mark-card:hover .sd-mark-ic { transform: scale(1.1) rotate(-5deg); }
+        .sd-mark-card.ca .sd-mark-ic { background: linear-gradient(145deg, #ffe9b5, #e2ab4f); color: #162040; }
+        .sd-mark-card.uni .sd-mark-ic { background: linear-gradient(145deg, #2b4c94, #172347); color: #fae0a0; }
+        .sd-mark-k { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; opacity: 0.8; }
+        .sd-mark-card strong { margin: 6px 0 8px; font-size: 26px; font-weight: 800; }
+        .sd-mark-card p { margin: 0 0 20px; font-size: 15.5px; line-height: 1.55; opacity: 0.86; }
+        .sd-mark-go {
+          margin-top: auto;
           display: inline-flex;
           align-items: center;
           gap: 8px;
-          margin-top: auto;
-          padding: 9px 15px;
-          border-radius: 12px;
-          color: #fff;
-          background: var(--navy);
-          font-size: 17px;
-          font-weight: 850;
-          transition: .25s ease;
+          font-size: 14.5px;
+          font-weight: 800;
         }
+        .sd-mark-card.ca .sd-mark-go { color: var(--gold-light); }
+        .sd-mark-card.uni .sd-mark-go { color: var(--navy-deep); }
+        .sd-mark-card:hover .sd-mark-go svg { transform: translateX(4px); }
+        .sd-mark-go svg { transition: transform 0.2s ease; }
 
-        .ad-mark-card:hover .ad-mark-action {
-          gap: 13px;
-          color: var(--navy-dark);
-          background: var(--gold);
-        }
-
-        .ad-disclaimer {
-          display: flex;
-          align-items: flex-start;
-          gap: 8px;
-          margin: 14px 0 0;
-          color: var(--muted);
-          font-size: 10px;
-          font-weight: 600;
-          line-height: 1.7;
-        }
-
-        .ad-disclaimer svg { flex-shrink: 0; color: var(--mint-dark); }
-
-        /* =========================================
-           SECURITY STRIP
-        ========================================= */
-
-        .ad-security {
+        .sd-disclaimer {
           display: flex;
           align-items: center;
-          gap: 18px;
-          margin-top: 30px;
-          padding: 22px 25px;
-          border-left: 6px solid var(--gold);
-          border-radius: 19px;
-          background:
-            radial-gradient(circle at 100% 0%, rgba(193,154,82,.2), transparent 40%),
-            linear-gradient(110deg, #151c33, #202945 60%, #303b5d);
-          color: #fff;
-          box-shadow: 0 12px 28px rgba(32,41,69,.24);
-          transition: .3s ease;
+          gap: 8px;
+          margin: 16px 0 0;
+          color: var(--muted);
+          font-size: 13.5px;
+          font-weight: 600;
         }
+        .sd-disclaimer svg { color: #217a5f; flex-shrink: 0; }
 
-        .ad-security:hover { transform: translateY(-3px); box-shadow: 0 18px 34px rgba(32,41,69,.30); }
+        /* Calendar Card */
+        .sd-cal {
+          padding: 24px;
+          border-radius: 26px;
+          background: rgba(255, 255, 255, 0.97);
+          border: 1px solid rgba(193, 154, 82, 0.36);
+          box-shadow: 0 18px 40px rgba(20, 28, 51, 0.08);
+          transform: translate3d(0, 0, 0);
+          transition: transform 0.32s cubic-bezier(0.34, 1.42, 0.48, 1), border-color 0.22s ease;
+        }
+        .sd-cal:hover { transform: translate3d(0, -4px, 0); border-color: var(--gold); }
+        .sd-cal-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+        .sd-cal-h span { display: block; color: var(--gold-ink); font-size: 11px; font-weight: 800; letter-spacing: 0.16em; }
+        .sd-cal-h h3 { margin: 2px 0 0; color: var(--navy-deep); font-size: 21px; font-weight: 800; }
+        .sd-today-btn {
+          padding: 8px 15px;
+          border-radius: 999px;
+          border: 1px solid var(--gold);
+          background: var(--gold-pale);
+          color: var(--navy-deep);
+          font-size: 13px;
+          font-weight: 800;
+        }
+        .sd-today-btn:hover { background: var(--gold); }
+        .sd-cal-ctrl {
+          display: grid;
+          grid-template-columns: 36px 1fr 84px 36px;
+          gap: 8px;
+          margin-bottom: 14px;
+        }
+        .sd-cal-ctrl button, .sd-cal-ctrl select {
+          height: 40px;
+          border-radius: 10px;
+          border: 1px solid var(--rule);
+          background: #f8f9fc;
+          color: var(--navy-deep);
+          font-size: 13.5px;
+          font-weight: 700;
+          padding: 0 6px;
+        }
+        .sd-cal-ctrl button { display: grid; place-items: center; padding: 0; }
+        .sd-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+        .sd-cal-wd { margin-bottom: 6px; font-size: 11.5px; font-weight: 800; color: var(--muted); }
+        .sd-cal-days button {
+          aspect-ratio: 1;
+          border-radius: 10px;
+          border: 0;
+          background: transparent;
+          color: var(--navy-deep);
+          font-size: 13.5px;
+          font-weight: 700;
+          transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.48, 1), background 0.16s ease, color 0.16s ease;
+        }
+        .sd-cal-days button:hover { background: var(--gold-pale); transform: scale(1.1); }
+        .sd-cal-days button.is-today { border: 1.5px solid var(--gold); color: var(--gold-ink); }
+        .sd-cal-days button.is-selected { background: var(--navy-deep); color: var(--gold-light); }
+        .sd-cal-sel {
+          margin-top: 16px;
+          padding: 13px 15px;
+          border-radius: 14px;
+          background: var(--gold-pale);
+          border: 1px solid rgba(193, 154, 82, 0.34);
+        }
+        .sd-cal-sel span { display: block; color: var(--gold-ink); font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em; }
+        .sd-cal-sel strong { display: block; margin-top: 3px; color: var(--navy-deep); font-size: 14.5px; font-weight: 800; }
 
-        .ad-security-icon {
-          width: 51px; height: 51px;
-          flex-shrink: 0;
+        /* Security Strip & Footer */
+        .sd-security {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 18px;
+          flex-wrap: wrap;
+          margin-top: 32px;
+          padding: 22px 26px;
+          border-radius: 22px;
+          background: rgba(18, 24, 45, 0.96);
+          border: 1px solid rgba(233, 203, 140, 0.32);
+          color: #fff;
+          transform: translate3d(0, 0, 0);
+          transition: transform 0.3s cubic-bezier(0.34, 1.42, 0.48, 1), border-color 0.22s ease;
+        }
+        .sd-security:hover { transform: translate3d(0, -4px, 0); border-color: rgba(125, 227, 181, 0.55); }
+        .sd-sec-ic {
+          flex: none;
+          width: 52px;
+          height: 52px;
+          border-radius: 15px;
           display: grid;
           place-items: center;
-          color: var(--gold-soft);
-          background: rgba(255,255,255,.1);
-          border: 1.5px solid rgba(233,203,140,.5);
-          border-radius: 16px;
+          background: rgba(72, 199, 142, 0.16);
+          border: 1px solid rgba(125, 227, 181, 0.45);
+          color: #7de3b5;
+          transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.48, 1);
         }
-
-        .ad-security-copy strong { display: block; color: #fff; font-size: 17px; font-weight: 850; }
-
-        .ad-security-copy p {
-          margin: 6px 0 0;
-          color: #d3daec;
-          font-size: 10px;
-          font-weight: 500;
-          line-height: 1.7;
-        }
-
-        .ad-security-badge {
-          margin-left: auto;
-          flex-shrink: 0;
-          display: flex;
+        .sd-security:hover .sd-sec-ic { transform: scale(1.08) rotate(-5deg); }
+        .sd-sec-copy { flex: 1; min-width: 220px; }
+        .sd-sec-copy strong { display: block; font-size: 17px; color: #fff; }
+        .sd-sec-copy p { margin: 4px 0 0; font-size: 14px; color: rgba(232, 237, 248, 0.78); }
+        .sd-sec-badge {
+          display: inline-flex;
           align-items: center;
           gap: 7px;
-          padding: 9px 13px;
-          color: #fff;
-          background: #1f7a50;
-          border: 1.5px solid #4aae7e;
-          border-radius: 30px;
-          font-size: 10px;
+          padding: 9px 16px;
+          border-radius: 999px;
+          background: linear-gradient(135deg, #d7f8e6, #8ee0ba);
+          color: #103a28;
+          font-size: 13px;
           font-weight: 800;
         }
 
-        /* =========================================
-           FOOTER
-        ========================================= */
-
-        .ad-footer {
+        .sd-footer {
           display: flex;
           align-items: center;
           justify-content: space-between;
           flex-wrap: wrap;
-          gap: 15px;
-          margin-top: 27px;
-          padding: 19px 5px 5px;
-          border-top: 1.5px solid rgba(32,41,69,.16);
+          gap: 14px;
+          margin-top: 24px;
+          padding-top: 18px;
+          border-top: 1px solid var(--rule);
           color: var(--muted);
-          font-size: 10px;
+          font-size: 14px;
           font-weight: 600;
         }
-
-        .ad-footer button {
+        .sd-footer button {
           display: inline-flex;
           align-items: center;
           gap: 7px;
-          padding: 9px 15px;
-          color: #fff;
-          background: var(--navy);
-          border: 1.5px solid var(--navy);
-          border-radius: 30px;
-          font-size: 10px;
-          font-weight: 800;
-          transition: .25s ease;
-        }
-
-        .ad-footer button:hover {
-          color: var(--navy-dark);
-          background: var(--gold);
-          border-color: var(--gold);
-          transform: translateY(-2px);
-        }
-
-        /* =========================================
-           HELP PANEL
-        ========================================= */
-
-        .ad-help-panel {
-          position: fixed;
-          z-index: 100;
-          right: 25px; bottom: 25px;
-          width: min(350px, calc(100vw - 30px));
-          padding: 0 21px 21px;
-          overflow: hidden;
-          border: 1.5px solid var(--gold);
-          border-radius: 19px;
+          border: 1px solid rgba(193, 154, 82, 0.45);
           background: #fff;
-          box-shadow: 0 22px 60px rgba(32,41,69,.34);
-          animation: helpEnter .3s ease both;
+          color: var(--navy-deep);
+          padding: 8px 15px;
+          border-radius: 999px;
+          font-size: 13.5px;
+          font-weight: 800;
+          transition: transform 0.24s cubic-bezier(0.34, 1.48, 0.48, 1), border-color 0.2s ease;
         }
+        .sd-footer button:hover { transform: translate3d(0, -3px, 0); border-color: #2558a8; }
+        .sd-footer button svg { color: #2558a8; }
 
-        @keyframes helpEnter {
-          from { opacity: 0; transform: translateY(15px) scale(.96); }
-          to { opacity: 1; transform: translateY(0) scale(1); }
+        /* Help Panel */
+        .sd-help {
+          position: fixed;
+          right: 22px;
+          bottom: 22px;
+          z-index: 90;
+          width: min(360px, calc(100vw - 32px));
+          padding: 22px;
+          border-radius: 22px;
+          background: #fff;
+          border: 1.5px solid var(--gold);
+          box-shadow: 0 28px 64px rgba(18, 24, 45, 0.28);
         }
-
-        .ad-help-header {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 10px;
-          margin: 0 -21px;
-          padding: 16px 21px;
-          background: linear-gradient(110deg, var(--navy-dark), var(--navy));
-          border-bottom: 3px solid var(--gold);
-        }
-
-        .ad-help-header h3 { margin: 0; color: #fff; font-size: 18px; font-weight: 850; }
-
-        .ad-help-close {
-          width: 34px; height: 34px;
-          display: grid;
-          place-items: center;
-          color: #fff;
-          background: rgba(255,255,255,.12);
-          border: 1.5px solid rgba(255,255,255,.3);
-          border-radius: 10px;
-        }
-
-        .ad-help-close:hover { color: var(--navy-dark); background: var(--gold); border-color: var(--gold); }
-
-        .ad-help-panel p {
-          margin: 16px 0;
-          color: var(--muted);
-          font-size: 18px;
-          font-weight: 500;
-          line-height: 1.8;
-        }
-
-        .ad-help-done {
+        .sd-help-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .sd-help-h h3 { margin: 0; font-size: 19px; color: var(--navy-deep); }
+        .sd-help-x { width: 36px; height: 36px; border-radius: 10px; border: 0; background: #f2f3f7; display: grid; place-items: center; color: var(--navy-deep); }
+        .sd-help p { margin: 0 0 16px; color: var(--muted); font-size: 14.5px; line-height: 1.6; }
+        .sd-help-done {
           display: inline-flex;
           align-items: center;
-          gap: 7px;
-          padding: 10px 16px;
-          color: #fff;
-          background: var(--navy);
-          border: none;
-          border-radius: 30px;
-          font-size: 17px;
+          gap: 8px;
+          padding: 10px 18px;
+          border: 0;
+          border-radius: 12px;
+          background: var(--navy-deep);
+          color: var(--gold-light);
+          font-size: 14px;
           font-weight: 800;
-          transition: .2s ease;
         }
 
-        .ad-help-done:hover { color: var(--navy-dark); background: var(--gold); }
-
-        /* =========================================
-           ACCESSIBILITY
-        ========================================= */
-
-        .academic-dashboard button:focus-visible,
-        .academic-dashboard a:focus-visible,
-        .academic-dashboard select:focus-visible {
-          outline: 3px solid var(--gold);
-          outline-offset: 3px;
+        /* Responsive */
+        @media (max-width: 1120px) {
+          .sd-hero-grid { grid-template-columns: 1fr; }
+          .sd-work { grid-template-columns: 1fr; }
         }
-
-        /* =========================================
-           DESKTOP: larger type and spacing
-        ========================================= */
-
-        @media (min-width: 901px) {
-          .academic-dashboard svg { zoom: 1.35; }
-
-          .ad-main { max-width: 2200px; }
-          .ad-content { padding: 36px 54px 50px; }
-
-          .ad-topbar { height: 96px; padding: 0 54px; }
-          .ad-top-left, .ad-top-right { gap: 22px; }
-          .ad-brand-icon { width: 62px; height: 62px; border-radius: 20px; }
-          .ad-brand-copy strong { font-size: 20px; }
-          .ad-brand-copy span { font-size: 17px; margin-top: 4px; }
-          .ad-breadcrumb { font-size: 17px; margin-left: 28px; }
-          .ad-menu-button { width: 56px; height: 56px; border-radius: 17px; }
-          .ad-notification { width: 58px; height: 58px; border-radius: 19px; }
-          .ad-avatar { width: 60px; height: 60px; font-size: 19px; border-radius: 21px; }
-          .ad-notification-dot { width: 12px; height: 12px; top: 11px; right: 12px; }
-          .ad-secure { font-size: 17px; gap: 10px; }
-
-          .ad-preview { padding: 18px 24px; font-size: 17px; border-radius: 18px; }
-
-          .ad-hero { min-height: 380px; padding: 58px 70px; border-radius: 38px; gap: 44px; }
-          .ad-hero-copy { max-width: 1050px; }
-          .ad-eyebrow { padding: 11px 19px; font-size: 18px; gap: 12px; }
-          .ad-hero h1 { margin: 30px 0 14px; font-size: clamp(46px, 5.4vw, 68px); }
-          .ad-hero-description { max-width: 860px; font-size: 19px; }
-          .ad-hero-meta { gap: 14px; margin-top: 32px; }
-          .ad-meta-pill { padding: 13px 19px; font-size: 18px; gap: 12px; }
-          .ad-hero-art { width: 265px; height: 265px; }
-          .ad-hero-ring.two { inset: 26px; }
-          .ad-hero-book { width: 150px; height: 150px; border-radius: 42px; }
-          .ad-hero-ribbon { right: 50px; padding: 14px 24px; font-size: 18px; border-radius: 0 0 17px 17px; }
-          .ad-hero::after { font-size: 38px; }
-
-          .ad-section-title { margin-bottom: 26px; }
-          .ad-section-title > div > span { font-size: 18px; padding-left: 40px; margin-bottom: 10px; }
-          .ad-section-title > div > span::before { width: 30px; }
-          .ad-section-title h2 { font-size: 35px; }
-          .ad-section-title p { font-size: 17px; margin-top: 8px; }
-          .ad-text-link { font-size: 17px; padding: 13px 22px; gap: 10px; }
-
-          .ad-overview { gap: 25px; margin: 34px 0 50px; }
-          .ad-overview-card { min-height: 180px; padding: 30px; gap: 23px; border-radius: 28px; }
-          .ad-overview-icon { width: 76px; height: 76px; border-radius: 24px; }
-          .ad-overview-copy span { font-size: 17px; margin-bottom: 9px; }
-          .ad-overview-copy strong { font-size: 26px; }
-          .ad-overview-copy small { font-size: 18px; margin-top: 7px; }
-          .ad-overview-check { top: 20px; right: 20px; }
-
-          .ad-workspace { grid-template-columns: minmax(0, 1.65fr) minmax(430px, .8fr); gap: 34px; }
-          .ad-primary-column, .ad-side-column { gap: 42px; }
-          .ad-panel { padding: 36px; border-radius: 30px; }
-
-          .ad-routine-heading { margin-bottom: 28px; gap: 16px; }
-          .ad-routine-date { padding: 12px 19px; font-size: 17px; gap: 11px; }
-          .ad-routine-sections { gap: 21px; }
-          .ad-section-card { padding: 24px; border-radius: 24px; }
-          .ad-section-card-header { padding: 14px 18px; margin: -8px -8px 10px; border-radius: 16px; }
-          .ad-section-card-header strong { font-size: 19px; }
-          .ad-class-count { padding: 8px 14px; font-size: 18px; }
-          .ad-class-item { grid-template-columns: 108px minmax(0,1fr); gap: 18px; padding: 22px 0; }
-          .ad-class-time { font-size: 17px; gap: 7px; }
-          .ad-class-time small { font-size: 18px; }
-          .ad-class-details strong { font-size: 18px; }
-          .ad-class-details p { font-size: 18px; margin: 8px 0; }
-          .ad-class-details small { font-size: 18px; padding: 7px 12px; border-radius: 10px; }
-          .ad-empty-classes { min-height: 150px; font-size: 18px; gap: 14px; }
-
-          .ad-date-widget { padding: 36px; border-radius: 30px; }
-          .ad-date-widget-top > span { font-size: 18px; }
-          .ad-date-widget-icon { width: 62px; height: 62px; border-radius: 20px; }
-          .ad-date-main { gap: 25px; margin-top: 30px; }
-          .ad-date-number { width: 115px; height: 122px; border-radius: 24px; gap: 7px; }
-          .ad-date-number strong { font-size: 50px; }
-          .ad-date-number span { font-size: 18px; }
-          .ad-date-copy h3 { font-size: 26px; margin-bottom: 9px; }
-          .ad-date-copy p { font-size: 17px; margin-bottom: 7px; }
-          .ad-date-footer { font-size: 17px; margin-top: 30px; padding-top: 22px; gap: 12px; }
-
-          .ad-calendar-panel { padding: 32px; border-radius: 30px; }
-          .ad-calendar-header { margin-bottom: 26px; }
-          .ad-calendar-header span { font-size: 18px; }
-          .ad-calendar-header h3 { font-size: 27px; }
-          .ad-today-button { padding: 11px 18px; font-size: 18px; }
-          .ad-calendar-controls { grid-template-columns: 50px minmax(0,1fr) minmax(0,.8fr) 50px; gap: 10px; margin-bottom: 25px; }
-          .ad-calendar-controls button { width: 50px; height: 50px; border-radius: 15px; }
-          .ad-calendar-controls select { font-size: 17px; padding: 0 10px; border-radius: 13px; }
-          .ad-calendar-grid { gap: 7px; }
-          .ad-calendar-weekdays span { height: 40px; font-size: 18px; }
-          .ad-calendar-days button, .ad-calendar-blank { border-radius: 15px; }
-          .ad-calendar-days button { font-size: 17px; }
-          .ad-selected-date { margin-top: 25px; padding: 19px 22px; border-radius: 18px; }
-          .ad-selected-date span { font-size: 18px; margin-bottom: 8px; }
-          .ad-selected-date strong { font-size: 18px; }
-
-          .ad-marks-section { margin-top: 46px; }
-          .ad-marks-grid { gap: 25px; }
-          .ad-mark-card { min-height: 340px; padding: 36px; border-radius: 30px; }
-          .ad-mark-card::after { width: 225px; height: 225px; right: -95px; bottom: -125px; }
-          .ad-mark-icon { width: 76px; height: 76px; margin-bottom: 28px; border-radius: 24px; }
-          .ad-mark-kicker { font-size: 18px; }
-          .ad-mark-card > strong { font-size: 31px; margin-top: 12px; }
-          .ad-mark-card > p { font-size: 18px; margin: 13px 0 28px; }
-          .ad-mark-action { font-size: 18px; padding: 13px 22px; border-radius: 16px; gap: 12px; }
-          .ad-disclaimer { font-size: 17px; gap: 12px; margin-top: 21px; }
-
-          .ad-security { gap: 26px; margin-top: 44px; padding: 32px 38px; border-radius: 28px; }
-          .ad-security-icon { width: 76px; height: 76px; border-radius: 24px; }
-          .ad-security-copy strong { font-size: 20px; }
-          .ad-security-copy p { font-size: 17px; margin-top: 9px; }
-          .ad-security-badge { font-size: 17px; padding: 13px 20px; gap: 10px; }
-
-          .ad-footer { gap: 22px; margin-top: 40px; padding: 28px 8px 8px; font-size: 17px; }
-          .ad-footer button { font-size: 17px; padding: 13px 22px; gap: 10px; }
-
-          .ad-help-panel { right: 36px; bottom: 36px; width: min(780px, calc(100vw - 72px)); max-height: 80vh; overflow-y: auto; padding: 0 40px 38px; border-radius: 28px; }
-          .ad-help-header { margin: 0 -40px; padding: 26px 40px; }
-          .ad-help-header h3 { font-size: 29px; }
-          .ad-help-close { width: 50px; height: 50px; border-radius: 15px; }
-          .ad-help-panel p { font-size: 19px; margin: 26px 0; }
-          .ad-help-done { font-size: 18px; padding: 14px 24px; gap: 10px; }
-        }
-
-        @media (min-width: 901px) and (max-width: 1100px) {
-          .ad-content { padding: 30px 30px 42px; }
-          .ad-topbar { padding: 0 30px; }
-          .ad-workspace { grid-template-columns: minmax(0,1fr) minmax(360px,.8fr); gap: 24px; }
-          .ad-hero { padding: 46px; }
-          .ad-hero-art { width: 210px; height: 210px; }
-          .ad-hero-book { width: 125px; height: 125px; }
-          .ad-panel { padding: 26px; }
-        }
-
-        /* =========================================
-           TABLET
-        ========================================= */
-
-        @media (max-width: 1050px) and (min-width: 601px) {
-          .ad-content { padding: 23px 23px 30px; }
-          .ad-topbar { padding: 0 23px; }
-          .ad-hero { padding: 35px; }
-          .ad-hero-art { width: 145px; height: 145px; }
-          .ad-hero-book { width: 85px; height: 85px; }
-        }
-
         @media (max-width: 820px) {
-          .ad-workspace { grid-template-columns: 1fr; }
-
-          .ad-side-column {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0,1fr));
-            align-items: start;
-          }
-
-          .ad-calendar-panel { grid-column: span 2; }
-          .ad-date-widget { min-height: 100%; }
-          .ad-overview { gap: 11px; }
-          .ad-overview-card { padding: 15px; gap: 11px; }
-          .ad-overview-icon { width: 44px; height: 44px; }
-          .ad-overview-copy strong { font-size: 17px; }
+          .sd-overview { grid-template-columns: 1fr; }
+          .sd-marks-grid { grid-template-columns: 1fr; }
+          .sd-crumb, .sd-secure { display: none; }
+          .sd-hero-art { display: none; }
         }
-
-        /* =========================================
-           MOBILE
-        ========================================= */
-
-        @media (max-width: 600px) {
-          .ad-content { padding: 17px 13px 25px; }
-          .ad-topbar { height: 64px; padding: 0 13px; }
-          .ad-top-left, .ad-top-right { gap: 9px; }
-          .ad-brand-icon { width: 37px; height: 37px; }
-          .ad-brand-copy strong { font-size: 18px; }
-          .ad-brand-copy span { font-size: 8px; }
-          .ad-breadcrumb, .ad-secure { display: none; }
-          .ad-avatar, .ad-notification { width: 37px; height: 37px; }
-
-          .ad-hero { min-height: 0; padding: 27px 21px; border-radius: 20px; }
-          .ad-hero h1 { margin-top: 19px; font-size: 32px; }
-          .ad-hero-description { font-size: 17px; }
-          .ad-hero-art { display: none; }
-          .ad-hero-ribbon { right: 13px; font-size: 8px; }
-          .ad-hero-meta { margin-top: 17px; gap: 8px; }
-          .ad-meta-pill { padding: 8px 10px; font-size: 9px; }
-
-          .ad-overview { grid-template-columns: 1fr; gap: 10px; margin: 17px 0 27px; }
-          .ad-overview-card { min-height: 91px; padding: 15px; border-radius: 16px; }
-          .ad-overview-copy strong { font-size: 18px; }
-
-          .ad-section-title h2 { font-size: 21px; }
-          .ad-section-title p { font-size: 17px; }
-          .ad-text-link { padding: 8px 12px; font-size: 17px; }
-
-          .ad-workspace { gap: 22px; }
-          .ad-primary-column, .ad-side-column { gap: 22px; }
-          .ad-panel { padding: 16px; border-radius: 17px; }
-
-          .ad-routine-heading { align-items: flex-start; flex-direction: column; }
-          .ad-routine-sections { grid-template-columns: 1fr; }
-          .ad-section-card { padding: 15px; }
-
-          .ad-side-column { display: flex; }
-          .ad-calendar-panel { width: 100%; }
-          .ad-date-widget { padding: 20px; }
-
-          .ad-marks-section { margin-top: 26px; }
-          .ad-marks-grid { grid-template-columns: 1fr; gap: 12px; }
-          .ad-mark-card { min-height: 205px; padding: 20px; }
-
-          .ad-security { align-items: flex-start; padding: 17px; gap: 12px; }
-          .ad-security-icon { width: 42px; height: 42px; }
-          .ad-security-badge { display: none; }
-
-          .ad-footer { justify-content: center; text-align: center; flex-direction: column; gap: 12px; }
-          .ad-help-panel { right: 15px; bottom: 15px; }
+        @media (max-width: 520px) {
+          .sd-bar { height: 68px; }
+          .sd-brand-txt span { display: none; }
+          .sd-hero { padding: 26px 20px; }
+          .sd-ribbon { display: none; }
         }
-
-        @media (max-width: 360px) {
-          .ad-content { padding-left: 10px; padding-right: 10px; }
-          .ad-hero h1 { font-size: 28px; }
-          .ad-hero { padding: 25px 16px; }
-          .ad-calendar-controls { grid-template-columns: 30px minmax(0,1fr) minmax(0,.8fr) 30px; gap: 4px; }
-          .ad-calendar-controls button { width: 30px; }
-          .ad-calendar-grid { gap: 3px; }
-        }
-
         @media (prefers-reduced-motion: reduce) {
-          .academic-dashboard *,
-          .academic-dashboard *::before,
-          .academic-dashboard *::after {
-            animation-duration: .01ms !important;
-            animation-iteration-count: 1 !important;
-            transition-duration: .01ms !important;
-            scroll-behavior: auto !important;
+          .sd-shell *, .sd-shell *::before, .sd-shell *::after {
+            animation: none !important;
+            transition: none !important;
           }
         }
       `}</style>
 
-      {/* BACKGROUND */}
-      <div className="ad-background" aria-hidden="true">
-        <div className="ad-orb ad-orb-one" />
-        <div className="ad-orb ad-orb-two" />
-        <div className="ad-orb ad-orb-three" />
-      </div>
+      <div className="sd-grid-bg" aria-hidden="true" />
 
-      <main className="ad-main">
+      <header className="sd-bar">
+        <div className="sd-bar-left">
+          <button
+            type="button"
+            className="sd-menu-btn"
+            onClick={openSidebar}
+            aria-label="Open navigation"
+          >
+            <Menu size={20} />
+          </button>
 
-        {/* =====================================
-            TOP NAVIGATION
-        ===================================== */}
-
-        <header className="ad-topbar">
-
-          <div className="ad-top-left">
-
-            <button
-              type="button"
-              className="ad-menu-button"
-              onClick={openSidebar}
-              aria-label="Open navigation"
-            >
-              <Menu size={20} />
-            </button>
-
-            <div className="ad-brand-icon">
-              <GraduationCap size={23} />
-            </div>
-
-            <div className="ad-brand-copy">
-              <strong>Student Portal</strong>
-              <span>ACADEMIC MANAGEMENT</span>
-            </div>
-
-            <div className="ad-breadcrumb">
-              <ChevronRight size={14} />
-              <strong>Dashboard</strong>
-            </div>
-
+          <div className="sd-brand-ic">
+            <GraduationCap size={23} />
           </div>
 
-          <div className="ad-top-right">
-
-            <span className="ad-secure">
-              <ShieldCheck size={16} />
-              Secure Access
-            </span>
-
-            <button
-              type="button"
-              className="ad-notification"
-              aria-label="Open announcements"
-              onClick={() => navigate("/student/notices")}
-              title="Announcements"
-            >
-              <Bell size={18} />
-              <span className="ad-notification-dot" />
-            </button>
-
-            <button
-              type="button"
-              className="ad-avatar"
-              onClick={() => navigate("/student/profile")}
-              aria-label="Open my profile"
-              title="My Profile"
-            >
-              {getInitials(displayName)}
-            </button>
-
+          <div className="sd-brand-txt">
+            <strong>Student Portal</strong>
+            <span>ACADEMIC MANAGEMENT</span>
           </div>
 
-        </header>
+          <div className="sd-crumb">
+            <ChevronRight size={14} />
+            <strong>Dashboard</strong>
+          </div>
+        </div>
 
-        <div className="ad-content">
+        <div className="sd-bar-right">
+          <span className="sd-secure">
+            <ShieldCheck size={16} />
+            Secure Access
+          </span>
 
-          {/* =====================================
-              PROFILE PREVIEW NOTICE
-          ===================================== */}
+          <button
+            type="button"
+            className="sd-bell"
+            aria-label="Open announcements"
+            onClick={() => navigate("/student/notices")}
+            title="Announcements"
+          >
+            <Bell size={18} />
+            <span className="sd-bell-dot" />
+          </button>
 
-          {profilePreview && (
-            <div className="ad-preview" role="status">
-              <ShieldCheck size={17} />
+          <button
+            type="button"
+            className="sd-avatar"
+            onClick={() => navigate("/student/profile")}
+            aria-label="Open my profile"
+            title="My Profile"
+          >
+            {getInitials(displayName)}
+          </button>
+        </div>
+      </header>
 
-              Live profile details are unavailable right now.
-              Preview information is shown where needed.
-            </div>
-          )}
+      <main className="sd-main">
+        {profilePreview && (
+          <div className="sd-preview" role="status">
+            <ShieldCheck size={18} />
+            Live profile details are unavailable right now.
+            Preview information is shown where needed.
+          </div>
+        )}
 
-          {/* =====================================
-              HERO
-          ===================================== */}
-
-          <section className="ad-hero">
-
-            <div className="ad-hero-copy">
-
-              <span className="ad-eyebrow">
+        <div className="sd-hero-grid">
+          <section className="sd-hero">
+            <div>
+              <span className="sd-eyebrow">
                 <Sparkles size={14} />
                 YOUR ACADEMIC SPACE
               </span>
@@ -1967,702 +1069,398 @@ export default function StudentDashboard() {
                 <span>{displayName}</span>
               </h1>
 
-              <p className="ad-hero-description">
+              <p className="sd-hero-desc">
                 Everything you need for your {course.name} journey,
                 thoughtfully brought together in one place.
               </p>
 
-              <div className="ad-hero-meta">
-
-                <span className="ad-meta-pill">
-                  <UserRound size={14} />
+              <div className="sd-pills">
+                <span className="sd-pill">
+                  <UserRound size={15} />
                   {studentId}
                 </span>
-
-                <span className="ad-meta-pill">
-                  <GraduationCap size={15} />
+                <span className="sd-pill">
+                  <GraduationCap size={16} />
                   {courseDisplay}
                 </span>
-
               </div>
-
             </div>
 
-            <div className="ad-hero-art" aria-hidden="true">
-
-              <div className="ad-hero-ring one" />
-              <div className="ad-hero-ring two" />
-
-              <div className="ad-hero-book">
-                <BookOpen size={48} />
+            <div className="sd-hero-art" aria-hidden="true">
+              <div className="sd-ring" />
+              <div className="sd-ring inner" />
+              <div className="sd-book-ic">
+                <BookOpen size={40} />
               </div>
-
             </div>
 
-            <div className="ad-hero-ribbon">
-              {"\u2726"} {course.department}
-            </div>
-
+            <div className="sd-ribbon">✦ {course.department}</div>
           </section>
 
-          {/* =====================================
-              OVERVIEW CARDS
-          ===================================== */}
-
-          <section
-            className="ad-overview"
-            aria-label="Student overview"
-          >
-
-            <article className="ad-overview-card">
-
-              <div className="ad-overview-icon gold">
-                <GraduationCap size={25} />
+          <section className="sd-date-tile">
+            <div className="sd-date-top">
+              <span>TODAY&apos;S DATE</span>
+              <div className="sd-date-ic">
+                <CalendarDays size={20} />
               </div>
-
-              <div className="ad-overview-copy">
-                <span>Current semester</span>
-                <strong>{currentSemesterLabel}</strong>
-                <small>{course.fullName}</small>
-              </div>
-
-              <CheckCircle2
-                className="ad-overview-check"
-                size={17}
-              />
-
-            </article>
-
-            <article className="ad-overview-card">
-
-              <div className="ad-overview-icon blue">
-                <CalendarDays size={24} />
-              </div>
-
-              <div className="ad-overview-copy">
-                <span>Academic session</span>
-                <strong>{session}</strong>
-                <small>Department registration</small>
-              </div>
-
-            </article>
-
-            <article className="ad-overview-card">
-
-              <div className="ad-overview-icon mint">
-                <CheckCircle2 size={24} />
-              </div>
-
-              <div className="ad-overview-copy">
-                <span>Portal status</span>
-                <strong>Signed in</strong>
-                <small>Student account session</small>
-              </div>
-
-              <CheckCircle2
-                className="ad-overview-check"
-                size={17}
-              />
-
-            </article>
-
-          </section>
-
-          {/* =====================================
-              MAIN WORKSPACE
-          ===================================== */}
-
-          <div className="ad-workspace">
-
-            {/* LEFT COLUMN */}
-
-            <div className="ad-primary-column">
-
-              {/* =================================
-                  TODAY'S ROUTINE
-              ================================= */}
-
-              <section className="ad-section-block">
-
-                <div className="ad-section-title">
-
-                  <div>
-                    <span>YOUR TIMETABLE</span>
-
-                    <h2>Today's classes</h2>
-
-                    <p>
-                      Your daily academic schedule and classroom details.
-                    </p>
-                  </div>
-
-                  <Link
-                    className="ad-text-link"
-                    to="/student/routine"
-                  >
-                    Full routine <ArrowRight size={16} />
-                  </Link>
-
-                </div>
-
-                <div className="ad-panel">
-
-                  <div className="ad-routine-heading">
-
-                    <div className="ad-routine-date">
-                      <CalendarCheck size={15} />
-
-                      {formatDate(today, {
-                        weekday: "long",
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric",
-                      })}
-                    </div>
-
-                    <div className="ad-routine-date">
-                      <Clock3 size={14} />
-                      {totalClasses}{" "}
-                      {totalClasses === 1 ? "Class" : "Classes"} Today
-                    </div>
-
-                  </div>
-
-                  <div className="ad-routine-sections">
-
-                    {SECTION_NAMES.map((section) => {
-                      const classes = getTodayClasses(section);
-
-                      return (
-                        <section
-                          className="ad-section-card"
-                          key={section}
-                        >
-
-                          <div className="ad-section-card-header">
-
-                            <strong>{section}</strong>
-
-                            <span className="ad-class-count">
-                              {classes.length}{" "}
-                              {classes.length === 1
-                                ? "class"
-                                : "classes"}
-                            </span>
-
-                          </div>
-
-                          {classes.length ? (
-
-                            <div className="ad-class-list">
-
-                              {classes.map((item) => (
-
-                                <article
-                                  className="ad-class-item"
-                                  key={`${section}-${item.start}-${item.code}`}
-                                >
-
-                                  <div className="ad-class-time">
-                                    {item.start}
-
-                                    <small>{item.end}</small>
-                                  </div>
-
-                                  <div className="ad-class-details">
-
-                                    <strong>{item.code}</strong>
-
-                                    <p>{item.name}</p>
-
-                                    <small>
-                                      {item.faculty} {"\u00B7"} Room {item.room}
-                                    </small>
-
-                                  </div>
-
-                                </article>
-
-                              ))}
-
-                            </div>
-
-                          ) : (
-
-                            <div className="ad-empty-classes">
-                              <CalendarDays size={20} />
-
-                              No classes scheduled for today.
-                            </div>
-
-                          )}
-
-                        </section>
-                      );
-                    })}
-
-                  </div>
-
-                </div>
-
-              </section>
-
-              {/* =================================
-                  MARKS SECTION
-              ================================= */}
-
-              <section className="ad-marks-section">
-
-                <div className="ad-section-title">
-
-                  <div>
-                    <span>ACADEMIC RECORDS</span>
-
-                    <h2>Academic performance</h2>
-
-                    <p>
-                      Access your internal assessment and university
-                      examination records separately.
-                    </p>
-                  </div>
-
-                </div>
-
-                <div className="ad-marks-grid">
-
-                  {/* Internal MARKS */}
-
-                  <button
-                    type="button"
-                    className="ad-mark-card ca"
-                    onClick={() => navigate("/student/internal-marks")}
-                  >
-
-                    <span className="ad-mark-icon">
-                      <ClipboardList size={25} />
-                    </span>
-
-                    <span className="ad-mark-kicker">
-                      CONTINUOUS ASSESSMENT
-                    </span>
-
-                    <strong>Internal Marks</strong>
-
-                    <p>
-                      View your internal assessment marks
-                      subject by subject.
-                    </p>
-
-                    <span className="ad-mark-action">
-                      Explore Internal marks
-                      <ArrowRight size={17} />
-                    </span>
-
-                  </button>
-
-                  {/* UNIVERSITY MARKS */}
-
-                  <button
-                    type="button"
-                    className="ad-mark-card university"
-                    onClick={() =>
-                      navigate("/student/university-marks")
-                    }
-                  >
-
-                    <span className="ad-mark-icon">
-                      <BookOpenCheck size={25} />
-                    </span>
-
-                    <span className="ad-mark-kicker">
-                      UNIVERSITY EXAMINATION
-                    </span>
-
-                    <strong>University Marks</strong>
-
-                    <p>
-                      View your university examination marks
-                      and result status.
-                    </p>
-
-                    <span className="ad-mark-action">
-                      Explore university marks
-                      <ArrowRight size={17} />
-                    </span>
-
-                  </button>
-
-                </div>
-
-                <p className="ad-disclaimer">
-                  <ShieldCheck size={15} />
-
-                  No real marks or CGPA are displayed here.
-                  Marks will be shown when student-specific data
-                  is connected.
-                </p>
-
-              </section>
-
             </div>
 
-            {/* RIGHT COLUMN */}
+            <div className="sd-date-mid">
+              <div className="sd-date-big">
+                <strong>{today.getDate()}</strong>
+                <span>{formatDate(today, { month: "short" })}</span>
+              </div>
+              <div className="sd-date-copy">
+                <h3>{formatDate(today, { weekday: "long" })}</h3>
+                <p>{formatDate(today, { month: "long", year: "numeric" })}</p>
+              </div>
+            </div>
 
-            <aside className="ad-side-column">
+            <div className="sd-date-foot">
+              <CheckCircle2 size={16} />
+              Your dashboard is ready for today
+            </div>
+          </section>
+        </div>
 
-              {/* =================================
-                  DATE CARD
-              ================================= */}
+        <section className="sd-overview" aria-label="Student overview">
+          <article className="sd-ov-card">
+            <div className="sd-ov-ic gold">
+              <GraduationCap size={25} />
+            </div>
+            <div className="sd-ov-copy">
+              <span>Current semester</span>
+              <strong>{currentSemesterLabel}</strong>
+              <small>{course.fullName}</small>
+            </div>
+          </article>
 
-              <section className="ad-date-widget">
+          <article className="sd-ov-card">
+            <div className="sd-ov-ic navy">
+              <CalendarDays size={24} />
+            </div>
+            <div className="sd-ov-copy">
+              <span>Academic session</span>
+              <strong>{session}</strong>
+              <small>Department registration</small>
+            </div>
+          </article>
 
-                <div className="ad-date-widget-top">
+          <article className="sd-ov-card">
+            <div className="sd-ov-ic mint">
+              <CheckCircle2 size={24} />
+            </div>
+            <div className="sd-ov-copy">
+              <span>Portal status</span>
+              <strong>Signed in</strong>
+              <small>Student account session</small>
+            </div>
+          </article>
+        </section>
 
-                  <span>TODAY'S DATE</span>
-
-                  <div className="ad-date-widget-icon">
-                    <CalendarDays size={21} />
-                  </div>
-
+        <div className="sd-work">
+          <div>
+            <section>
+              <div className="sd-sec-head">
+                <div>
+                  <span>YOUR TIMETABLE</span>
+                  <h2>Today&apos;s classes</h2>
+                  <p>Your daily academic schedule and classroom details.</p>
                 </div>
 
-                <div className="ad-date-main">
+                <Link className="sd-link-pill" to="/student/routine">
+                  Full routine <ArrowRight size={16} />
+                </Link>
+              </div>
 
-                  <div className="ad-date-number">
-
-                    <strong>{today.getDate()}</strong>
-
-                    <span>
-                      {formatDate(today, {
-                        month: "short",
-                      })}
-                    </span>
-
-                  </div>
-
-                  <div className="ad-date-copy">
-
-                    <h3>
-                      {formatDate(today, {
-                        weekday: "long",
-                      })}
-                    </h3>
-
-                    <p>
-                      {formatDate(today, {
-                        month: "long",
-                        year: "numeric",
-                      })}
-                    </p>
-
-                    <p>
-                      {formatDate(today, {
-                        weekday: "long",
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
-                    </p>
-
-                  </div>
-
-                </div>
-
-                <div className="ad-date-footer">
-                  <CheckCircle2 size={16} />
-                  Your dashboard is ready for today
-                </div>
-
-              </section>
-
-              {/* =================================
-                  CALENDAR
-              ================================= */}
-
-              <section
-                className="ad-calendar-panel"
-                aria-label="Interactive calendar"
-              >
-
-                <div className="ad-calendar-header">
-
-                  <div>
-                    <span>CALENDAR</span>
-                    <h3>Explore dates</h3>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="ad-today-button"
-                    onClick={goToToday}
-                  >
-                    Today
-                  </button>
-
-                </div>
-
-                <div className="ad-calendar-controls">
-
-                  <button
-                    type="button"
-                    aria-label="Previous month"
-                    onClick={() => changeMonth(-1)}
-                  >
-                    <ChevronLeft size={17} />
-                  </button>
-
-                  <select
-                    aria-label="Select month"
-                    value={calendarDate.getMonth()}
-                    onChange={(event) =>
-                      setCalendarDate(
-                        new Date(
-                          calendarDate.getFullYear(),
-                          Number(event.target.value),
-                          1
-                        )
-                      )
-                    }
-                  >
-
-                    {Array.from(
-                      { length: 12 },
-                      (_, month) => (
-                        <option key={month} value={month}>
-                          {new Date(2000, month, 1).toLocaleDateString(
-                            "en-IN",
-                            { month: "long" }
-                          )}
-                        </option>
-                      )
-                    )}
-
-                  </select>
-
-                  <select
-                    aria-label="Select year"
-                    value={calendarDate.getFullYear()}
-                    onChange={(event) =>
-                      setCalendarDate(
-                        new Date(
-                          Number(event.target.value),
-                          calendarDate.getMonth(),
-                          1
-                        )
-                      )
-                    }
-                  >
-
-                    {Array.from(
-                      { length: 81 },
-                      (_, index) =>
-                        new Date().getFullYear() - 40 + index
-                    ).map((year) => (
-
-                      <option key={year} value={year}>
-                        {year}
-                      </option>
-
-                    ))}
-
-                  </select>
-
-                  <button
-                    type="button"
-                    aria-label="Next month"
-                    onClick={() => changeMonth(1)}
-                  >
-                    <ChevronRight size={17} />
-                  </button>
-
-                </div>
-
-                <div className="ad-calendar-grid ad-calendar-weekdays">
-
-                  {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(
-                    (day) => (
-                      <span key={day}>{day}</span>
-                    )
-                  )}
-
-                </div>
-
-                <div className="ad-calendar-grid ad-calendar-days">
-
-                  {Array.from(
-                    { length: calendarStartDay },
-                    (_, index) => (
-                      <span
-                        className="ad-calendar-blank"
-                        key={`blank-${index}`}
-                      />
-                    )
-                  )}
-
-                  {Array.from(
-                    { length: daysInMonth },
-                    (_, index) => {
-                      const day = index + 1;
-
-                      const date = new Date(
-                        calendarDate.getFullYear(),
-                        calendarDate.getMonth(),
-                        day
-                      );
-
-                      const isToday =
-                        date.toDateString() ===
-                        today.toDateString();
-
-                      const isSelected =
-                        date.toDateString() ===
-                        selectedDate.toDateString();
-
-                      return (
-                        <button
-                          type="button"
-                          key={day}
-                          className={`
-                            ${isToday ? "is-today" : ""}
-                            ${isSelected ? "is-selected" : ""}
-                          `}
-                          aria-pressed={isSelected}
-                          onClick={() => setSelectedDate(date)}
-                        >
-                          {day}
-                        </button>
-                      );
-                    }
-                  )}
-
-                </div>
-
-                <div className="ad-selected-date">
-
-                  <span>SELECTED DATE</span>
-
-                  <strong>
-                    {formatDate(selectedDate, {
+              <div className="sd-panel">
+                <div className="sd-routine-meta">
+                  <div className="sd-r-chip">
+                    <CalendarCheck size={16} />
+                    {formatDate(today, {
                       weekday: "long",
                       day: "numeric",
                       month: "long",
                       year: "numeric",
                     })}
-                  </strong>
-
+                  </div>
+                  <div className="sd-r-chip">
+                    <Clock3 size={15} />
+                    {totalClasses} {totalClasses === 1 ? "Class" : "Classes"} Today
+                  </div>
                 </div>
 
-              </section>
+                <div className="sd-routine-grid">
+                  {SECTION_NAMES.map((section) => {
+                    const classes = getTodayClasses(section);
+                    return (
+                      <section className="sd-sec-card" key={section}>
+                        <div className="sd-sec-card-h">
+                          <strong>{section}</strong>
+                          <span className="sd-count">
+                            {classes.length} {classes.length === 1 ? "class" : "classes"}
+                          </span>
+                        </div>
 
-            </aside>
+                        {classes.length ? (
+                          <div className="sd-class-list">
+                            {classes.map((item) => (
+                              <article
+                                className="sd-class-item"
+                                key={`${section}-${item.start}-${item.code}`}
+                              >
+                                <div className="sd-class-time">
+                                  {item.start}
+                                  <small>{item.end}</small>
+                                </div>
+                                <div className="sd-class-det">
+                                  <strong>{item.code}</strong>
+                                  <p>{item.name}</p>
+                                  <small>{item.faculty} · Room {item.room}</small>
+                                </div>
+                              </article>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="sd-empty">
+                            <CalendarDays size={19} />
+                            No classes scheduled for today.
+                          </div>
+                        )}
+                      </section>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
 
+            <section>
+              <div className="sd-sec-head">
+                <div>
+                  <span>ACADEMIC RECORDS</span>
+                  <h2>Academic performance</h2>
+                  <p>
+                    Access your internal assessment and university
+                    examination records separately.
+                  </p>
+                </div>
+              </div>
+
+              <div className="sd-marks-grid">
+                <button
+                  type="button"
+                  className="sd-mark-card ca"
+                  onClick={() => navigate("/student/internal-marks")}
+                >
+                  <span className="sd-mark-ic">
+                    <ClipboardList size={26} />
+                  </span>
+                  <span className="sd-mark-k">CONTINUOUS ASSESSMENT</span>
+                  <strong>Internal Marks</strong>
+                  <p>
+                    View your internal assessment marks subject by subject.
+                  </p>
+                  <span className="sd-mark-go">
+                    Explore Internal marks <ArrowRight size={17} />
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  className="sd-mark-card uni"
+                  onClick={() => navigate("/student/university-marks")}
+                >
+                  <span className="sd-mark-ic">
+                    <BookOpenCheck size={26} />
+                  </span>
+                  <span className="sd-mark-k">UNIVERSITY EXAMINATION</span>
+                  <strong>University Marks</strong>
+                  <p>
+                    View your university examination marks and result status.
+                  </p>
+                  <span className="sd-mark-go">
+                    Explore university marks <ArrowRight size={17} />
+                  </span>
+                </button>
+              </div>
+
+              <p className="sd-disclaimer">
+                <ShieldCheck size={16} />
+                No real marks or CGPA are displayed here. Marks will be shown
+                when student-specific data is connected.
+              </p>
+            </section>
           </div>
 
-          {/* =====================================
-              SECURITY STRIP
-          ===================================== */}
-
-          <section className="ad-security">
-
-            <div className="ad-security-icon">
-              <LockKeyhole size={24} />
+          <aside className="sd-cal" aria-label="Interactive calendar">
+            <div className="sd-cal-h">
+              <div>
+                <span>CALENDAR</span>
+                <h3>Explore dates</h3>
+              </div>
+              <button type="button" className="sd-today-btn" onClick={goToToday}>
+                Today
+              </button>
             </div>
 
-            <div className="ad-security-copy">
+            <div className="sd-cal-ctrl">
+              <button type="button" aria-label="Previous month" onClick={() => changeMonth(-1)}>
+                <ChevronLeft size={17} />
+              </button>
 
-              <strong>Your student records stay protected</strong>
+              <select
+                aria-label="Select month"
+                value={calendarDate.getMonth()}
+                onChange={(event) =>
+                  setCalendarDate(
+                    new Date(
+                      calendarDate.getFullYear(),
+                      Number(event.target.value),
+                      1
+                    )
+                  )
+                }
+              >
+                {Array.from({ length: 12 }, (_, month) => (
+                  <option key={month} value={month}>
+                    {new Date(2000, month, 1).toLocaleDateString("en-IN", { month: "long" })}
+                  </option>
+                ))}
+              </select>
 
-              <p>
-                Never share your password or login token.
-                Your academic information should only be
-                accessible to your authenticated account.
-              </p>
+              <select
+                aria-label="Select year"
+                value={calendarDate.getFullYear()}
+                onChange={(event) =>
+                  setCalendarDate(
+                    new Date(
+                      Number(event.target.value),
+                      calendarDate.getMonth(),
+                      1
+                    )
+                  )
+                }
+              >
+                {Array.from(
+                  { length: 81 },
+                  (_, index) => new Date().getFullYear() - 40 + index
+                ).map((year) => (
+                  <option key={year} value={year}>{year}</option>
+                ))}
+              </select>
 
+              <button type="button" aria-label="Next month" onClick={() => changeMonth(1)}>
+                <ChevronRight size={17} />
+              </button>
             </div>
 
-            <div className="ad-security-badge">
-              <ShieldCheck size={15} />
-              Secure Portal
+            <div className="sd-cal-grid sd-cal-wd">
+              {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
+                <span key={day}>{day}</span>
+              ))}
             </div>
 
-          </section>
+            <div className="sd-cal-grid sd-cal-days">
+              {Array.from({ length: calendarStartDay }, (_, index) => (
+                <span key={`blank-${index}`} />
+              ))}
 
-          {/* =====================================
-              FOOTER
-          ===================================== */}
+              {Array.from({ length: daysInMonth }, (_, index) => {
+                const day = index + 1;
+                const date = new Date(
+                  calendarDate.getFullYear(),
+                  calendarDate.getMonth(),
+                  day
+                );
+                const isToday = date.toDateString() === today.toDateString();
+                const isSelected = date.toDateString() === selectedDate.toDateString();
 
-          <footer className="ad-footer">
+                return (
+                  <button
+                    type="button"
+                    key={day}
+                    className={`${isToday ? "is-today" : ""} ${isSelected ? "is-selected" : ""}`}
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedDate(date)}
+                  >
+                    {day}
+                  </button>
+                );
+              })}
+            </div>
 
-            <span>
-              {"\u00A9"} {today.getFullYear()} DPP Institute
-            </span>
-
-            <span>
-              {course.name} Department Student Portal
-            </span>
-
-            <button
-              type="button"
-              onClick={() => setShowHelp(true)}
-            >
-              <CircleHelp size={15} />
-              Need help?
-            </button>
-
-          </footer>
-
+            <div className="sd-cal-sel">
+              <span>SELECTED DATE</span>
+              <strong>
+                {formatDate(selectedDate, {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </strong>
+            </div>
+          </aside>
         </div>
 
+        <section className="sd-security">
+          <div className="sd-sec-ic">
+            <LockKeyhole size={24} />
+          </div>
+          <div className="sd-sec-copy">
+            <strong>Your student records stay protected</strong>
+            <p>
+              Never share your password or login token. Your academic
+              information should only be accessible to your authenticated account.
+            </p>
+          </div>
+          <div className="sd-sec-badge">
+            <ShieldCheck size={16} />
+            Secure Portal
+          </div>
+        </section>
+
+        <footer className="sd-footer">
+          <span>© {today.getFullYear()} DPP Institute</span>
+          <span>{course.name} Department Student Portal</span>
+          <button type="button" onClick={() => setShowHelp(true)}>
+            <CircleHelp size={15} />
+            Need help?
+          </button>
+        </footer>
       </main>
 
-      {/* =====================================
-          HELP PANEL
-      ===================================== */}
-
       {showHelp && (
-
         <div
-          className="ad-help-panel"
+          className="sd-help"
           role="dialog"
           aria-modal="false"
-          aria-labelledby="ad-help-title"
+          aria-labelledby="sd-help-title"
         >
-
-          <div className="ad-help-header">
-
-            <h3 id="ad-help-title">
-              Need help?
-            </h3>
-
+          <div className="sd-help-h">
+            <h3 id="sd-help-title">Need help?</h3>
             <button
               type="button"
-              className="ad-help-close"
+              className="sd-help-x"
               aria-label="Close help"
               onClick={() => setShowHelp(false)}
             >
               <X size={17} />
             </button>
-
           </div>
-
           <p>
-            For account support, profile issues, or student
-            record questions, please contact your department
-            administrator.
+            For account support, profile issues, or student record questions,
+            please contact your department administrator.
           </p>
-
           <button
             type="button"
-            className="ad-help-done"
+            className="sd-help-done"
             onClick={() => setShowHelp(false)}
           >
             Got it <ArrowRight size={15} />
           </button>
-
         </div>
-
       )}
-
     </div>
   );
 }

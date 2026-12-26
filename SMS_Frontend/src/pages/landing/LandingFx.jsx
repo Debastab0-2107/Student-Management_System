@@ -38,7 +38,7 @@ const SHADE_SETS = {
 };
 
 const CARDS = [
-  ".rp-bcard", ".rp-tile", ".rp-portal", ".rp-role", ".rp-stat", ".rp-step",
+  ".rp-bcard", ".rp-tile", ".rp-portal", ".rp-stat", ".rp-step",
   ".pg-hero-card", ".pg-course-card", ".pg-explore-point", ".pg-highlight",
   ".ct-hub", ".ct-support-card", ".ct-form-card",
 ].join(",");
@@ -53,42 +53,72 @@ export default function LandingFx({ theme = "navy" }) {
     const shades = SHADE_SETS[theme] || SHADE_SETS.navy;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
+    let maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
+    let lastRgb = "";
+    let lastY = "";
+
+    const measureScroll = () => {
+      maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
+    };
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measureScroll) : null;
+    if (ro) ro.observe(document.body);
 
     const onScroll = () => {
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        const p = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 0;
+        const p = maxScroll > 0 ? Math.min(Math.max(window.scrollY / maxScroll, 0), 1) : 0;
         const at = p * (shades.length - 1);
         const i = Math.min(Math.floor(at), shades.length - 2);
-        const rgb = shades[i].map((c, k) => Math.round(c + (shades[i + 1][k] - c) * (at - i)));
-        layer.style.backgroundColor = `rgb(${rgb.join(",")})`;
-        if (!still) page.style.setProperty("--fx-y", Math.min(window.scrollY, 900).toFixed(0));
+        const rgb = shades[i].map((c, k) => Math.round(c + (shades[i + 1][k] - c) * (at - i))).join(",");
+        if (rgb !== lastRgb) {
+          lastRgb = rgb;
+          layer.style.backgroundColor = `rgb(${rgb})`;
+        }
+        if (!still) {
+          const y = Math.min(window.scrollY, 900).toFixed(0);
+          if (y !== lastY) {
+            lastY = y;
+            page.style.setProperty("--fx-y", y);
+          }
+        }
       });
     };
 
+    let pRaf = 0;
+    let lastEvent = null;
     const onPointer = (e) => {
-      const card = e.target.closest?.(CARDS);
-      if (!card) return;
-      let light = card.querySelector(":scope > fx-light");
-      if (!light) {
-        light = document.createElement("fx-light");
-        light.setAttribute("aria-hidden", "true");
-        card.appendChild(light);
-      }
-      const r = card.getBoundingClientRect();
-      light.style.setProperty("--lx", `${((e.clientX - r.left) / r.width) * 100}%`);
-      light.style.setProperty("--ly", `${((e.clientY - r.top) / r.height) * 100}%`);
+      lastEvent = e;
+      if (pRaf) return;
+      pRaf = requestAnimationFrame(() => {
+        pRaf = 0;
+        const ev = lastEvent;
+        if (!ev) return;
+        const card = ev.target?.closest?.(CARDS);
+        if (!card) return;
+        let light = card.querySelector(":scope > fx-light");
+        if (!light) {
+          light = document.createElement("fx-light");
+          light.setAttribute("aria-hidden", "true");
+          card.appendChild(light);
+        }
+        const r = card.getBoundingClientRect();
+        light.style.setProperty("--lx", `${((ev.clientX - r.left) / r.width) * 100}%`);
+        light.style.setProperty("--ly", `${((ev.clientY - r.top) / r.height) * 100}%`);
+      });
     };
 
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measureScroll, { passive: true });
     page.addEventListener("pointermove", onPointer, { passive: true });
     page.addEventListener("pointerdown", onPointer, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(pRaf);
+      if (ro) ro.disconnect();
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", measureScroll);
       page.removeEventListener("pointermove", onPointer);
       page.removeEventListener("pointerdown", onPointer);
       page.querySelectorAll("fx-light").forEach((n) => n.remove());

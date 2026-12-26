@@ -19,6 +19,7 @@ import {
   AlertTriangle,
   LockKeyhole,
   Ban,
+  Sparkles,
 } from "lucide-react";
 
 export default function FacultyDashboard() {
@@ -36,10 +37,28 @@ export default function FacultyDashboard() {
   const [error, setError] = useState("");
 
   const [showLogout, setShowLogout] = useState(false);
+  const [logoutClosing, setLogoutClosing] = useState(false);
   const [showRestricted, setShowRestricted] = useState(false);
+  const [restrictedClosing, setRestrictedClosing] = useState(false);
 
-  const [restrictedTitle, setRestrictedTitle] = useState("");
-  const [restrictedMessage, setRestrictedMessage] = useState("");
+  const [restrictedTitle] = useState("");
+  const [restrictedMessage] = useState("");
+
+  function closeLogoutModal() {
+    setLogoutClosing(true);
+    window.setTimeout(() => {
+      setShowLogout(false);
+      setLogoutClosing(false);
+    }, 170);
+  }
+
+  function closeRestrictedModal() {
+    setRestrictedClosing(true);
+    window.setTimeout(() => {
+      setShowRestricted(false);
+      setRestrictedClosing(false);
+    }, 170);
+  }
 
   const loginPath = "/login/faculty";
 
@@ -63,6 +82,7 @@ export default function FacultyDashboard() {
 
     function handlePopState() {
       window.history.pushState(marker, "", window.location.href);
+      setLogoutClosing(false);
       setShowLogout(true);
     }
 
@@ -243,47 +263,41 @@ export default function FacultyDashboard() {
 
   const availableCount = isPermanent ? 7 : 5;
 
-  
   const openService = (service) => {
-  // Visiting Faculty cannot access Permanent Faculty-only services.
-  if (service.permanentOnly && !isPermanent) {
-    return;
-  }
+    if (service.permanentOnly && !isPermanent) {
+      return;
+    }
 
-    // Common services available to both faculty types.
-  if (["profile", "routine", "notices"].includes(service.id)) {
-    navigate(`${facultyBase}/${service.id}`);
-    return;
-  }
-  if (service.id === "todo") {
-    navigate(`${facultyBase}/todo-list`);
-    return;
-  }
+    if (["profile", "routine", "notices"].includes(service.id)) {
+      navigate(`${facultyBase}/${service.id}`);
+      return;
+    }
+    if (service.id === "todo") {
+      navigate(`${facultyBase}/todo-list`);
+      return;
+    }
 
-  // CA Result Upload is available to BOTH faculty types.
-  if (service.id === "ca") {
+    if (service.id === "ca") {
+      if (isPermanent) {
+        navigate("/faculty/permanent/internal-marks");
+      } else {
+        navigate("/faculty/visiting/internal-marks");
+      }
+      return;
+    }
+
     if (isPermanent) {
-      navigate("/faculty/permanent/internal-marks");
-    } else {
-      navigate("/faculty/visiting/internal-marks");
-    }
-    return;
-  }
+      if (service.id === "students") {
+        navigate("/faculty/permanent/students");
+        return;
+      }
 
-  // Permanent Faculty-only services.
-  if (isPermanent) {
-    if (service.id === "students") {
-      navigate("/faculty/permanent/students");
-      return;
+      if (service.id === "results") {
+        navigate("/faculty/permanent/semester-results");
+        return;
+      }
     }
-
-    if (service.id === "results") {
-      navigate("/faculty/permanent/semester-results");
-      return;
-    }
-  }
-};
-
+  };
 
   if (loading) {
     return (
@@ -298,1373 +312,894 @@ export default function FacultyDashboard() {
             place-content: center;
             justify-items: center;
             gap: 16px;
-            background: #f5f6fa;
-            color: #303b5d;
-            font: 600 14px Inter, Arial, sans-serif;
+            background: #f6f2e9;
+            color: #151c33;
+            font: 700 15px Inter, Arial, sans-serif;
           }
-
           .fd-loader {
-            width: 44px;
-            height: 44px;
-            border: 3px solid #c19a5230;
+            width: 46px;
+            height: 46px;
+            border: 3px solid rgba(193, 154, 82, 0.28);
             border-top-color: #c19a52;
             border-radius: 50%;
             animation: fdspin .8s linear infinite;
           }
-
-          @keyframes fdspin {
-            to { transform: rotate(360deg); }
-          }
+          @keyframes fdspin { to { transform: rotate(360deg); } }
         `}</style>
       </div>
     );
   }
 
   return (
-    <div className="fd-page">
+    <div className="fd-shell">
       <style>{`
-        /* ==========================================================
-           DESIGN TOKENS
-           Navy carries structure and contrast, gold marks actions,
-           soft blue-grey keeps the canvas calm.
-        ========================================================== */
-
-        .fd-page {
-          --navy-950: #151c33;
-          --navy-900: #202945;
-          --navy-800: #2a3558;
-          --navy-700: #303b5d;
-          --navy-600: #4a5780;
-          --navy-100: #e6e9f2;
-          --navy-50: #f5f6fa;
-          --gold-500: #c19a52;
-          --gold-600: #a27b38;
-          --gold-100: #fbf4e7;
+        /* Restored original calm Navy / Gold / Slate-Blue palette with zero lag.
+           Bento grid layout kept clean & responsive; no backdrop blur or heavy loops. */
+        .fd-shell {
+          --navy-deep: #151c33;
+          --navy: #202945;
+          --navy-mid: #303b5d;
+          --gold: #c19a52;
+          --gold-light: #e6c47f;
+          --gold-pale: #fbf4e7;
+          --gold-ink: #a27b38;
+          --canvas: #f5f6fa;
           --ink: #202945;
           --muted: #4f5a74;
-          --line: #e2d6ba;
-          --canvas: #f5f6fa;
-        }
+          --rule: #e2d6ba;
 
-        .fd-page,
-        .fd-page * {
-          box-sizing: border-box;
-        }
-
-        .fd-page {
           position: relative;
-          isolation: isolate;
           min-height: 100vh;
-          overflow: hidden;
-          background:
-            radial-gradient(ellipse at 8% 8%, #e5eaf5 0%, transparent 38%),
-            radial-gradient(ellipse at 93% 15%, #f4ead7 0%, transparent 34%),
-            radial-gradient(ellipse at 80% 92%, #e6edf7 0%, transparent 38%),
-            linear-gradient(135deg, #f8f9fc 0%, #f3f5fa 48%, #faf8f3 100%);
+          overflow-x: clip;
           color: var(--ink);
-          font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
-          -webkit-font-smoothing: antialiased;
-          text-rendering: optimizeLegibility;
+          background:
+            radial-gradient(ellipse at 8% 8%, #e5eaf5 0%, transparent 40%),
+            radial-gradient(ellipse at 93% 15%, #f4ead7 0%, transparent 36%),
+            linear-gradient(135deg, #f8f9fc 0%, #f3f5fa 50%, #faf8f3 100%);
+        }
+        .fd-shell *, .fd-shell *::before, .fd-shell *::after { box-sizing: border-box; }
+        .fd-shell button { font-family: inherit; cursor: pointer; }
+
+        .fd-grid-bg {
+          display: none;
         }
 
-        .fd-page button {
-          font-family: inherit;
-        }
-
-        /* ==========================================================
-           BACKGROUND
-        ========================================================== */
-
-        .fd-background {
-          position: absolute;
-          z-index: -1;
-          inset: 0;
-          overflow: hidden;
-          pointer-events: none;
-        }
-
-        .fd-background-grid {
-          position: absolute;
-          inset: 0;
-          background-image:
-            linear-gradient(#303b5d0a 1px, transparent 1px),
-            linear-gradient(90deg, #303b5d0a 1px, transparent 1px);
-          background-size: 56px 56px;
-          mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
-          -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
-        }
-
-        .fd-orb {
-          position: absolute;
-          border-radius: 50%;
-          filter: blur(90px);
-          animation: fdFloat 24s ease-in-out infinite alternate;
-        }
-
-        .fd-orb-one {
-          width: 420px;
-          height: 420px;
-          top: -160px;
-          left: -120px;
-          background: #cbd7ec;
-          opacity: .65;
-        }
-
-        .fd-orb-two {
-          width: 340px;
-          height: 340px;
-          top: 20%;
-          right: -150px;
-          background: #e9d3a9;
-          opacity: .42;
-          animation-delay: -5s;
-        }
-
-        .fd-orb-three {
-          width: 440px;
-          height: 440px;
-          bottom: -220px;
-          left: 32%;
-          background: #d4dfef;
-          opacity: .55;
-          animation-delay: -8s;
-        }
-
-        .fd-orb-four {
-          width: 200px;
-          height: 200px;
-          bottom: 25%;
-          left: -100px;
-          background: #ead8b8;
-          opacity: .38;
-          animation-delay: -3s;
-        }
-
-        .fd-abstract-ring {
-          position: absolute;
-          border: 1px solid #0f255714;
-          border-radius: 50%;
-        }
-
-        .fd-ring-one {
-          width: 650px;
-          height: 650px;
-          top: -330px;
-          right: 5%;
-          box-shadow: 0 0 0 40px #0f255706, 0 0 0 90px #0f255704;
-        }
-
-        .fd-ring-two {
-          width: 480px;
-          height: 480px;
-          bottom: -300px;
-          left: 12%;
-          box-shadow: 0 0 0 30px #0f255706, 0 0 0 65px #0f255704;
-        }
-
-        @keyframes fdFloat {
-          from { transform: translate3d(0, 0, 0) scale(1); }
-          to { transform: translate3d(30px, -26px, 0) scale(1.1); }
-        }
-
-        /* ==========================================================
-           MAIN CONTAINER
-        ========================================================== */
-
-        .fd-main {
-          position: relative;
-          z-index: 1;
+        .fd-wrap {
           width: 100%;
           max-width: 1640px;
-          margin: auto;
-          padding: 26px clamp(18px, 4vw, 64px) 26px;
+          margin: 0 auto;
+          padding: 24px clamp(18px, 3.6vw, 56px) 36px;
         }
 
-        /* ==========================================================
-           TOP BAR
-        ========================================================== */
-
-        .fd-topbar {
+        /* Crisp Solid Gradient Topbar — zero backdrop-filter lag */
+        .fd-bar {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 20px;
-          margin-bottom: 32px;
-          padding: 16px 22px;
-          border-radius: 22px;
+          flex-wrap: wrap;
+          margin-bottom: 28px;
+          padding: 16px 24px;
+          border-radius: 20px;
           background: linear-gradient(120deg, #1a2240, #2a3558);
-          border: 1px solid #ffffff14;
-          box-shadow: 0 14px 34px #20294530;
+          border: 1px solid #ffffff1a;
+          box-shadow: 0 12px 28px rgba(32, 41, 69, 0.22);
         }
-
-        .fd-brand {
-          display: flex;
-          align-items: center;
-          gap: 14px;
-          flex-shrink: 0;
-        }
-
-        .fd-brand-icon {
-          width: 54px;
-          height: 54px;
+        .fd-brand { display: flex; align-items: center; gap: 14px; }
+        .fd-brand-mark {
+          width: 52px;
+          height: 52px;
+          border-radius: 15px;
           display: grid;
           place-items: center;
-          border: 1.5px solid var(--gold-500);
-          border-radius: 16px;
-          background: #ffffff10;
-          color: var(--gold-500);
-          box-shadow: inset 0 0 0 1px #ffffff10;
+          background: rgba(255, 255, 255, 0.08);
+          border: 1.5px solid var(--gold);
+          color: var(--gold);
         }
+        .fd-brand-name { color: #fff; font-size: 16.5px; font-weight: 800; line-height: 1.25; letter-spacing: 0.08em; }
+        .fd-brand-sub { color: var(--gold); font-size: 11.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 2px; }
 
-        .fd-brand-name {
-          color: #ffffff;
-          font-size: 17px;
-          font-weight: 900;
-          line-height: 1.45;
-          letter-spacing: 1.2px;
-        }
-
-        .fd-brand-sub {
-          margin-top: 3px;
-          color: var(--gold-500);
-          font-size: 11px;
-          font-weight: 700;
-          letter-spacing: .8px;
-        }
-
-        .fd-top-right {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-end;
-          gap: 10px;
-          min-width: 0;
-        }
-
-        .fd-logout {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 9px;
-          min-height: 40px;
-          padding: 0 16px;
-          border: 1.5px solid #ffffff30;
-          border-radius: 12px;
-          background: #ffffff0f;
-          color: #ffffff;
-          font-size: 14px;
-          font-weight: 800;
-          cursor: pointer;
-          transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
-        }
-
-        .fd-logout:hover {
-          border-color: var(--gold-500);
-          background: var(--gold-500);
-          color: var(--navy-950);
-          transform: translateY(-2px);
-        }
-
-        .fd-top-meta {
-          display: flex;
-          align-items: center;
-          justify-content: flex-end;
-          gap: 12px;
-        }
-
-        .fd-role {
+        .fd-bar-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .fd-role-pill {
           display: inline-flex;
           align-items: center;
-          justify-content: center;
-          min-height: 46px;
+          min-height: 42px;
           padding: 0 18px;
-          border-radius: 30px;
-          background: var(--gold-500);
-          color: var(--navy-950);
-          font-size: 11px;
+          border-radius: 999px;
+          background: var(--gold);
+          border: 0;
+          color: var(--navy-deep);
+          font-size: 11.5px;
           font-weight: 900;
-          letter-spacing: .9px;
+          letter-spacing: 0.09em;
           white-space: nowrap;
         }
-
-        .fd-date-card {
+        .fd-date-pill {
           display: flex;
           align-items: center;
           gap: 11px;
-          min-height: 58px;
-          padding: 8px 15px 8px 9px;
-          border: 1px solid #ffffff22;
-          border-radius: 16px;
-          background: #ffffff12;
+          padding: 7px 15px 7px 8px;
+          border-radius: 14px;
+          background: rgba(255, 255, 255, 0.1);
+          border: 1px solid rgba(255, 255, 255, 0.16);
         }
-
-        .fd-date-icon {
-          width: 40px;
-          height: 40px;
+        .fd-date-ic {
+          width: 38px;
+          height: 38px;
+          border-radius: 10px;
           display: grid;
           place-items: center;
-          flex-shrink: 0;
+          background: #fff;
+          color: #2a3558;
+        }
+        .fd-date-lbl { display: block; color: var(--gold); font-size: 10px; font-weight: 800; letter-spacing: 0.12em; }
+        .fd-date-val { display: block; color: #fff; font-size: 14.5px; font-weight: 700; white-space: nowrap; }
+
+        .fd-signout {
+          display: inline-flex;
+          align-items: center;
+          gap: 9px;
+          min-height: 42px;
+          padding: 0 16px;
           border-radius: 12px;
-          background: #ffffff;
-          color: var(--navy-800);
-        }
-
-        .fd-date-content {
-          display: flex;
-          flex-direction: column;
-          gap: 4px;
-        }
-
-        .fd-date-label {
-          color: var(--gold-500);
-          font-size: 10px;
-          font-weight: 900;
-          letter-spacing: 1.2px;
-        }
-
-        .fd-date-value {
-          color: #ffffff;
-          font-size: 17px;
+          border: 1.5px solid rgba(255, 255, 255, 0.25);
+          background: rgba(255, 255, 255, 0.08);
+          color: #fff;
+          font-size: 14px;
           font-weight: 800;
-          white-space: nowrap;
+          transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.16s ease;
+        }
+        .fd-signout:hover {
+          background: var(--gold);
+          border-color: var(--gold);
+          color: var(--navy-deep);
+          transform: translateY(-1px);
         }
 
-        /* ==========================================================
-           PAGE HEADING
-        ========================================================== */
-
-        .fd-heading {
-          margin-bottom: 24px;
-        }
-
+        /* Editorial Heading */
+        .fd-head { margin-bottom: 20px; }
         .fd-eyebrow {
-          display: flex;
+          display: inline-flex;
           align-items: center;
           gap: 10px;
-          margin: 0 0 10px;
-          color: var(--navy-600);
-          font-size: 14px;
+          margin: 0 0 8px;
+          color: #4a5780;
+          font-size: 12.5px;
           font-weight: 900;
-          letter-spacing: 2px;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+        }
+        .fd-eyebrow::before { content: ""; width: 26px; height: 3px; border-radius: 4px; background: var(--gold); }
+        .fd-head h1 { margin: 0; color: var(--navy); font-size: clamp(32px, 3.6vw, 48px); font-weight: 800; letter-spacing: -0.025em; }
+        .fd-head > p:last-child { margin: 8px 0 0; color: var(--muted); font-size: clamp(15.5px, 1.1vw, 17.5px); line-height: 1.65; }
+
+        .fd-error {
+          padding: 18px 22px;
+          margin-bottom: 24px;
+          border-radius: 16px;
+          background: #fff4f2;
+          border: 1.5px solid #e7b5ad;
+          color: #8f2d25;
+          font-size: 16px;
+          font-weight: 700;
         }
 
-        .fd-eyebrow:before {
-          content: "";
-          width: 28px;
-          height: 3px;
-          border-radius: 5px;
-          background: var(--gold-500);
-        }
-
-        .fd-heading h1 {
-          margin: 0;
-          color: var(--navy-900);
-          font-size: clamp(32px, 4vw, 50px);
-          font-weight: 850;
-          letter-spacing: -1.4px;
-        }
-
-        .fd-heading p {
-          max-width: 620px;
-          margin: 10px 0 0;
-          color: var(--muted);
-          font-size: 17px;
-          font-weight: 500;
-          line-height: 1.7;
-        }
-
-        .fd-heading p.fd-eyebrow {
-          margin: 0 0 10px;
-          color: var(--navy-600);
-          font-size: 14px;
-          font-weight: 900;
-          line-height: 1.4;
-        }
-
-        /* ==========================================================
-           WELCOME BANNER (the one bold navy moment)
-        ========================================================== */
-
-        .fd-welcome {
+        /* Welcome Banner — restored original navy + gold left bar */
+        .fd-hero {
           position: relative;
           overflow: hidden;
-          display: flex;
+          display: grid;
+          grid-template-columns: 1.25fr auto;
           align-items: center;
-          justify-content: space-between;
           gap: 24px;
-          margin-bottom: 36px;
-          padding: 38px 42px;
-          border-radius: 26px;
+          padding: clamp(28px, 3.4vw, 42px);
+          margin-bottom: 32px;
+          border-radius: 24px;
+          color: #fff;
           background:
-            radial-gradient(circle at 90% 0%, #c19a5230 0%, transparent 45%),
+            radial-gradient(circle at 90% 0%, #c19a5228 0%, transparent 45%),
             linear-gradient(115deg, #1a2240 0%, #202945 55%, #303b5d 100%);
-          box-shadow: 0 24px 50px #20294538;
-          border-left: 6px solid var(--gold-500);
+          border: 0;
+          border-left: 6px solid var(--gold);
+          box-shadow: 0 18px 40px rgba(32, 41, 69, 0.24);
         }
-
-        .fd-welcome:before {
+        .fd-hero::before { display: none; }
+        .fd-hero::after {
           content: "";
           position: absolute;
-          width: 320px;
-          height: 320px;
-          right: 8%;
-          top: -190px;
-          border: 1px solid #ffffff1c;
+          width: 300px;
+          height: 300px;
+          right: 6%;
+          top: -175px;
           border-radius: 50%;
-          box-shadow:
-            0 0 0 28px #ffffff07,
-            0 0 0 60px #ffffff05,
-            0 0 0 95px #ffffff03;
+          border: 1px solid #ffffff1c;
+          box-shadow: 0 0 0 28px #ffffff07, 0 0 0 58px #ffffff04;
+          pointer-events: none;
         }
+        .fd-hero-tag {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          margin-bottom: 12px;
+          color: var(--gold-light);
+          font-size: 12px;
+          font-weight: 800;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+        }
+        .fd-hero h2 { margin: 0; color: #fff; font-size: clamp(26px, 3vw, 42px); font-weight: 800; letter-spacing: -0.02em; }
+        .fd-hero p { margin: 12px 0 0; color: rgba(232, 237, 248, 0.86); font-size: clamp(16px, 1.15vw, 19px); line-height: 1.65; }
 
-        .fd-welcome-content {
+        .fd-hero-stat {
           position: relative;
           z-index: 1;
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          padding: 16px 22px;
+          border-radius: 18px;
+          background: rgba(255, 255, 255, 0.1);
+          border: 1px solid var(--gold);
         }
-
-        .fd-welcome h2 {
-          margin: 0;
-          color: #ffffff;
-          font-size: clamp(22px, 2.6vw, 32px);
-          font-weight: 850;
-          letter-spacing: -.5px;
-        }
-
-        .fd-welcome p {
-          margin: 10px 0 0;
-          color: #cdd3e6;
-          font-size: 17px;
-          font-weight: 500;
-          line-height: 1.7;
-        }
-
-        .fd-welcome-icon {
-          position: relative;
-          z-index: 1;
-          width: 76px;
-          height: 76px;
+        .fd-hero-stat-ic {
+          width: 56px;
+          height: 56px;
+          border-radius: 15px;
           display: grid;
           place-items: center;
-          flex-shrink: 0;
-          border: 1.5px solid var(--gold-500);
-          border-radius: 22px;
-          background: #ffffff12;
-          color: var(--gold-500);
+          background: rgba(255, 255, 255, 0.12);
+          border: 1px solid rgba(193, 154, 82, 0.6);
+          color: var(--gold);
         }
+        .fd-hero-stat b { display: block; font-size: 30px; line-height: 1; font-weight: 800; color: #fff; }
+        .fd-hero-stat span { display: block; margin-top: 5px; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; color: var(--gold-light); text-transform: uppercase; }
 
-        /* ==========================================================
-           SECTION HEADING
-        ========================================================== */
-
-        .fd-section-heading {
+        /* Section Title */
+        .fd-sec-head {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 12px;
+          gap: 14px;
           margin-bottom: 18px;
+          padding-bottom: 12px;
+          border-bottom: 1px solid var(--rule);
         }
-
-        .fd-section-heading h2 {
-          margin: 0;
-          color: var(--navy-900);
-          font-size: 22px;
-          font-weight: 850;
-          letter-spacing: -.3px;
-        }
-
-        .fd-section-heading span {
-          padding: 6px 14px;
-          border-radius: 20px;
-          background: var(--navy-900);
+        .fd-sec-head h2 { margin: 0; color: var(--navy); font-size: clamp(21px, 1.7vw, 25px); font-weight: 800; }
+        .fd-sec-head span {
+          padding: 6px 15px;
+          border-radius: 999px;
+          background: var(--navy);
           color: #ffffff;
-          font-size: 14px;
+          font-size: 13px;
           font-weight: 800;
         }
 
-        /* ==========================================================
-           SERVICE GRID
-        ========================================================== */
-
-        .fd-grid {
+        /* Fixed-position 7-option grid with smooth bouncy CSS Grid expansion */
+        .fd-bento {
+          display: flex;
+          flex-direction: column;
+          gap: clamp(12px, 1.4vw, 20px);
+          margin-bottom: 32px;
+        }
+        .fd-row {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-          gap: 20px;
+          gap: clamp(10px, 1.4vw, 20px);
           width: 100%;
           align-items: stretch;
+          transition: grid-template-columns 0.56s cubic-bezier(0.34, 1.38, 0.42, 1);
         }
+        .fd-row-1 { grid-template-columns: 1.7fr 1fr 1fr; }
+        .fd-row-2 { grid-template-columns: 1fr 1fr 1fr 1fr; }
 
-        .fd-card {
+        .fd-tile {
           position: relative;
           overflow: hidden;
           display: flex;
           flex-direction: column;
           align-items: flex-start;
-          width: 100%;
-          min-width: 0;
-          min-height: 250px;
-          padding: 26px;
-          border: 1.5px solid var(--line);
-          border-radius: 22px;
-          background: #ffffff;
-          box-shadow: 0 10px 26px #2029450f;
           text-align: left;
-          cursor: pointer;
-          transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+          min-width: 0;
+          min-height: clamp(205px, 21vw, 255px);
+          padding: clamp(16px, 1.9vw, 26px);
+          border-radius: clamp(15px, 1.5vw, 20px);
+          border: 1.5px solid var(--rule);
+          background: #ffffff;
+          box-shadow: 0 8px 20px rgba(32, 41, 69, 0.06);
+          color: var(--ink);
+          contain: layout style paint;
+          transform: translate3d(0, 0, 0);
+          -webkit-tap-highlight-color: transparent;
+          touch-action: manipulation;
+          transition:
+            transform 0.44s cubic-bezier(0.34, 1.48, 0.48, 1),
+            border-color 0.24s ease,
+            opacity 0.26s ease;
         }
-
-        .fd-card:before {
+        .fd-tile::before {
           content: "";
           position: absolute;
           left: 0;
           top: 0;
-          width: 100%;
+          right: 0;
           height: 5px;
           background: linear-gradient(90deg, #202945, #c19a52);
+          opacity: 0.92;
         }
 
-        .fd-card:after {
-          content: "";
-          position: absolute;
-          width: 150px;
-          height: 150px;
-          bottom: -95px;
-          right: -70px;
-          border: 1px solid #0f25571a;
-          border-radius: 50%;
-          box-shadow: 0 0 0 20px #0f25570a;
-          pointer-events: none;
-          transition: border-color .25s, box-shadow .25s;
+        /* PC Hover (works down to 680px / ~60% PC window width):
+           Single-pass bouncy grid-template-columns expansion along exact fixed areas */
+        @media (hover: hover) and (pointer: fine) and (min-width: 680px) {
+          .fd-row-1:has(> .fd-tile:nth-child(1):not(:disabled):hover) {
+            grid-template-columns: 2.4fr 0.72fr 0.72fr;
+          }
+          .fd-row-1:has(> .fd-tile:nth-child(2):not(:disabled):hover) {
+            grid-template-columns: 0.95fr 2.1fr 0.72fr;
+          }
+          .fd-row-1:has(> .fd-tile:nth-child(3):not(:disabled):hover) {
+            grid-template-columns: 0.95fr 0.72fr 2.1fr;
+          }
+          .fd-row-2:has(> .fd-tile:nth-child(1):not(:disabled):hover) {
+            grid-template-columns: 2.1fr 0.7fr 0.7fr 0.7fr;
+          }
+          .fd-row-2:has(> .fd-tile:nth-child(2):not(:disabled):hover) {
+            grid-template-columns: 0.7fr 2.1fr 0.7fr 0.7fr;
+          }
+          .fd-row-2:has(> .fd-tile:nth-child(3):not(:disabled):hover) {
+            grid-template-columns: 0.7fr 0.7fr 2.1fr 0.7fr;
+          }
+          .fd-row-2:has(> .fd-tile:nth-child(4):not(:disabled):hover) {
+            grid-template-columns: 0.7fr 0.7fr 0.7fr 2.1fr;
+          }
+          .fd-row:has(.fd-tile:not(:disabled):hover) .fd-tile:not(:hover) {
+            opacity: 0.8;
+            border-color: #dde1ea;
+          }
+          .fd-tile:not(:disabled):hover {
+            transform: translate3d(0, -3px, 0);
+            border-color: #c19a52;
+            opacity: 1;
+          }
+          .fd-tile:not(:disabled):active {
+            transform: translate3d(0, 0, 0) scale(0.985);
+            transition-duration: 0.14s;
+          }
         }
 
-        .fd-card:not(:disabled):hover {
-          transform: translateY(-6px);
-          border-color: var(--navy-700);
-          box-shadow: 0 22px 44px #20294530;
+        /* Android / Touch View: smooth elastic tap press */
+        @media (hover: none), (pointer: coarse), (max-width: 679px) {
+          .fd-tile:not(:disabled):active {
+            transform: scale(0.975);
+            border-color: #c19a52;
+            transition-duration: 0.12s;
+          }
         }
 
-        .fd-card:not(:disabled):hover:after {
-          border-color: #c19a5266;
-          box-shadow: 0 0 0 20px #c19a5214;
-        }
+        .fd-tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
-        .fd-card:focus-visible {
-          outline: 3px solid var(--gold-500);
-          outline-offset: 3px;
+        /* Lead card stays crisp with soft original cream-gold tint */
+        .fd-tile.is-lead {
+          background: linear-gradient(145deg, #ffffff 0%, #fbf4e7 100%);
+          border-color: #d8c397;
         }
+        .fd-tile.is-lead .fd-tile-tag { background: #fbf4e7; color: #a27b38; border: 1px solid #e2d6ba; }
+        .fd-tile.is-lead h3 { font-size: clamp(23px, 1.9vw, 29px); color: #202945; }
+        .fd-tile.is-lead p { color: #535b70; font-size: 16px; }
 
-        .fd-card.restricted {
+        .fd-tile.is-restricted {
+          cursor: not-allowed;
+          opacity: 0.78;
           background: #eef0f4;
           border-color: #c9b98f;
-          opacity: .8;
-          cursor: not-allowed;
           box-shadow: none;
         }
+        .fd-tile.is-restricted::before { background: #aab4cb; }
+        .fd-tile.is-restricted .fd-tile-ic { background: #e1e4ec; color: #8a93a8; border-color: transparent; }
 
-        .fd-card.restricted:before {
-          background: #aab4cb;
+        .fd-tile-top {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          margin-bottom: 18px;
         }
-
-        .fd-card-icon {
-          width: 58px;
-          height: 58px;
+        .fd-tile-ic {
+          width: 56px;
+          height: 56px;
+          border-radius: 16px;
           display: grid;
           place-items: center;
-          flex-shrink: 0;
-          margin: 6px 0 18px;
-          border-radius: 17px;
-          border: 1px solid #c19a5240;
+          background: #f7f0e3;
+          border: 1px solid rgba(193, 154, 82, 0.25);
+          color: #a27b38;
+          transition: transform 0.18s ease;
         }
+        /* Restored original color-coded icon badges */
+        .fd-tile-ic.gold   { background: #f7f0e3; color: #a27b38; }
+        .fd-tile-ic.blue   { background: #eaf1fc; color: #5276b5; }
+        .fd-tile-ic.purple { background: #f0ecfb; color: #8066b8; }
+        .fd-tile-ic.green  { background: #e8f5ee; color: #428b63; }
+        .fd-tile-ic.orange { background: #fff0e5; color: #c27a42; }
+        .fd-tile-ic.pink   { background: #f9ebf1; color: #b45e83; }
 
-        .fd-card-icon.gold   { background: #f7f0e3; color: #a27b38; }
-        .fd-card-icon.blue   { background: #eaf1fc; color: #5276b5; }
-        .fd-card-icon.purple { background: #f0ecfb; color: #8066b8; }
-        .fd-card-icon.green  { background: #e8f5ee; color: #428b63; }
-        .fd-card-icon.orange { background: #fff0e5; color: #c27a42; }
-        .fd-card-icon.pink   { background: #f9ebf1; color: #b45e83; }
-
-        .fd-card.restricted .fd-card-icon {
-          background: #e1e4ec;
-          color: #8a93a8;
-        }
-
-        .fd-card-tag {
+        .fd-tile-num { font-size: 13px; font-weight: 800; letter-spacing: 0.12em; color: #9098ad; }
+        .fd-tile-tag {
           padding: 4px 11px;
-          border-radius: 20px;
-          background: var(--navy-50);
-          color: var(--navy-700);
+          border-radius: 999px;
+          background: #f5f6fa;
+          color: #303b5d;
           font-size: 11px;
           font-weight: 900;
-          letter-spacing: .6px;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          margin-bottom: 10px;
         }
-
-        .fd-card h3 {
-          margin: 12px 0 8px;
-          color: var(--navy-900);
-          font-size: 20px;
-          font-weight: 850;
-          letter-spacing: -.3px;
-        }
-
-        .fd-card p {
-          flex: 1;
-          width: 100%;
-          min-height: 40px;
-          margin: 0;
-          color: var(--muted);
-          font-size: 17px;
-          font-weight: 500;
-          line-height: 1.65;
-        }
-
-        .fd-card-action {
+        .fd-tile h3 { margin: 0 0 8px; color: var(--navy-deep); font-size: 21px; font-weight: 800; line-height: 1.25; }
+        .fd-tile p { margin: 0 0 20px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+        .fd-tile-go {
+          margin-top: auto;
           display: inline-flex;
           align-items: center;
           gap: 8px;
-          margin-top: 18px;
-          padding: 9px 16px;
-          border-radius: 12px;
-          background: var(--navy-900);
-          color: #ffffff;
-          font-size: 17px;
+          font-size: 14.5px;
           font-weight: 800;
-          transition: background .18s ease, color .18s ease, gap .18s ease;
+          color: var(--navy-deep);
         }
 
-        .fd-card:not(:disabled):hover .fd-card-action {
-          background: var(--gold-500);
-          color: var(--navy-950);
-          gap: 12px;
-        }
-
-        .fd-restricted-label {
+        .fd-locked {
+          margin-top: auto;
           display: inline-flex;
           align-items: center;
-          gap: 6px;
-          margin-top: 18px;
-          padding: 8px 13px;
-          border: 1px solid #c9b98f;
-          border-radius: 20px;
-          background: #e9e5dc;
-          color: #5b6682;
-          font-size: 14px;
+          gap: 7px;
+          padding: 7px 13px;
+          border-radius: 999px;
+          background: rgba(32, 41, 69, 0.08);
+          color: #5b6376;
+          font-size: 13px;
           font-weight: 800;
         }
 
-        /* ==========================================================
-           LOWER PANELS
-        ========================================================== */
-
+        /* Lower Dual Panels: Glass Light + Inverted Deep Navy Account Ledger */
         .fd-lower {
           display: grid;
-          grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-          gap: 20px;
-          margin-top: 30px;
+          grid-template-columns: 1.08fr 0.92fr;
+          gap: 22px;
         }
-
         .fd-panel {
-          min-width: 0;
-          padding: 26px;
-          border: 1.5px solid var(--line);
-          border-radius: 22px;
-          background: #ffffff;
-          box-shadow: 0 10px 26px #2029450d;
+          padding: 30px;
+          border-radius: 24px;
+          background: rgba(255, 255, 255, 0.94);
+          border: 1px solid rgba(32, 41, 69, 0.12);
+          box-shadow: 0 18px 40px rgba(20, 28, 51, 0.08);
         }
-
         .fd-panel h3 {
           display: flex;
           align-items: center;
-          gap: 11px;
-          margin: 0 0 16px;
-          color: var(--navy-900);
-          font-size: 18px;
-          font-weight: 850;
+          gap: 10px;
+          margin: 0 0 20px;
+          color: var(--navy-deep);
+          font-size: 21px;
+          font-weight: 800;
         }
-
-        .fd-panel h3 svg {
-          color: var(--gold-600);
-        }
+        .fd-panel h3 svg { color: var(--gold-ink); }
 
         .fd-notice {
           display: flex;
-          gap: 15px;
-          margin-top: 12px;
-          padding: 16px;
-          border: 1px solid var(--line);
-          border-radius: 16px;
-          background: var(--navy-50);
-          transition: border-color .18s ease, background .18s ease;
+          align-items: flex-start;
+          gap: 16px;
+          padding: 18px;
+          border-radius: 18px;
+          background: var(--gold-pale);
+          border: 1px solid rgba(193, 154, 82, 0.32);
         }
-
-        .fd-notice:hover {
-          border-color: var(--navy-600);
-          background: #fbf4e7;
-        }
-
-        .fd-notice-icon {
-          width: 46px;
-          height: 46px;
+        .fd-notice + .fd-notice { margin-top: 14px; }
+        .fd-notice-ic {
+          flex: none;
+          width: 48px;
+          height: 48px;
+          border-radius: 14px;
           display: grid;
           place-items: center;
-          flex-shrink: 0;
-          border-radius: 13px;
-          background: var(--navy-900);
-          color: var(--gold-500);
+          background: var(--navy-deep);
+          color: var(--gold-light);
         }
+        .fd-notice strong { display: block; color: var(--navy-deep); font-size: 16.5px; font-weight: 800; }
+        .fd-notice p { margin: 5px 0 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
 
-        .fd-notice strong {
-          display: block;
-          color: var(--navy-900);
-          font-size: 17px;
-          font-weight: 850;
-        }
-
-        .fd-notice p {
-          margin: 5px 0 0;
-          color: var(--muted);
-          font-size: 13.5px;
-          font-weight: 500;
-          line-height: 1.65;
-        }
-
-        /* Account panel: deep navy for contrast */
-
-        .fd-panel:last-child {
-          border: none;
+        /* Account Ledger in Inverted Deep Navy */
+        .fd-panel.is-dark {
           background:
-            radial-gradient(circle at 100% 0%, #c19a5230 0%, transparent 50%),
-            linear-gradient(150deg, #1a2240, #2a3558);
-          box-shadow: 0 20px 44px #20294538;
+            radial-gradient(360px circle at 90% 8%, rgba(233, 203, 140, 0.18), transparent 62%),
+            linear-gradient(150deg, #1b2440 0%, #11182c 100%);
+          border-color: rgba(233, 203, 140, 0.3);
+          color: #fff;
         }
-
-        .fd-panel:last-child h3 {
-          color: #ffffff;
-        }
-
-        .fd-panel:last-child h3 svg {
-          color: var(--gold-500);
-        }
-
-        .fd-account-row {
+        .fd-panel.is-dark h3 { color: #fff; }
+        .fd-panel.is-dark h3 svg { color: var(--gold-light); }
+        .fd-acc-row {
           display: flex;
-          justify-content: space-between;
           align-items: center;
-          gap: 12px;
-          padding: 14px 0;
-          border-top: 1px solid #ffffff1c;
-          font-size: 17px;
+          justify-content: space-between;
+          gap: 16px;
+          padding: 16px 0;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+          font-size: 15.5px;
         }
-
-        .fd-account-row span {
-          color: #b9c2dc;
-          font-weight: 600;
-        }
-
-        .fd-account-row strong {
-          color: #ffffff;
-          font-weight: 800;
-          overflow-wrap: anywhere;
-          text-align: right;
-        }
-
-        /* ==========================================================
-           ERROR AND FOOTER
-        ========================================================== */
-
-        .fd-error {
-          padding: 16px 20px;
-          border: 1px solid #e9bcbc;
-          border-left: 5px solid #b23a3a;
-          border-radius: 14px;
-          background: #fff1f1;
-          color: #9c3030;
-          font-size: 17px;
-          font-weight: 600;
-          line-height: 1.7;
-        }
+        .fd-acc-row:last-child { border-bottom: 0; padding-bottom: 0; }
+        .fd-acc-row span { color: rgba(226, 232, 244, 0.72); font-weight: 600; }
+        .fd-acc-row strong { color: var(--gold-light); font-weight: 800; text-align: right; }
 
         .fd-footer {
           margin-top: 34px;
-          padding: 16px 0 4px;
-          border-top: 1px solid var(--line);
+          padding-top: 20px;
+          border-top: 1px solid var(--rule);
+          text-align: center;
           color: var(--muted);
           font-size: 14px;
           font-weight: 600;
-          text-align: center;
-          letter-spacing: .3px;
         }
 
-        /* ==========================================================
-           MODALS
-        ========================================================== */
-
+        /* Modals — GPU-only scrim + smooth enter/exit without backdrop blur lag */
         .fd-overlay {
           position: fixed;
-          z-index: 1000;
           inset: 0;
+          z-index: 200;
           display: grid;
           place-items: center;
           padding: 20px;
-          background: #20294588;
-          backdrop-filter: blur(10px);
-          animation: fdfade .18s ease-out;
+          background: rgba(12, 16, 30, 0.72);
+          will-change: opacity;
+          animation: fdOverlayIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-
+        .fd-overlay.is-closing {
+          animation: fdOverlayOut 0.16s ease-in both;
+        }
         .fd-modal {
-          width: 100%;
-          max-width: 460px;
-          padding: 32px;
-          border-top: 6px solid var(--gold-500);
-          border-radius: 24px;
-          background: #ffffff;
-          box-shadow: 0 30px 80px #00000055;
-          animation: fdmodal .2s ease-out;
+          width: min(490px, 100%);
+          padding: 34px;
+          border-radius: 26px;
+          background: #fff;
+          border: 1.5px solid var(--gold);
+          box-shadow: 0 28px 70px rgba(0, 0, 0, 0.42);
+          text-align: center;
+          transform: translate3d(0, 0, 0);
+          will-change: transform, opacity;
+          animation: fdModalIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-
+        .fd-modal.is-closing {
+          animation: fdModalOut 0.16s ease-in both;
+        }
+        @keyframes fdOverlayIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fdOverlayOut { from { opacity: 1; } to { opacity: 0; } }
+        @keyframes fdModalIn {
+          from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.95); }
+          to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes fdModalOut {
+          from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+          to { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.96); }
+        }
         .fd-modal-icon {
-          width: 60px;
-          height: 60px;
+          width: 64px;
+          height: 64px;
+          margin: 0 auto 18px;
+          border-radius: 18px;
           display: grid;
           place-items: center;
-          margin-bottom: 18px;
-          border-radius: 17px;
-          background: var(--navy-900);
-          color: var(--gold-500);
+          background: var(--gold-pale);
+          border: 1.5px solid var(--gold);
+          color: var(--gold-ink);
         }
-
-        .fd-modal h2 {
-          margin: 0;
-          color: var(--navy-900);
-          font-size: 24px;
-          font-weight: 850;
-        }
-
-        .fd-modal p {
-          margin: 12px 0 24px;
-          color: var(--muted);
-          font-size: 17px;
-          font-weight: 500;
-          line-height: 1.7;
-        }
-
-        .fd-modal-actions {
-          display: flex;
-          justify-content: flex-end;
-          gap: 10px;
-        }
-
+        .fd-modal h2 { margin: 0 0 10px; color: var(--navy-deep); font-size: 24px; font-weight: 800; }
+        .fd-modal p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.65; }
+        .fd-modal-actions { display: flex; gap: 12px; margin-top: 26px; }
         .fd-modal-actions button {
-          min-height: 46px;
-          padding: 0 22px;
-          border: 1.5px solid var(--line);
-          border-radius: 12px;
-          background: #ffffff;
-          color: var(--navy-800);
-          font-size: 17px;
+          flex: 1;
+          min-height: 50px;
+          border-radius: 13px;
+          font-size: 15.5px;
           font-weight: 800;
-          cursor: pointer;
-          transition: transform .12s ease, background .18s ease;
+          border: 1.5px solid var(--gold);
+          background: #fff;
+          color: var(--navy-deep);
         }
+        .fd-modal-actions button.primary { background: var(--navy-deep); border-color: var(--navy-deep); color: var(--gold-light); }
+        .fd-modal-actions button.danger { background: #a61b1b; border-color: #841414; color: #fff; }
 
-        .fd-modal-actions button:hover {
-          background: var(--navy-50);
-          transform: translateY(-1px);
+        /* Responsive: crisp 60% PC window (680px–1120px) + single column phone (<680px) */
+        @media (max-width: 1120px) and (min-width: 680px) {
+          .fd-bar { padding: 14px 18px; gap: 14px; }
+          .fd-brand-mark { width: 44px; height: 44px; border-radius: 13px; }
+          .fd-brand-name { font-size: 14.5px; }
+          .fd-role-pill { min-height: 36px; padding: 0 13px; font-size: 10.5px; }
+          .fd-date-val { font-size: 13px; }
+          .fd-signout { min-height: 36px; padding: 0 13px; font-size: 13px; }
+          .fd-hero { padding: 24px 26px; gap: 18px; }
+          .fd-hero-stat { padding: 12px 16px; gap: 12px; }
+          .fd-hero-stat-ic { width: 46px; height: 46px; }
+          .fd-hero-stat b { font-size: 24px; }
+          .fd-tile-top { margin-bottom: 12px; }
+          .fd-tile-ic { width: 42px; height: 42px; border-radius: 12px; }
+          .fd-tile-tag { font-size: 9.5px; padding: 3px 8px; margin-bottom: 7px; }
+          .fd-tile h3, .fd-tile.is-lead h3 { font-size: clamp(14.5px, 1.5vw, 19px); overflow-wrap: break-word; }
+          .fd-tile p, .fd-tile.is-lead p { font-size: clamp(12px, 1.05vw, 14px); margin-bottom: 14px; line-height: 1.48; }
+          .fd-tile-go { font-size: 12.5px; }
         }
-
-        .fd-modal-actions .primary {
-          border-color: var(--navy-900);
-          background: var(--navy-900);
-          color: #ffffff;
-        }
-
-        .fd-modal-actions .primary:hover {
-          background: var(--navy-700);
-        }
-
-        .fd-modal-actions .danger {
-          border-color: #a83f3f;
-          background: #a83f3f;
-          color: #ffffff;
-        }
-
-        .fd-modal-actions .danger:hover {
-          background: #8e3232;
-        }
-
-        .fd-logout:focus-visible,
-        .fd-modal-actions button:focus-visible {
-          outline: 3px solid var(--gold-500);
-          outline-offset: 3px;
-        }
-
-        @keyframes fdfade {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-
-        @keyframes fdmodal {
-          from { opacity: 0; transform: translateY(12px) scale(.98); }
-          to { opacity: 1; transform: none; }
-        }
-
-        /* ==========================================================
-           LARGE SCREENS
-        ========================================================== */
-
-        @media (min-width: 1200px) {
-          .fd-main { max-width: 1760px; }
-          .fd-brand-icon { width: 62px; height: 62px; }
-          .fd-brand-name { font-size: 17px; }
-          .fd-brand-sub { font-size: 17px; }
-          .fd-role { min-height: 52px; font-size: 17px; padding: 0 22px; }
-          .fd-date-card { min-height: 66px; }
-          .fd-date-value { font-size: 17px; }
-          .fd-logout { min-height: 46px; font-size: 17px; padding: 0 22px; }
-          .fd-heading p { font-size: 17px; }
-          .fd-welcome { padding: 42px 46px; }
-          .fd-welcome p { font-size: 17px; }
-          .fd-welcome-icon { width: 92px; height: 92px; }
-          .fd-section-heading h2 { font-size: 26px; }
-          .fd-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; }
-          .fd-card { min-height: 280px; padding: 30px; }
-          .fd-card-icon { width: 66px; height: 66px; }
-          .fd-card h3 { font-size: 23px; }
-          .fd-card p { font-size: 17px; }
-          .fd-card-action { font-size: 17px; }
-          .fd-panel { padding: 30px; }
-          .fd-panel h3 { font-size: 21px; }
-          .fd-notice strong { font-size: 17px; }
-          .fd-notice p { font-size: 17px; }
-          .fd-account-row { font-size: 17px; padding: 17px 0; }
-          .fd-modal { max-width: 560px; padding: 38px; }
-        }
-
-        /* ==========================================================
-           RESPONSIVE LAYOUT
-        ========================================================== */
-
         @media (max-width: 900px) {
           .fd-lower { grid-template-columns: 1fr; }
+          .fd-hero { grid-template-columns: 1fr; }
+          .fd-hero-stat { justify-self: start; }
         }
-
-        @media (max-width: 650px) {
-          .fd-main { padding: 18px 14px; }
-
-          .fd-topbar {
-            align-items: flex-start;
-            margin-bottom: 26px;
-            padding: 14px;
-            border-radius: 18px;
-          }
-
-          .fd-brand-icon { width: 44px; height: 44px; }
-          .fd-top-meta { gap: 7px; }
-          .fd-role { min-height: 38px; padding: 0 11px; font-size: 10px; }
-          .fd-date-card { min-height: 50px; gap: 8px; padding: 6px 10px 6px 7px; }
-          .fd-date-icon { width: 34px; height: 34px; }
-          .fd-date-value { font-size: 11px; }
-          .fd-date-label { font-size: 9px; }
-          .fd-logout { min-height: 36px; padding: 0 12px; font-size: 11px; }
-          .fd-welcome { padding: 24px 22px; border-radius: 20px; }
-          .fd-welcome-icon { width: 54px; height: 54px; border-radius: 16px; }
-          .fd-card { min-height: 220px; padding: 22px; }
+        @media (max-width: 679px) {
+          .fd-row-1, .fd-row-2 { grid-template-columns: 1fr; gap: 14px; }
+          .fd-tile { min-height: auto; padding: 22px; }
+          .fd-bar { padding: 14px; }
+          .fd-bar-right { width: 100%; }
+          .fd-date-val { white-space: normal; }
+          .fd-modal-actions { flex-direction: column; }
         }
-
-        @media (max-width: 480px) {
-          .fd-topbar { flex-direction: column; gap: 16px; }
-          .fd-top-right { width: 100%; align-items: stretch; }
-          .fd-logout { align-self: flex-end; }
-
-          .fd-top-meta {
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr);
-            align-items: center;
-          }
-
-          .fd-role { white-space: normal; text-align: center; line-height: 1.5; }
-          .fd-date-card { min-width: 0; }
-          .fd-date-value { white-space: normal; line-height: 1.4; }
-          .fd-welcome { padding: 20px; }
-          .fd-welcome h2 { font-size: 20px; }
-          .fd-section-heading h2 { font-size: 18px; }
-          .fd-modal { padding: 24px; }
-        }
-
-        @media (max-width: 340px) {
-          .fd-top-meta { grid-template-columns: 1fr; }
-          .fd-role { justify-self: start; }
-          .fd-date-card { width: 100%; }
-        }
-
         @media (prefers-reduced-motion: reduce) {
-          .fd-page *,
-          .fd-loading-screen * {
-            animation: none !important;
-            transition: none !important;
-          }
+          .fd-shell *, .fd-loading-screen * { animation: none !important; transition: none !important; }
         }
       `}</style>
 
-      {/* ABSTRACT BACKGROUND */}
+      <div className="fd-grid-bg" aria-hidden="true" />
 
-      <div className="fd-background">
-        <div className="fd-background-grid" />
-
-        <div className="fd-orb fd-orb-one" />
-        <div className="fd-orb fd-orb-two" />
-        <div className="fd-orb fd-orb-three" />
-        <div className="fd-orb fd-orb-four" />
-
-        <div className="fd-abstract-ring fd-ring-one" />
-        <div className="fd-abstract-ring fd-ring-two" />
-      </div>
-
-      <main className="fd-main">
-
-        {/* TOP BAR */}
-
-        <header className="fd-topbar">
-
+      <main className="fd-wrap">
+        <header className="fd-bar">
           <div className="fd-brand">
-            <div className="fd-brand-icon">
-              <GraduationCap size={26} />
+            <div className="fd-brand-mark">
+              <GraduationCap size={27} />
             </div>
-
             <div>
-              <div className="fd-brand-name">
-                DPP INSTITUTE
-                <br />
-                OF TECHNOLOGY
-              </div>
-
-              <div className="fd-brand-sub">
-                Faculty Portal
-              </div>
+              <div className="fd-brand-name">DPP INSTITUTE OF TECHNOLOGY</div>
+              <div className="fd-brand-sub">Faculty Portal</div>
             </div>
           </div>
 
-          <div className="fd-top-right">
+          <div className="fd-bar-right">
+            <span className="fd-role-pill">
+              {isPermanent ? "PERMANENT FACULTY" : "VISITING FACULTY"}
+            </span>
 
-            {/* SIGN OUT ON TOP */}
+            <div className="fd-date-pill">
+              <div className="fd-date-ic">
+                <CalendarDays size={19} />
+              </div>
+              <div>
+                <span className="fd-date-lbl">TODAY&apos;S DATE</span>
+                <span className="fd-date-val">{todayDate}</span>
+              </div>
+            </div>
 
             <button
-              className="fd-logout"
-              onClick={() => setShowLogout(true)}
+              className="fd-signout"
+              onClick={() => {
+                setLogoutClosing(false);
+                setShowLogout(true);
+              }}
               title="Sign out"
             >
               <LogOut size={16} />
               <span>Sign Out</span>
             </button>
-
-            {/* FACULTY TYPE AND DATE ALIGNED BELOW */}
-
-            <div className="fd-top-meta">
-
-              <span className="fd-role">
-                {isPermanent
-                  ? "PERMANENT FACULTY"
-                  : "VISITING FACULTY"}
-              </span>
-
-              <div className="fd-date-card">
-                <div className="fd-date-icon">
-                  <CalendarDays size={20} />
-                </div>
-
-                <div className="fd-date-content">
-                  <span className="fd-date-label">
-                    TODAY'S DATE
-                  </span>
-
-                  <span className="fd-date-value">
-                    {todayDate}
-                  </span>
-                </div>
-              </div>
-
-            </div>
           </div>
-
         </header>
 
-        {/* PAGE HEADING */}
-
-        <div className="fd-heading">
-          <p className="fd-eyebrow">
-            FACULTY WORKSPACE
-          </p>
-
+        <div className="fd-head">
+          <p className="fd-eyebrow">FACULTY WORKSPACE</p>
           <h1>Dashboard</h1>
-
           <p>
             Manage your academic activities and stay connected
             with your department.
           </p>
         </div>
 
-        {error && (
-          <div className="fd-error">
-            {error}
-          </div>
-        )}
+        {error && <div className="fd-error">{error}</div>}
 
         {!error && (
           <>
-
-            {/* WELCOME */}
-
-            <section className="fd-welcome">
-
-              <div className="fd-welcome-content">
-                <h2>
-                  Welcome back, {displayName}!
-                </h2>
-
+            <section className="fd-hero">
+              <div>
+                <span className="fd-hero-tag">
+                  <Sparkles size={14} />
+                  {isPermanent ? "PERMANENT FACULTY ACCESS" : "VISITING FACULTY ACCESS"}
+                </span>
+                <h2>Welcome back, {displayName}!</h2>
                 <p>
                   Your faculty workspace is ready.
                   Choose a section below to continue.
                 </p>
               </div>
 
-              <div className="fd-welcome-icon">
-                <GraduationCap size={34} />
+              <div className="fd-hero-stat">
+                <div className="fd-hero-stat-ic">
+                  <GraduationCap size={28} />
+                </div>
+                <div>
+                  <b>{availableCount}</b>
+                  <span>available sections</span>
+                </div>
               </div>
-
             </section>
 
-            {/* SERVICES */}
-
-            <div className="fd-section-heading">
+            <div className="fd-sec-head">
               <h2>Faculty Services</h2>
-
-              <span>
-                {availableCount} available sections
-              </span>
+              <span>{availableCount} available sections</span>
             </div>
 
-            <section className="fd-grid">
+            <section className="fd-bento">
+              {[services.slice(0, 3), services.slice(3)].map((rowServices, rowIdx) => (
+                <div
+                  key={rowIdx}
+                  className={`fd-row fd-row-${rowIdx + 1}`}
+                >
+                  {rowServices.map((service, idx) => {
+                    const i = rowIdx === 0 ? idx : idx + 3;
+                    const Icon = service.icon;
+                    const blocked = service.permanentOnly && !isPermanent;
+                    const isLead = i === 0;
 
-              {services.map((service) => {
-                const Icon = service.icon;
+                    return (
+                      <button
+                        key={service.id}
+                        type="button"
+                        disabled={blocked}
+                        className={`fd-tile ${isLead ? "fd-bento-lead is-lead" : "fd-bento-reg"} ${
+                          blocked ? "is-restricted" : ""
+                        }`}
+                        onClick={() => openService(service)}
+                        title={
+                          blocked
+                            ? "Not applicable to Visiting Faculty"
+                            : `Open ${service.title}`
+                        }
+                      >
+                        <div className="fd-tile-top">
+                          <div className={`fd-tile-ic ${service.tone || "gold"}`}>
+                            <Icon size={25} />
+                          </div>
+                          <span className="fd-tile-num">0{i + 1}</span>
+                        </div>
 
-                const blocked =
-                  service.permanentOnly && !isPermanent;
+                        <span className="fd-tile-tag">{service.tag}</span>
+                        <h3>{service.title}</h3>
+                        <p>{service.description}</p>
 
-                return (
-                  <button
-                    key={service.id}
-                    type="button"
-                    disabled={blocked}
-                    className={`fd-card ${
-                      blocked ? "restricted" : ""
-                    }`}
-                    onClick={() => openService(service)}
-                    title={
-                      blocked
-                        ? "Not applicable to Visiting Faculty"
-                        : `Open ${service.title}`
-                    }
-                  >
-
-                    <div className={`fd-card-icon ${service.tone}`}>
-                      <Icon size={26} />
-                    </div>
-
-                    <span className="fd-card-tag">
-                      {service.tag}
-                    </span>
-
-                    <h3>{service.title}</h3>
-
-                    <p>{service.description}</p>
-
-                    {blocked ? (
-                      <span className="fd-restricted-label">
-                        <Ban size={14} />
-                        Not Applicable
-                      </span>
-                    ) : (
-                      <span className="fd-card-action">
-                        Open section
-                        <ArrowRight size={15} />
-                      </span>
-                    )}
-
-                  </button>
-                );
-              })}
-
+                        {blocked ? (
+                          <span className="fd-locked">
+                            <Ban size={14} />
+                            Not Applicable
+                          </span>
+                        ) : (
+                          <span className="fd-tile-go">
+                            Open section
+                            <ArrowRight size={16} />
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
             </section>
 
-            {/* LOWER PANELS */}
-
             <section className="fd-lower">
-
               <div className="fd-panel">
-
                 <h3>
                   <Bell size={20} />
                   Department Updates
                 </h3>
 
                 <div className="fd-notice">
-
-                  <div className="fd-notice-icon">
+                  <div className="fd-notice-ic">
                     <BookOpen size={21} />
                   </div>
-
                   <div>
                     <strong>Academic Notice Board</strong>
-
                     <p>
                       Visit the Notices section to view
                       department announcements and updates.
                     </p>
                   </div>
-
                 </div>
 
                 <div className="fd-notice">
-
-                  <div className="fd-notice-icon">
+                  <div className="fd-notice-ic">
                     <CalendarDays size={21} />
                   </div>
-
                   <div>
                     <strong>Teaching Schedule</strong>
-
                     <p>
                       Open Class Routine to view your
                       weekly timetable.
                     </p>
                   </div>
-
                 </div>
-
               </div>
 
-              {/* ACCOUNT INFORMATION */}
-
-              <div className="fd-panel">
-
+              <div className="fd-panel is-dark">
                 <h3>
                   <ShieldCheck size={20} />
                   Account Information
                 </h3>
 
-                <div className="fd-account-row">
+                <div className="fd-acc-row">
                   <span>Faculty ID</span>
                   <strong>{facultyId}</strong>
                 </div>
 
-                <div className="fd-account-row">
+                <div className="fd-acc-row">
                   <span>Name</span>
                   <strong>{displayName}</strong>
                 </div>
 
-                <div className="fd-account-row">
+                <div className="fd-acc-row">
                   <span>Department</span>
-                  <strong>
-                    {faculty?.deptId || "MCA Department"}
-                  </strong>
+                  <strong>{faculty?.deptId || "MCA Department"}</strong>
                 </div>
 
-                <div className="fd-account-row">
+                <div className="fd-acc-row">
                   <span>Account type</span>
-                  <strong>
-                    {isPermanent ? "Permanent" : "Visiting"}
-                  </strong>
+                  <strong>{isPermanent ? "Permanent" : "Visiting"}</strong>
                 </div>
-
               </div>
-
             </section>
-
           </>
         )}
 
         <footer className="fd-footer">
-          Â© {new Date().getFullYear()} DPP Institute of Technology
-          Â· Faculty Portal
+          © {new Date().getFullYear()} DPP Institute of Technology · Faculty Portal
         </footer>
-
       </main>
-
-      {/* RESTRICTED MODULE NOTICE */}
 
       {showRestricted && (
         <div
-          className="fd-overlay"
-          onClick={() => setShowRestricted(false)}
+          className={`fd-overlay ${restrictedClosing ? "is-closing" : ""}`}
+          onClick={closeRestrictedModal}
         >
           <div
-            className="fd-modal"
+            className={`fd-modal ${restrictedClosing ? "is-closing" : ""}`}
             onClick={(e) => e.stopPropagation()}
           >
-
             <div className="fd-modal-icon">
               <LockKeyhole size={26} />
             </div>
-
             <h2>{restrictedTitle}</h2>
-
             <p>{restrictedMessage}</p>
-
             <div className="fd-modal-actions">
-              <button
-                className="primary"
-                onClick={() => setShowRestricted(false)}
-              >
+              <button className="primary" onClick={closeRestrictedModal}>
                 Okay
               </button>
             </div>
-
           </div>
         </div>
       )}
 
-      {/* LOGOUT CONFIRMATION */}
-
       {showLogout && (
         <div
-          className="fd-overlay"
-          onClick={() => setShowLogout(false)}
+          className={`fd-overlay ${logoutClosing ? "is-closing" : ""}`}
+          onClick={closeLogoutModal}
         >
           <div
-            className="fd-modal"
+            className={`fd-modal ${logoutClosing ? "is-closing" : ""}`}
             onClick={(e) => e.stopPropagation()}
           >
-
             <div className="fd-modal-icon">
               <AlertTriangle size={26} />
             </div>
-
             <h2>Sign out?</h2>
-
             <p>
               Are you sure you want to sign out of your
               faculty account?
             </p>
-
             <div className="fd-modal-actions">
-
-              <button
-                onClick={() => setShowLogout(false)}
-              >
-                Stay here
-              </button>
-
-              <button
-                className="danger"
-                onClick={logout}
-              >
-                Sign out
-              </button>
-
+              <button onClick={closeLogoutModal}>Stay here</button>
+              <button className="danger" onClick={logout}>Sign out</button>
             </div>
-
           </div>
         </div>
       )}
-
     </div>
   );
 }

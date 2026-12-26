@@ -21,7 +21,7 @@ import {
 const CONTACT = {
   address: "DPP Institute of Technology, Main Campus",
   phone: "+91 00000 00000",
-  email: "info@dppinstitute.edu",
+  email: "dpp202526@gmail.com",
   hours: "Mon – Sat, 9:30 AM – 5:00 PM",
 };
 
@@ -163,21 +163,33 @@ const navItems = [
 --------------------------------------------------------------------------- */
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* Pointer-driven 3D tilt with a moving highlight. Mouse only. */
+/* Pointer-driven 3D tilt (rAF-throttled, GPU-only — mouse only). */
 function Tilt({ children, className = "", max = 10, as: Tag = "div" }) {
   const ref = useRef(null);
+  const rafRef = useRef(0);
+  const nextRef = useRef({ rx: 0, ry: 0 });
+  useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
   const move = (e) => {
     if (e.pointerType !== "mouse" || !ref.current || reduced()) return;
     const r = ref.current.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
     const y = (e.clientY - r.top) / r.height - 0.5;
-    const s = ref.current.style;
-    s.setProperty("--rx", `${(-y * max).toFixed(2)}deg`);
-    s.setProperty("--ry", `${(x * max).toFixed(2)}deg`);
-    s.setProperty("--gx", `${((x + 0.5) * 100).toFixed(0)}%`);
-    s.setProperty("--gy", `${((y + 0.5) * 100).toFixed(0)}%`);
+    nextRef.current = {
+      rx: (-y * max).toFixed(2),
+      ry: (x * max).toFixed(2),
+    };
+    if (!rafRef.current) {
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = 0;
+        if (!ref.current) return;
+        ref.current.style.setProperty("--rx", `${nextRef.current.rx}deg`);
+        ref.current.style.setProperty("--ry", `${nextRef.current.ry}deg`);
+      });
+    }
   };
   const reset = () => {
+    cancelAnimationFrame(rafRef.current);
+    rafRef.current = 0;
     if (!ref.current) return;
     ref.current.style.setProperty("--rx", "0deg");
     ref.current.style.setProperty("--ry", "0deg");
@@ -380,12 +392,20 @@ function NoticeTicker({ items, onOpen }) {
 
   useEffect(() => {
     let raf;
+    let w = 0;
     const still = reduced();
+    const measure = () => {
+      if (trackRef.current) w = trackRef.current.scrollWidth / 3;
+    };
+    measure();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    if (ro && trackRef.current) ro.observe(trackRef.current);
+
     const loop = (t) => {
       const s = st.current;
       const track = trackRef.current;
       if (track) {
-        const w = track.scrollWidth / 3;
+        if (!w) measure();
         const dt = s.last ? Math.min(t - s.last, 50) : 16;
         s.last = t;
         if (!still && !s.paused && !s.hover && !s.drag) s.off += 0.07 * dt;
@@ -401,7 +421,10 @@ function NoticeTicker({ items, onOpen }) {
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      if (ro) ro.disconnect();
+    };
   }, []);
 
   const down = (e) => {
@@ -526,7 +549,7 @@ function FacilityTile({ f, i, onOpen }) {
 function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const progressRef = useRef(null);
   const [flash, setFlash] = useState(false);
   const [modal, setModal] = useState(null);
   const [heroFailed, setHeroFailed] = useState(false);
@@ -562,15 +585,42 @@ function LandingPage() {
   }, [hash]);
 
   useEffect(() => {
-    const onScroll = () => {
-      const h = document.documentElement;
-      const denom = h.scrollHeight - h.clientHeight;
-      setScrolled(window.scrollY > 24);
-      setProgress(denom > 0 ? (window.scrollY / denom) * 100 : 0);
+    let maxScroll = Math.max(document.documentElement.scrollHeight - document.documentElement.clientHeight, 0);
+    let wasScrolled = window.scrollY > 24;
+    let raf = 0;
+
+    const update = () => {
+      raf = 0;
+      const y = window.scrollY;
+      const nextScrolled = y > 24;
+      if (nextScrolled !== wasScrolled) {
+        wasScrolled = nextScrolled;
+        setScrolled(nextScrolled);
+      }
+      if (progressRef.current) {
+        const ratio = maxScroll > 0 ? Math.min(Math.max(y / maxScroll, 0), 1) : 0;
+        progressRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      }
     };
-    onScroll();
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    const onResize = () => {
+      maxScroll = Math.max(document.documentElement.scrollHeight - document.documentElement.clientHeight, 0);
+      onScroll();
+    };
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : null;
+    if (ro) ro.observe(document.body);
+
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      if (ro) ro.disconnect();
+    };
   }, []);
 
   return (
@@ -625,7 +675,7 @@ function LandingPage() {
 
         /* Header: top bar + nav */
         .rp-header { position: fixed; inset: 0 0 auto 0; z-index: 60; }
-        .rp-progress { position: absolute; left: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, var(--rp-gold), var(--rp-bronze), var(--rp-navy)); width: 0; z-index: 2; }
+        .rp-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, var(--rp-gold), var(--rp-bronze), var(--rp-navy)); transform: scaleX(0); transform-origin: left; will-change: transform; z-index: 2; }
         .rp-topbar { background: var(--rp-navy-dark); color: rgba(255,255,255,.86); font-size: clamp(13.5px, 0.96vw, 15.5px); font-weight: 600;
           max-height: 44px; overflow: hidden; transition: max-height .3s, opacity .3s; }
         .rp-header.is-scrolled .rp-topbar { max-height: 0; opacity: 0; }
@@ -633,9 +683,9 @@ function LandingPage() {
         .rp-topbar span { display: inline-flex; align-items: center; gap: 8px; margin-right: 24px; }
         .rp-topbar svg { width: 15px; height: 15px; color: var(--rp-gold); }
         .rp-topbar a:hover { color: var(--rp-gold-light); }
-        .rp-navbar { transition: background .25s, box-shadow .25s, border-color .25s;
-          background: rgba(255,249,237,.88); border-bottom: 1px solid rgba(138,90,20,.16); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-        .rp-header.is-scrolled .rp-navbar { background: rgba(20,24,46,.95); border-bottom-color: rgba(234,217,179,.2); box-shadow: 0 14px 36px rgba(8,10,24,.36); }
+        .rp-navbar { transition: background .25s, border-color .25s;
+          background: rgba(255,249,237,.95); border-bottom: 1px solid rgba(138,90,20,.18); }
+        .rp-header.is-scrolled .rp-navbar { background: rgba(20,24,46,.97); border-bottom-color: rgba(234,217,179,.2); box-shadow: 0 12px 28px rgba(8,10,24,.3); }
         .rp-nav-inner { height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
         .rp-brand { display: flex; align-items: center; gap: 14px; color: var(--rp-navy-dark); }
         .rp-header.is-scrolled .rp-brand { color: #fff; }
@@ -682,8 +732,8 @@ function LandingPage() {
           background-image: linear-gradient(rgba(138,90,20,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(138,90,20,.16) 1px, transparent 1px);
           background-size: 60px 60px; transform: perspective(520px) rotateX(62deg); transform-origin: top;
           mask-image: linear-gradient(to bottom, #000, transparent 85%); -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%); }
-        .rp-orb { position: absolute; border-radius: 50%; filter: blur(2px); pointer-events: none; animation: rp-float 9s ease-in-out infinite; }
-        @keyframes rp-float { 50% { translate: 0 -14px; } }
+        .rp-orb { position: absolute; border-radius: 50%; pointer-events: none; will-change: transform; animation: rp-float 9s ease-in-out infinite; }
+        @keyframes rp-float { 50% { transform: translate3d(0, -14px, 0); } }
 
         /* Campus picture: faded skyline in the hero + framed banner in the Campus section */
         .rp-hero-photo, .rp-hero-shade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -737,38 +787,36 @@ function LandingPage() {
         .rp-btn-ghost { background: rgba(255,255,255,.94); color: var(--rp-navy); border: 1.5px solid var(--rp-gold); box-shadow: 0 8px 20px rgba(41,46,77,.07); }
         .rp-btn-ghost:hover { background: var(--rp-cream); }
 
-        /* Tilt */
-        .rp-tilt { --rx: 0deg; --ry: 0deg; transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d; transition: transform .18s ease-out; will-change: transform; }
+        /* Tilt — smooth GPU perspective without nested blur thrash */
+        .rp-tilt { --rx: 0deg; --ry: 0deg; transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .22s cubic-bezier(.22, 1, .36, 1); will-change: transform; }
 
-        /* Login hub (commanding executive hero card) */
-        .rp-hub-wrap { position: relative; transform-style: preserve-3d; }
+        /* Login hub (commanding executive hero card — zero backdrop-filter lag!) */
+        .rp-hub-wrap { position: relative; }
         .rp-hub-back { position: absolute; inset: 16px -16px -16px 16px; border-radius: 34px; border: 2px solid rgba(138,90,20,.42);
-          background: rgba(200,166,106,.16); transform: translateZ(-50px) rotate(2deg); }
+          background: rgba(200,166,106,.16); transform: rotate(2deg); }
         .rp-hub-back::before { content: ""; position: absolute; inset: -16px; border-radius: 42px; pointer-events: none;
-          background: radial-gradient(closest-side, rgba(200,166,106,.42), transparent); animation: rp-halo 4s ease-in-out infinite; }
-        @keyframes rp-halo { 50% { opacity: .52; transform: scale(1.04); } }
+          background: radial-gradient(closest-side, rgba(200,166,106,.34), transparent); }
         .rp-hub { position: relative; padding: clamp(32px, 3vw, 44px); border-radius: 34px; color: #fff; overflow: hidden;
-          background: linear-gradient(155deg, rgba(56,64,102,.96) 0%, rgba(36,41,70,.97) 48%, rgba(20,24,46,.98) 100%);
-          backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-          box-shadow: 0 48px 96px rgba(18,22,42,.48), 0 0 0 1px rgba(234,217,179,.46), inset 0 1px 0 rgba(255,255,255,.22), 0 0 80px rgba(200,166,106,.26); }
+          background: linear-gradient(155deg, rgba(46,54,88,.96) 0%, rgba(28,33,58,.97) 52%, rgba(16,20,40,.98) 100%);
+          box-shadow: 0 40px 80px rgba(18,22,42,.44), 0 0 0 1px rgba(234,217,179,.46), inset 0 1px 0 rgba(255,255,255,.22), 0 0 60px rgba(200,166,106,.22); }
         .rp-hub::before { content: ""; position: absolute; left: 40px; top: 0; width: 160px; height: 5px; border-radius: 0 0 6px 6px; background: linear-gradient(90deg, var(--rp-gold-light), var(--rp-gold)); }
         .rp-hub::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-          background: radial-gradient(380px circle at var(--gx, 70%) var(--gy, 0%), rgba(234,217,179,.24), transparent 70%); }
+          background: radial-gradient(420px circle at 82% 8%, rgba(234,217,179,.16), transparent 68%); }
         .rp-hub-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 28px; position: relative; z-index: 1; }
         .rp-hub h2 { font-size: clamp(32px, 2.65vw, 44px); font-weight: 700; line-height: 1.08; color: #fff; }
         .rp-hub-top p { margin: 10px 0 0; font-size: clamp(16px, 1.15vw, 19.5px); color: rgba(255,255,255,.8); }
         .rp-hub-badge { flex: none; width: 64px; height: 64px; border-radius: 19px; display: grid; place-items: center;
           background: linear-gradient(180deg, #f6e7c5, var(--rp-gold)); color: var(--rp-navy-dark);
-          box-shadow: 0 4px 0 #9d8049, inset 0 1px 0 rgba(255,255,255,.68); transform: translateZ(40px); }
+          box-shadow: 0 4px 0 #9d8049, inset 0 1px 0 rgba(255,255,255,.68); }
         .rp-hub-badge svg { width: 29px; height: 29px; }
         .rp-hub-list { display: grid; gap: 16px; position: relative; z-index: 1; }
         .rp-role { position: relative; display: flex; align-items: center; gap: 18px; padding: 20px 22px; border-radius: 22px;
           background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.18);
-          transition: transform .2s, background .2s, border-color .2s, box-shadow .2s; }
+          transform: translate3d(0, 0, 0);
+          transition: transform .2s cubic-bezier(.22, 1, .36, 1), background .18s ease, border-color .18s ease; }
         .rp-role::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3.5px; border-radius: 3px;
-          background: var(--rp-gold); opacity: 0; transition: opacity .2s; }
-        .rp-role:hover { transform: translateX(6px) translateZ(30px); background: rgba(255,255,255,.16); border-color: var(--rp-gold-light);
-          box-shadow: 0 20px 36px rgba(0,0,0,.32); }
+          background: var(--rp-gold); opacity: 0; transition: opacity .18s ease; }
+        .rp-role:hover { transform: translate3d(6px, 0, 0); background: rgba(255,255,255,.15); border-color: var(--rp-gold-light); }
         .rp-role:hover::before { opacity: 1; }
         .rp-role-icon { flex: none; width: 60px; height: 60px; border-radius: 17px; display: grid; place-items: center;
           background: linear-gradient(180deg, #f6e7c5, var(--rp-gold)); color: var(--rp-navy-dark);
@@ -778,7 +826,7 @@ function LandingPage() {
         .rp-role-copy b { display: block; font-size: clamp(20px, 1.44vw, 24.5px); font-weight: 700; }
         .rp-role-copy span { display: block; margin-top: 4px; font-size: clamp(14.5px, 1.05vw, 17px); line-height: 1.5; color: rgba(255,255,255,.78); }
         .rp-role-go { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
-          background: var(--rp-gold); color: var(--rp-navy-dark); box-shadow: 0 6px 16px rgba(0,0,0,.24); transition: transform .2s; }
+          background: var(--rp-gold); color: var(--rp-navy-dark); box-shadow: 0 6px 16px rgba(0,0,0,.24); transition: transform .2s cubic-bezier(.22, 1, .36, 1); }
         .rp-role:hover .rp-role-go { transform: rotate(45deg); }
         .rp-role-go svg { width: 20px; height: 20px; }
         .rp-hub-foot { position: relative; z-index: 1; margin-top: 24px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.18);
@@ -914,8 +962,8 @@ function LandingPage() {
           box-shadow: 0 6px 0 var(--rp-navy-dark), 0 34px 58px rgba(25,29,53,.26); }
         .rp-campusbanner svg, .rp-campusbanner img { display: block; width: 100%; height: 100%; min-height: 360px; max-height: 490px; object-fit: cover; }
         .rp-campusbanner figcaption { position: absolute; z-index: 1; left: 38px; bottom: 34px; max-width: 500px; color: #fff;
-          padding: 24px 28px; border-radius: 24px; background: rgba(20,24,46,.62); border: 1px solid rgba(234,217,179,.4);
-          box-shadow: 0 20px 40px rgba(0,0,0,.3); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+          padding: 24px 28px; border-radius: 24px; background: rgba(20,24,46,.82); border: 1px solid rgba(234,217,179,.4);
+          box-shadow: 0 20px 40px rgba(0,0,0,.3); }
         .rp-campusbanner figcaption span { font-size: clamp(12.5px, 0.96vw, 15.5px); font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--rp-gold-light); }
         .rp-campusbanner figcaption b { display: block; margin-top: 8px; font-size: clamp(26px, 3vw, 44px); font-weight: 700; line-height: 1.12; }
         .rp-campusbanner figcaption p { margin: 10px 0 0; font-size: clamp(16.5px, 1.18vw, 20px); color: rgba(255,255,255,.88); }
@@ -984,7 +1032,7 @@ function LandingPage() {
         .rp-dock svg { width: 20px; height: 20px; }
 
         /* Modal (generous executive proportions, zero CSS zoom hack) */
-        .rp-modal-back { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; background: rgba(15,18,38,.66); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: rp-fade .25s ease; perspective: 1200px; }
+        .rp-modal-back { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; background: rgba(15,18,38,.74); animation: rp-fade .22s ease; perspective: 1200px; }
         @keyframes rp-fade { from { opacity: 0; } }
         .rp-modal { position: relative; width: min(650px, 100%); max-height: calc(100dvh - 48px); overflow: auto; padding: 40px; border-radius: 32px;
           background: linear-gradient(180deg, #fff 0%, var(--rp-cream) 100%);
@@ -1110,7 +1158,7 @@ function LandingPage() {
             </nav>
           </div>
         </div>
-        <div className="rp-progress" style={{ width: `${progress}%` }} />
+        <div ref={progressRef} className="rp-progress" />
       </header>
 
       <main>
