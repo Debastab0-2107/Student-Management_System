@@ -873,3 +873,32 @@ pm run build).
 	4. ADDED - src/main/java/com/example/demo/Controller/ContactController.java--submitContactMessage(), allowRequest()
 	5. UPDATED - src/main/java/com/example/demo/config/SecurityConfig.java--securityFilterChain() (added "/api/contact" to permitAll)
 	6. UPDATED - src/main/resources/application.properties--app.contact.recipient-email (defaults to dpp202526@gmail.com)
+
+	
+
+
+### Admin forgot and reset password[Parambrata ,31/12/26 at 01:20 am]
+		1. New classes to CREATE
+	Package	Class
+	/model	AdminPasswordReset.java
+	/dao	AdminPasswordResetDao.java
+	/daoimpl	AdminPasswordResetDaoImpl.java
+	/service	AdminPasswordResetService.java
+	/serviceimpl	AdminPasswordResetServiceImpl.java
+	/dto/request	AdminForgotPasswordRequest.java
+	/dto/request	AdminResetPasswordRequest.java
+	/Controller	AdminPasswordResetController.java
+	
+	2. Existing classes to UPDATE
+	Package	Class	
+	/service	StudentEmailService.java	
+	/serviceimpl	StudentEmailServiceImpl.java	
+	/config	SecurityConfig.java	
+	/service and /serviceimpl	Existing Admin authentication service	
+	/config	Existing Admin authentication configuration
+	
+	
+	Other changes
+	- .env – Add AUTH_ADMIN_EMAIL.
+	- application.properties – Map the Admin email.
+	- MySQL – Create admin_password_reset_tokens table.

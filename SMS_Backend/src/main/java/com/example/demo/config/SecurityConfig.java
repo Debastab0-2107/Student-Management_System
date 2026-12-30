@@ -114,11 +114,18 @@ public class SecurityConfig {
              // ==================================
 
                 .requestMatchers(
-                	    "/faculty/password/forgot",
-                	    "/faculty/password/reset",
-                	    "/auth/student/forgot-password",
-                	    "/auth/student/reset-password"
-                	).permitAll()
+                        // Faculty password recovery
+                        "/faculty/password/forgot",
+                        "/faculty/password/reset",
+
+                        // Student password recovery
+                        "/auth/student/forgot-password",
+                        "/auth/student/reset-password",
+
+                        // Admin password recovery - NEW
+                        "/auth/admin/forgot-password",
+                        "/auth/admin/reset-password"
+                ).permitAll()
 
              // ==================================
              // FACULTY ACCESS
