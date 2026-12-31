@@ -318,6 +318,7 @@ export default function ForgotPassword() {
 
               <div className="fp-links">
                 <Link className="fp-link" to="/">Go to homepage</Link>
+                <Link className="fp-link" to="/admin/forgot-password">Admin? Use the reset-link flow</Link>
                 <Link className="fp-link" to="/student/forgot-password">Student? Use the reset-link flow</Link>
               </div>
 
