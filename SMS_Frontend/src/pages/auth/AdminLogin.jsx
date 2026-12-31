@@ -204,7 +204,7 @@ export default function AdminLogin() {
               </div>
 
               <div className="ap-forgot-row">
-                <Link to="/forgot-password" className="ap-forgot">Forgot password?</Link>
+                <Link to="/admin/forgot-password" className="ap-forgot">Forgot password?</Link>
               </div>
 
               {notice && <div className="ap-error" role="status"><ShieldCheck size={17} /><span>{notice}</span></div>}

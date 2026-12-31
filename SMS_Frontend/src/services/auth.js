@@ -62,3 +62,27 @@ export async function resetStudentPassword({ token, newPassword }) {
 
   return response.data;
 }
+
+/*
+ * ADMIN PASSWORD RESET (EMAIL RESET LINK)
+ *
+ * Both Admin username and configured admin email are required. Uses the shared
+ * Axios instance so cookie handling and CSRF bootstrap match the backend setup.
+ */
+export async function requestAdminPasswordReset({ username, email }) {
+  const response = await api.post("/auth/admin/forgot-password", {
+    username,
+    email,
+  });
+
+  return response.data;
+}
+
+export async function resetAdminPassword({ token, newPassword }) {
+  const response = await api.post("/auth/admin/reset-password", {
+    token,
+    newPassword,
+  });
+
+  return response.data;
+}
