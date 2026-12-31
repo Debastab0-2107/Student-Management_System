@@ -849,12 +849,60 @@ esources/StudentTodoTask.hbm.xml (student_todo_task, includes completed_at)
 pm run build).
 
 
-### We moved SQL/JdbcTemplate code from the Service layer into the DAO layer to follow your project's architecture properly. [Priyanshu, 18/12/26, 04:20am]
-	--Update FacultyPasswordResetDao.java
-	--Update FacultyPasswordResetDaoImpl.java
-	--Update FacultyPasswordResetServiceImpl.java
-	
-### Here is what it does[forgot/reset]:	[Priyanshu, 18/12/26, 04:20pm]
+### FORGOT-RESET Password and Result Publish Email [Parambrata, 17/12/2026, at 07:28 pm]
+
+**Vital Backend Notes – Student SMS**
+
+### 1. Student Forgot Password & Reset Password
+
+	| Package |       Class               | Action |
+
+	| /model | StudentPasswordReset.java | CREATE |
+	| /dao | StudentPasswordResetDao.java | CREATE |
+	| /daoimpl | StudentPasswordResetDaoImpl.java | CREATE |
+	| /service | StudentPasswordResetService.java | CREATE |
+	| /serviceimpl | StudentPasswordResetServiceImpl.java | CREATE |
+	| /service | StudentEmailService.java | CREATE |
+	| /serviceimpl | StudentEmailServiceImpl.java | CREATE |
+	| /dto/request | StudentForgotPasswordRequest.java | CREATE |
+	| /dto/request | StudentResetPasswordRequest.java | CREATE |
+	| /Controller | StudentPasswordResetController.java | CREATE |
+	| /config | SecurityConfig.java | UPDATE |
+	| Database | student_password_reset_tokens | CREATE TABLE |
+
+Existing supporting classes used: StudentDao, StudentDaoImpl, Student.java, CookieUtil and JwtUtil (as applicable to the existing implementation).
+
+### 2. Result Release Email Notification
+
+	| Package | Class | Action |
+	|---|---|---|
+	| /service | StudentEmailService.java | UPDATE |
+	| /serviceimpl | StudentEmailServiceImpl.java | UPDATE |
+	| /serviceimpl | SemesterResultServiceImpl.java | UPDATE |
+
+No new database table required.
+
+### 3. Common Email Configuration
+
+	| File | Action |
+	|---|---|
+	| .env | UPDATE – Gmail SMTP credentials |
+	| application.properties | UPDATE – Spring Mail configuration |
+
+---
+
+### Faculty Forgot Password & Reset Password [Priyanshu, 18/12/26, at 04:20 am]
+
+We moved SQL/JdbcTemplate code from the Service layer into the DAO layer to follow the project's architecture properly.
+
+**Files updated:**
+
+	- FacultyPasswordResetDao.java
+	- FacultyPasswordResetDaoImpl.java
+	- FacultyPasswordResetServiceImpl.java
+
+### Here is what it does (Forgot/Reset) [Priyanshu, 18/12/26, at 04:20 pm]
+
 	1. Generates a secure random token.
 	2. Stores only the SHA-256 hash of the token in MySQL.
 	3. Sets a 15-minute expiry.
@@ -862,14 +910,48 @@ pm run build).
 	5. Validates the token when the user resets their password.
 	6. Hashes the new password using PasswordEncoder.
 	7. Marks the token as used so it cannot be reused.
+### Contact Us form automatically sends email to dpp202526@gmail.com [Debastab, 25/12/26, 12:27pm]
+
+	1. ADDED - src/main/java/com/example/demo/dto/request/ContactMessageRequest.java -- ContactMessageRequest (name, email, category, subject, message)
+	
+	2. ADDED - src/main/java/com/example/demo/service/ContactEmailService.java -- sendContactMessage()
+	
+	3. ADDED - src/main/java/com/example/demo/serviceimpl/ContactEmailServiceImpl.java -- sendContactMessage(), stripHeaderBreaks()
+	
+	4. ADDED - src/main/java/com/example/demo/Controller/ContactController.java -- submitContactMessage(), allowRequest()
+	
+	5. UPDATED - src/main/java/com/example/demo/config/SecurityConfig.java -- securityFilterChain() (added "/api/contact" to permitAll)
+	
+	6. UPDATED - src/main/resources/application.properties -- app.contact.recipient-email (defaults to dpp202526@gmail.com)
 
 
+### Admin forgot and reset password [Parambrata, 31/12/26 at 01:20 am]
 
+1. New classes to CREATE
 
-### Contact Us form automatically sends email to dpp202526@gmail.com  [Debastab, 25/12/26, 12:27pm]
-	1. ADDED - src/main/java/com/example/demo/dto/request/ContactMessageRequest.java--ContactMessageRequest (name, email, category, subject, message)
-	2. ADDED - src/main/java/com/example/demo/service/ContactEmailService.java--sendContactMessage()
-	3. ADDED - src/main/java/com/example/demo/serviceimpl/ContactEmailServiceImpl.java--sendContactMessage(), stripHeaderBreaks()
-	4. ADDED - src/main/java/com/example/demo/Controller/ContactController.java--submitContactMessage(), allowRequest()
-	5. UPDATED - src/main/java/com/example/demo/config/SecurityConfig.java--securityFilterChain() (added "/api/contact" to permitAll)
-	6. UPDATED - src/main/resources/application.properties--app.contact.recipient-email (defaults to dpp202526@gmail.com)
+	| Package | Class |
+	|---|---|
+	| /model | AdminPasswordReset.java |
+	| /dao | AdminPasswordResetDao.java |
+	| /daoimpl | AdminPasswordResetDaoImpl.java |
+	| /service | AdminPasswordResetService.java |
+	| /serviceimpl | AdminPasswordResetServiceImpl.java |
+	| /dto/request | AdminForgotPasswordRequest.java |
+	| /dto/request | AdminResetPasswordRequest.java |
+	| /Controller | AdminPasswordResetController.java |
+
+2. Existing classes to UPDATE
+
+	| Package | Class |
+	|---|---|
+	| /service | StudentEmailService.java |
+	| /serviceimpl | StudentEmailServiceImpl.java |
+	| /config | SecurityConfig.java |
+	| /service and /serviceimpl | Existing Admin authentication service |
+	| /config | Existing Admin authentication configuration |
+
+Other changes:
+
+	- .env – Add AUTH_ADMIN_EMAIL.
+	- application.properties – Map the Admin email.
+	- MySQL – Create admin_password_reset_tokens table.

@@ -218,57 +218,121 @@ Base path: `/student/todos` (protected by existing `/student/**` STUDENT rule)
 - `DELETE /student/todos/{todoId}`
 Ownership: backend uses `Authentication.getName()` (student_id) and DAO scopes by `todo_id + student_id`.
 
-## Student Forgot Password â€” Email Reset Link (public) [Debastab OPencode, 18/12/26, 01:46pm]
+## Student Forgot Password & Reset Password URLs [Parambrata, 17/12/2026]
+
+### Backend API URLs
+
+- `POST http://localhost:8080/auth/student/forgot-password`
+- `POST http://localhost:8080/auth/student/reset-password`
+
+### Student Forgot Password — Email Reset Link (public) [Debastab OPencode, 18/12/26, 01:46 pm]
 
 ### 1. Request reset link
+
 - `POST http://localhost:8080/auth/student/forgot-password`
 - Body:
+
 ```json
 {
   "studentId": "MCA2026003",
   "email": "student@example.com"
 }
 ```
+
 - `200` generic response:
+
 ```json
 {
   "message": "If the details are valid, a password reset email will be sent."
 }
 ```
+
 - `400` when either field is blank:
+
 ```json
 {
   "message": "Student ID and email are required"
 }
 ```
+
 - The backend verifies that the Student ID and email belong to the same active student. The public response does not reveal which value was wrong.
 - The request uses the existing cookie/CSRF setup: `withCredentials: true`, `XSRF-TOKEN` cookie, and `X-XSRF-TOKEN` header.
 
 ### 2. Submit the new password
+
 - `POST http://localhost:8080/auth/student/reset-password`
 - Body:
+
 ```json
 {
   "token": "GENERATED_TOKEN_FROM_EMAIL_LINK",
   "newPassword": "NewPassword@26"
 }
 ```
+
 - `200` response:
+
 ```json
 {
   "message": "Password reset successfully"
 }
 ```
+
 - `400` response uses `message` for invalid/expired/already-used links or invalid password input. The frontend shows a generic invalid-link message and never renders stack traces.
 
 ### 3. Frontend routes and generated email link
-- `http://localhost:5173/student/forgot-password` â€” Student ID + registered email form.
-- `http://localhost:5173/student/reset-password?token=GENERATED_TOKEN` â€” reset password form opened from the email.
-- Backend configuration already present:
+
+- `http://localhost:5173/student/forgot-password` — Student ID + registered email form.
+- `http://localhost:5173/student/reset-password?token=GENERATED_TOKEN` — reset password form opened from the email.
+
+Backend configuration already present:
+
 ```properties
 app.frontend.student-reset-password-url=${STUDENT_RESET_PASSWORD_URL:http://localhost:5173/student/reset-password}
 ```
-- The backend appends `?token=...` to that configured URL. `STUDENT_RESET_PASSWORD_URL` was not set in the local `.env`, so the default `http://localhost:5173/student/reset-password` is used.
+
+- The backend appends `?token=...` to that configured URL.
+- `STUDENT_RESET_PASSWORD_URL` was not set in the local `.env`, so the default `http://localhost:5173/student/reset-password` is used.
 - No OTP endpoint is used in this Student flow.
 - Backend was inspected only; no backend implementation was changed in this task.
 
+### Admin forgot-reset password [Parambrata, 31/12/2026, at 01:54 am]
+
+**Step 1. Initialize CSRF**
+
+	In Postman, send:
+	
+	GET http://localhost:8080/auth/csrf
+	
+	Check that Postman receives the XSRF-TOKEN cookie.
+
+**Step 2. Send Forgot Password request**
+
+	POST
+	
+	http://localhost:8080/auth/admin/forgot-password
+	
+	Body → raw → JSON:
+	
+	{
+	    "username": "admin",
+	    "email": "your-configured-admin-email@gmail.com"
+	}
+
+**Step 3. Add request headers**
+
+Go to Headers and add:
+
+	| Key          | Value |
+	| Content-Type | application/json |
+	| X-XSRF-TOKEN | Paste your XSRF-TOKEN cookie value |
+	
+	Use the same process for the following URL:
+	
+	http://localhost:8080/auth/admin/reset-password
+
+**Step 4. Test new Admin login**
+
+	POST
+	
+	http://localhost:8080/auth/login
