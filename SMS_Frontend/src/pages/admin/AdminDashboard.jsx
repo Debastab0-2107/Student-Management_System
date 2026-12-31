@@ -8,6 +8,8 @@ import {
   KeyRound,
   BookPlus,
   ListTodo,
+  Sparkles,
+  Check,
 } from "lucide-react";
 
 const ADMIN_CARDS = [
@@ -93,756 +95,610 @@ export default function AdminDashboard() {
     year: "numeric",
   });
 
+  const dayNum = today.getDate();
+  const shortMonth = today.toLocaleDateString("en-IN", { month: "short" });
+
   return (
-    <div className="ad-page">
+    <div className="ad-hub">
       <style>{`
-        .ad-page {
+        /* Restored original Navy / Gold / Cream palette with zero lag.
+           Bento grid layout kept clean & responsive; no backdrop blur or heavy loops. */
+        .ad-hub {
+          --navy-deep: #061b5c;
+          --navy: #202945;
+          --navy-mid: #354365;
+          --gold: #c19a52;
+          --gold-light: #e6c47f;
+          --gold-pale: #fbf4e7;
+          --gold-border: #d8c397;
+          --gold-ink: #a27c37;
+          --cream: #fbf4e7;
+          --white: #ffffff;
+          --ink: #202945;
+          --muted: #666f85;
+          --rule: rgba(32, 41, 69, 0.1);
+
           width: 100%;
-          max-width: none;
-          margin: 0;
-          animation: ad-enter .28s ease-out both;
+          max-width: 1640px;
+          margin: 0 auto;
+          color: var(--ink);
         }
+        .ad-hub *, .ad-hub *::before, .ad-hub *::after { box-sizing: border-box; }
+        .ad-hub a { text-decoration: none; color: inherit; }
 
-        .ad-page * {
-          box-sizing: border-box;
-        }
-
-        @keyframes ad-enter {
-          from {
-            opacity: 0;
-            transform: translateY(12px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        .ad-heading {
+        /* Executive Split Top Row: Heading + Glass Date Badge */
+        .ad-hub-top {
           display: flex;
+          align-items: flex-end;
           justify-content: space-between;
-          align-items: flex-start;
-          gap: 16px;
+          gap: 24px;
           flex-wrap: wrap;
-          margin-bottom: 20px;
+          margin-bottom: 26px;
         }
-
-        .ad-kicker {
-          display: flex;
+        .ad-hub-kicker {
+          display: inline-flex;
           align-items: center;
-          gap: 8px;
-          margin: 0 0 10px;
-          color: #a27c37;
-          font-size: 10px;
-          font-weight: 800;
-          letter-spacing: 2px;
-        }
-
-        .ad-heading h1 {
-          margin: 0;
-          color: #202945;
-          font-size: clamp(27px, 3vw, 37px);
-          line-height: 1.2;
-          letter-spacing: -1.2px;
-        }
-
-        .ad-heading > div > p:last-child {
-          margin: 8px 0 0;
-          color: #161d3f;
-          font-size: 15px;
-          font-weight: 500;
-          line-height: 1.7;
-        }
-
-        .ad-date {
-          min-width: 180px;
-          padding: 12px 15px;
-          border: 1px solid #d8c397;
-          border-radius: 14px;
-          background: #fbf4e7;
-          text-align: center;
-          box-shadow: 0 8px 25px #2029450c;
-        }
-
-        .ad-date span {
-          display: block;
-          margin-bottom: 5px;
-          color: #a27c37;
-          font-size: 10px;
-          font-weight: 800;
-          letter-spacing: 1.3px;
-        }
-
-        .ad-date strong {
-          color: #202945;
+          gap: 9px;
+          margin: 0 0 12px;
+          padding: 6px 14px;
+          border-radius: 999px;
+          background: rgba(193, 154, 82, 0.14);
+          border: 1px solid rgba(193, 154, 82, 0.42);
+          color: var(--gold-ink);
           font-size: 12px;
           font-weight: 800;
+          letter-spacing: 0.16em;
+          text-transform: uppercase;
+        }
+        .ad-hub-top h1 {
+          margin: 0;
+          color: var(--navy-deep);
+          font-size: clamp(32px, 3.6vw, 52px);
+          line-height: 1.08;
+          font-weight: 800;
+          letter-spacing: -0.025em;
+        }
+        .ad-hub-sub {
+          margin: 10px 0 0;
+          color: var(--muted);
+          font-size: clamp(16px, 1.15vw, 19px);
+          line-height: 1.65;
+          max-width: 620px;
         }
 
-        .ad-welcome {
-          position: relative;
-          overflow: hidden;
+        .ad-date-pill {
           display: flex;
           align-items: center;
-          justify-content: space-between;
-          gap: 18px;
-          padding: 22px 25px;
-          margin-bottom: 23px;
-          border: 1px solid #ffffffa8;
-          border-radius: 17px;
-          color: white;
-          background: linear-gradient(110deg, #202945, #354365);
-          box-shadow: 0 14px 34px #20294520;
+          gap: 14px;
+          padding: 12px 18px 12px 12px;
+          border-radius: 16px;
+          background: #fbf4e7;
+          border: 1px solid #d8c397;
+          box-shadow: 0 6px 18px rgba(32, 41, 69, 0.06);
         }
-
-        .ad-welcome::after {
-          content: "";
-          position: absolute;
-          width: 230px;
-          height: 230px;
-          right: -65px;
-          top: -120px;
-          border: 1px solid #ffffff25;
-          border-radius: 50%;
-          box-shadow:
-            0 0 0 25px #ffffff08,
-            0 0 0 52px #ffffff06;
-          pointer-events: none;
-        }
-
-        .ad-welcome small {
-          color: #e6c47f;
-          font-size: 17px;
-          font-weight: 700;
-          letter-spacing: 1.7px;
-        }
-
-        .ad-welcome h2 {
-          margin: 7px 0 5px;
-          color: white;
-          font-size: 32px;
-          letter-spacing: -.5px;
-        }
-
-        .ad-welcome p {
-          margin: 0;
-          color: #c2c9d8;
-          font-size: 16px;
-          line-height: 1.7;
-          font-weight: 750;
-        }
-
-        .ad-welcome-icon {
-          z-index: 1;
+        .ad-date-badge {
           width: 52px;
           height: 52px;
-          flex-shrink: 0;
+          border-radius: 13px;
+          display: grid;
+          place-content: center;
+          text-align: center;
+          background: linear-gradient(135deg, #202945, #354365);
+          color: #e6c47f;
+          line-height: 1.05;
+        }
+        .ad-date-badge b { font-size: 21px; font-weight: 800; }
+        .ad-date-badge span { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.9; }
+        .ad-date-meta small { display: block; color: #a27c37; font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+        .ad-date-meta strong { display: block; margin-top: 3px; color: #202945; font-size: 15.5px; font-weight: 700; }
+
+        /* Hero Command Banner — restored original navy gradient */
+        .ad-command-hero {
+          position: relative;
+          overflow: hidden;
+          display: grid;
+          grid-template-columns: 1.25fr auto;
+          align-items: center;
+          gap: 28px;
+          padding: clamp(26px, 3.2vw, 38px);
+          margin-bottom: 30px;
+          border-radius: 22px;
+          color: #fff;
+          background: linear-gradient(110deg, #202945 0%, #354365 100%);
+          border: 1px solid #d8c39755;
+          box-shadow: 0 14px 34px rgba(32, 41, 69, 0.18);
+        }
+        .ad-command-hero::before {
+          display: none;
+        }
+        .ad-command-hero::after {
+          content: "";
+          position: absolute;
+          width: 260px;
+          height: 260px;
+          right: -70px;
+          top: -130px;
+          border-radius: 50%;
+          border: 1px solid #ffffff22;
+          box-shadow: 0 0 0 28px #ffffff07, 0 0 0 58px #ffffff05;
+          pointer-events: none;
+        }
+        .ad-hero-eyebrow {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          color: #e6c47f;
+          font-size: 12.5px;
+          font-weight: 800;
+          letter-spacing: 0.16em;
+          text-transform: uppercase;
+        }
+        .ad-command-hero h2 {
+          margin: 9px 0 7px;
+          color: #fff;
+          font-size: clamp(26px, 2.8vw, 38px);
+          line-height: 1.12;
+          font-weight: 800;
+          letter-spacing: -0.02em;
+        }
+        .ad-command-hero p {
+          margin: 0;
+          color: #c2c9d8;
+          font-size: clamp(15px, 1.1vw, 17.5px);
+          line-height: 1.65;
+          max-width: 580px;
+        }
+
+        .ad-hero-stat {
+          position: relative;
+          z-index: 1;
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          padding: 16px 22px;
+          border-radius: 18px;
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid #e6c47f55;
+        }
+        .ad-hero-stat-icon {
+          width: 54px;
+          height: 54px;
+          border-radius: 15px;
           display: grid;
           place-items: center;
-          border: 1px solid #e6c47f55;
-          border-radius: 16px;
+          background: rgba(255, 255, 255, 0.1);
+          border: 1px solid #e6c47f66;
           color: #e6c47f;
-          background: #ffffff0d;
         }
+        .ad-hero-stat b { display: block; font-size: 30px; line-height: 1; color: #fff; font-weight: 800; }
+        .ad-hero-stat span { display: block; margin-top: 5px; font-size: 11px; font-weight: 800; letter-spacing: 0.14em; color: #e6c47f; text-transform: uppercase; }
 
-        .ad-section-heading {
+        /* Section Header */
+        .ad-sec-head {
           display: flex;
+          align-items: center;
           justify-content: space-between;
+          gap: 16px;
+          margin-bottom: 20px;
+          padding-bottom: 14px;
+          border-bottom: 1px solid var(--rule);
+        }
+        .ad-sec-head h2 {
+          display: flex;
           align-items: center;
           gap: 12px;
-          margin-bottom: 13px;
-        }
-
-        .ad-section-heading h2 {
-          display: flex;
-          align-items: center;
-          gap: 10px;
           margin: 0;
           color: #061b5c;
-          font-size: 17px;
+          font-size: clamp(20px, 1.7vw, 24px);
           font-weight: 800;
         }
-
-        .ad-section-heading h2::before {
+        .ad-sec-head h2::before {
           content: "";
-          width: 4px;
-          height: 19px;
-          border-radius: 5px;
+          width: 5px;
+          height: 22px;
+          border-radius: 6px;
           background: #c19a52;
         }
-
-        .ad-section-heading span {
-          color: #3a3b3f85;
-          font-size: 15px;
-          font-weight: 700;
+        .ad-sec-head span {
+          padding: 6px 14px;
+          border-radius: 999px;
+          background: #fbf4e7;
+          border: 1px solid #d8c397;
+          color: #a27c37;
+          font-size: 12px;
+          font-weight: 800;
+          letter-spacing: 0.1em;
         }
 
-        .ad-card-grid {
+        /* Fixed-position 5-option grid with smooth bouncy CSS Grid expansion */
+        .ad-bento {
+          display: flex;
+          flex-direction: column;
+          gap: clamp(12px, 1.4vw, 20px);
+        }
+        .ad-row {
           display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 13px;
+          gap: clamp(10px, 1.4vw, 20px);
           width: 100%;
+          align-items: stretch;
+          transition: grid-template-columns 0.56s cubic-bezier(0.34, 1.38, 0.42, 1);
         }
+        .ad-row-1 { grid-template-columns: 1.35fr 1fr; }
+        .ad-row-2 { grid-template-columns: 1fr 1fr 1fr; }
 
-        .ad-card {
+        .ad-tile {
           position: relative;
           display: flex;
           flex-direction: column;
           min-width: 0;
-          min-height: 290px;
-          padding: 17px 15px;
+          min-height: clamp(235px, 23vw, 300px);
+          padding: clamp(16px, 1.9vw, 26px);
+          border-radius: clamp(15px, 1.5vw, 20px);
           overflow: hidden;
-          border: 1px solid #ffffffd6;
-          border-radius: 16px;
+          background: #ffffff;
+          border: 1.5px solid #e6decb;
+          box-shadow: 0 8px 20px rgba(32, 41, 69, 0.07);
           color: #202945;
-          background: #ffffffd9;
-          box-shadow: 0 10px 28px #2029450d;
-          text-decoration: none;
-          backdrop-filter: blur(6px);
+          contain: layout style paint;
+          transform: translate3d(0, 0, 0);
+          -webkit-tap-highlight-color: transparent;
+          touch-action: manipulation;
           transition:
-            transform .25s ease,
-            box-shadow .25s ease,
-            border-color .25s ease,
-            background .25s ease;
-          animation: ad-card-enter .28s ease-out both;
+            transform 0.44s cubic-bezier(0.34, 1.48, 0.48, 1),
+            border-color 0.24s ease,
+            opacity 0.26s ease;
         }
-
-        .ad-card:nth-child(2) {
-          animation-delay: .03s;
-        }
-
-        .ad-card:nth-child(3) {
-          animation-delay: .06s;
-        }
-
-        .ad-card:nth-child(4) {
-          animation-delay: .09s;
-        }
-
-        @keyframes ad-card-enter {
-          from {
-            opacity: 0;
-            transform: translateY(14px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        .ad-card:hover {
-          transform: translateY(-5px);
-          border-color: #c19a5280;
-          background: #ffffffed;
-          box-shadow: 0 19px 35px #20294518;
-        }
-
-        .ad-card::after {
+        .ad-tile::before {
           content: "";
           position: absolute;
-          width: 130px;
-          height: 130px;
-          right: -70px;
-          bottom: -75px;
-          border: 1px solid #c19a521c;
-          border-radius: 50%;
-          box-shadow: 0 0 0 18px #c19a5208;
-          transition: transform .25s ease;
+          left: 0;
+          right: 0;
+          top: 0;
+          height: 4px;
+          background: linear-gradient(90deg, #202945, #c19a52);
+          opacity: 0.9;
         }
 
-        .ad-card:hover::after {
-          transform: scale(1.2);
+        /* PC Hover (works down to 680px / ~60% PC window width):
+           Single-pass bouncy grid-template-columns expansion along exact fixed areas */
+        @media (hover: hover) and (pointer: fine) and (min-width: 680px) {
+          .ad-row-1:has(> .ad-tile:nth-child(1):hover) {
+            grid-template-columns: 2.2fr 0.8fr;
+          }
+          .ad-row-1:has(> .ad-tile:nth-child(2):hover) {
+            grid-template-columns: 0.8fr 2.2fr;
+          }
+          .ad-row-2:has(> .ad-tile:nth-child(1):hover) {
+            grid-template-columns: 2fr 0.72fr 0.72fr;
+          }
+          .ad-row-2:has(> .ad-tile:nth-child(2):hover) {
+            grid-template-columns: 0.72fr 2fr 0.72fr;
+          }
+          .ad-row-2:has(> .ad-tile:nth-child(3):hover) {
+            grid-template-columns: 0.72fr 0.72fr 2fr;
+          }
+          .ad-row:has(.ad-tile:hover) .ad-tile:not(:hover) {
+            opacity: 0.8;
+            border-color: #dde1ea;
+          }
+          .ad-tile:hover {
+            transform: translate3d(0, -3px, 0);
+            border-color: #c19a52;
+            opacity: 1;
+          }
+          .ad-tile:active {
+            transform: translate3d(0, 0, 0) scale(0.985);
+            transition-duration: 0.14s;
+          }
         }
 
-        .ad-card-top {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          gap: 12px;
+        /* Android / Touch View: smooth elastic tap press */
+        @media (hover: none), (pointer: coarse), (max-width: 679px) {
+          .ad-tile:active {
+            transform: scale(0.975);
+            border-color: #c19a52;
+            transition-duration: 0.12s;
+          }
         }
 
-        .ad-card-icon {
-          width: 43px;
-          height: 43px;
-          flex-shrink: 0;
-          display: grid;
-          place-items: center;
-          border: 1px solid #e9d9b6;
-          border-radius: 13px;
-          color: #a27c37;
+        .ad-tile:focus-visible { outline: 3px solid #c19a52; outline-offset: 3px; }
+
+        /* Featured top cards stay in original crisp palette (cream-gold tint on 02, subtle navy edge on 01) */
+        .ad-tile.is-navy {
+          min-height: 325px;
+          padding: 30px;
+          background: linear-gradient(145deg, #ffffff 0%, #f5f7fc 100%);
+          border-color: #d6dbe8;
+          color: #202945;
+        }
+        .ad-tile.is-navy h3 { color: #202945; font-size: clamp(24px, 2vw, 30px); }
+        .ad-tile.is-navy > p { color: #666f85; }
+        .ad-tile.is-navy .ad-tile-tag { color: #a27c37; }
+        .ad-tile.is-navy .ad-tile-num { color: rgba(32, 41, 69, 0.08); }
+        .ad-tile.is-navy .ad-tile-icon {
+          background: #202945;
+          color: #e6c47f;
+          border-color: #202945;
+        }
+        .ad-tile.is-navy li { color: #364059; }
+        .ad-tile.is-navy li svg { color: #a27c37; }
+        .ad-tile.is-navy .ad-tile-cta {
+          background: #202945;
+          color: #e6c47f;
+          border-color: #202945;
+        }
+
+        .ad-tile.is-gold {
+          min-height: 325px;
+          padding: 30px;
+          background: linear-gradient(145deg, #fffdf8 0%, #fbf4e7 100%);
+          border-color: #d8c397;
+          color: #202945;
+        }
+        .ad-tile.is-gold h3 { color: #202945; font-size: clamp(24px, 2vw, 30px); }
+        .ad-tile.is-gold > p { color: #6b6352; }
+        .ad-tile.is-gold .ad-tile-tag { color: #a27c37; }
+        .ad-tile.is-gold .ad-tile-num { color: rgba(162, 124, 55, 0.12); }
+        .ad-tile.is-gold .ad-tile-icon {
           background: #fbf4e7;
-          transition:
-            background .22s ease,
-            color .22s ease,
-            transform .22s ease;
-        }
-
-        .ad-card:hover .ad-card-icon {
-          color: white;
-          background: #c19a52;
-          transform: rotate(-4deg);
-        }
-
-        .ad-card-tag {
           color: #a27c37;
-          font-size: 12px;
-          font-weight: 800;
-          letter-spacing: .8px;
-          text-align: left;
-          overflow-wrap: anywhere;
+          border-color: #d8c397;
+        }
+        .ad-tile.is-gold li { color: #3b3830; }
+        .ad-tile.is-gold li svg { color: #a27c37; }
+        .ad-tile.is-gold .ad-tile-cta {
+          background: #c19a52;
+          color: #ffffff;
+          border-color: #c19a52;
         }
 
-        .ad-card-number {
-          position: absolute;
-          top: 15px;
-          right: 13px;
-          color: #2029451c;
-          font-size: 64px;
-          font-weight: 900;
-          line-height: .5;
-          pointer-events: none;
-        }
-
-        .ad-card h3 {
+        .ad-tile-head {
           position: relative;
           z-index: 1;
-          margin: 17px 0 8px;
-          color: #202945;
-          font-size: 20px;
-          line-height: .5;
-          font-weight: 700;
-          overflow-wrap: anywhere;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 14px;
+          margin-bottom: 22px;
         }
-
-        .ad-card > p {
+        .ad-tile-icon {
+          width: 58px;
+          height: 58px;
+          border-radius: 16px;
+          display: grid;
+          place-items: center;
+          background: var(--gold-pale);
+          border: 1px solid rgba(193, 154, 82, 0.45);
+          color: var(--gold-ink);
+        }
+        .ad-tile-tag {
+          font-size: 12px;
+          font-weight: 800;
+          letter-spacing: 0.12em;
+          color: var(--gold-ink);
+          text-transform: uppercase;
+        }
+        .ad-tile-num {
+          position: absolute;
+          right: 22px;
+          bottom: 12px;
+          font-size: 98px;
+          font-weight: 900;
+          line-height: 0.85;
+          color: rgba(32, 41, 69, 0.05);
+          pointer-events: none;
+        }
+        .ad-tile h3 {
+          position: relative;
+          z-index: 1;
+          margin: 0 0 10px;
+          color: var(--navy-deep);
+          font-size: clamp(22px, 1.7vw, 27px);
+          line-height: 1.2;
+          font-weight: 800;
+        }
+        .ad-tile > p {
           position: relative;
           z-index: 1;
           margin: 0;
-          color: #858ba0;
-          font-size: 11px;
-          line-height: 1.7;
-          overflow-wrap: anywhere;
-          font-weight: 600;
+          color: var(--muted);
+          font-size: 15.5px;
+          line-height: 1.62;
         }
-
-        .ad-card ul {
+        .ad-tile ul {
           position: relative;
           z-index: 1;
           display: grid;
-          gap: 9px;
+          gap: 10px;
           padding: 0;
-          margin: 15px 0 17px;
+          margin: 20px 0 24px;
           list-style: none;
         }
-
-        .ad-card li {
+        .ad-tile li {
           display: flex;
-          align-items: flex-start;
-          gap: 7px;
-          color: #4f5870;
-          font-size: 11px;
-          line-height: 1;
+          align-items: center;
+          gap: 10px;
+          color: var(--ink);
+          font-size: 15px;
           font-weight: 600;
-          overflow-wrap: anywhere;
+          line-height: 1.4;
         }
+        .ad-tile li svg { flex-shrink: 0; color: var(--gold-ink); }
 
-        .ad-card li::before {
-          content: "";
-          width: 5px;
-          height: 5px;
-          flex-shrink: 0;
-          margin-top: 5px;
-          border-radius: 50%;
-          background: #cf901b;
-        }
-
-        .ad-card-link {
+        .ad-tile-cta {
           position: relative;
           z-index: 1;
-          display: flex;
-          align-items: center;
-          gap: 7px;
           margin-top: auto;
-          color: #a27c37;
-          font-size: 10px;
-          font-weight: 600;
+          display: inline-flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          padding: 13px 18px;
+          border-radius: 13px;
+          background: var(--cream);
+          border: 1px solid rgba(193, 154, 82, 0.42);
+          color: var(--navy-deep);
+          font-size: 14.5px;
+          font-weight: 800;
         }
 
-        .ad-bottom-note {
+        /* Footer Note */
+        .ad-note {
           display: flex;
           align-items: center;
-          gap: 12px;
-          padding: 12px 15px;
-          margin-top: 17px;
-          border: 1px solid #ffffffc9;
-          border-radius: 13px;
-          color: #727b91;
-          background: #ffffff8c;
-          font-size: 10px;
-          line-height: 1.7;
+          gap: 14px;
+          padding: 18px 22px;
+          margin-top: 26px;
+          border-radius: 18px;
+          background: rgba(255, 255, 255, 0.88);
+          border: 1px solid rgba(193, 154, 82, 0.36);
+          color: var(--muted);
+          font-size: 15px;
+          line-height: 1.55;
         }
+        .ad-note svg { flex-shrink: 0; color: var(--gold-ink); }
+        .ad-note strong { color: var(--navy-deep); }
 
-        .ad-bottom-note svg {
-          flex-shrink: 0;
-          color: #a27c37;
+        /* Responsive: crisp 60% PC window (680px–1120px) + single column phone (<680px) */
+        @media (max-width: 1120px) and (min-width: 680px) {
+          .ad-tile.is-navy, .ad-tile.is-gold { min-height: 270px; padding: clamp(16px, 2vw, 26px); }
+          .ad-tile-icon { width: 44px; height: 44px; border-radius: 13px; }
+          .ad-tile-tag { font-size: 10px; letter-spacing: 0.08em; }
+          .ad-tile h3, .ad-tile.is-navy h3, .ad-tile.is-gold h3 { font-size: clamp(16px, 1.7vw, 22px); }
+          .ad-tile > p { font-size: clamp(12.5px, 1.15vw, 14.5px); }
+          .ad-tile li { font-size: clamp(12px, 1.05vw, 14px); }
+          .ad-tile-num { font-size: 64px; }
+          .ad-tile-cta { padding: 10px 13px; font-size: 13px; }
+          .ad-tile ul { margin: 14px 0 16px; gap: 7px; }
+          .ad-command-hero { padding: 22px 24px; gap: 18px; }
+          .ad-hero-stat { padding: 12px 16px; gap: 12px; }
+          .ad-hero-stat-icon { width: 44px; height: 44px; }
+          .ad-hero-stat b { font-size: 24px; }
         }
-
-        @media(max-width: 1150px) {
-          .ad-card-grid {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-          }
+        @media (max-width: 679px) {
+          .ad-command-hero { grid-template-columns: 1fr; }
+          .ad-hero-stat { justify-self: start; }
+          .ad-row-1, .ad-row-2 { grid-template-columns: 1fr; gap: 14px; }
+          .ad-tile, .ad-tile.is-navy, .ad-tile.is-gold { min-height: auto; padding: 22px; }
+          .ad-date-pill { width: 100%; }
         }
-
-        @media(max-width: 760px) {
-          .ad-card-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-          }
-
-          .ad-welcome {
-            padding: 19px;
-          }
-
-          .ad-heading {
-            margin-bottom: 20px;
-          }
-
-          .ad-card {
-            min-height: 275px;
-          }
-        }
-
-        @media(max-width: 480px) {
-          .ad-card-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .ad-date {
-            width: 100%;
-          }
-
-          .ad-card {
-            min-height: 235px;
-            padding: 19px;
-          }
-
-          .ad-card-top {
-            flex-direction: row;
-            align-items: center;
-            justify-content: space-between;
-          }
-
-          .ad-card-tag {
-            text-align: right;
-          }
-
-          .ad-card-number {
-            right: 20px;
-          }
-        }
-
-        @media(prefers-reduced-motion: reduce) {
-          .ad-page,
-          .ad-card,
-          .ad-card-icon,
-          .ad-card::after {
+        @media (prefers-reduced-motion: reduce) {
+          .ad-hub, .ad-row, .ad-tile, .ad-tile::before, .ad-tile-icon, .ad-tile-cta svg {
             animation: none !important;
             transition: none !important;
           }
         }
-
-        /* =====================================================
-           UI UPGRADE
-           Part 1: colour, clarity, fonts, borders (all widths)
-           Part 2: 150% scale (only above 900px)
-           ===================================================== */
-
-        .ad-page,
-        .ad-page button,
-        .ad-page a {
-          font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
-        }
-
-        .ad-kicker {
-          color: #7a5a14;
-          font-weight: 900;
-        }
-
-        .ad-heading h1 {
-          color: #141d38;
-          font-weight: 850;
-        }
-
-        .ad-heading > div > p:last-child {
-          color: #44506a;
-          font-weight: 600;
-        }
-
-        .ad-date {
-          border: 2px solid #c19a52;
-          background: #fff4d9;
-          box-shadow: 0 10px 26px #20294520;
-        }
-
-        .ad-date span {
-          color: #7a5a14;
-          font-weight: 900;
-        }
-
-        .ad-date strong {
-          color: #141d38;
-          font-weight: 850;
-        }
-
-        .ad-welcome {
-          border: 2px solid #c19a5266;
-          background: linear-gradient(110deg, #2b3860, #3d4d7a);
-          box-shadow: 0 16px 38px #20294535;
-        }
-
-        .ad-welcome small {
-          color: #f1d69e;
-          font-weight: 900;
-        }
-
-        .ad-welcome h2 {
-          color: #ffffff;
-          font-weight: 850;
-        }
-
-        .ad-welcome p {
-          color: #eef1f8;
-          font-weight: 600;
-        }
-
-        .ad-welcome-icon {
-          border: 2px solid #e6c47f;
-          background: #ffffff18;
-        }
-
-        .ad-section-heading h2 {
-          color: #141d38;
-          font-weight: 850;
-        }
-
-        .ad-section-heading span {
-          color: #44506a;
-          font-weight: 800;
-        }
-
-        .ad-card {
-          border: 2px solid #d8c397;
-          background: #ffffff;
-          box-shadow: 0 14px 34px #2029451f;
-          backdrop-filter: none;
-        }
-
-        .ad-card:hover {
-          border-color: #c19a52;
-          background: #fffdf8;
-          box-shadow: 0 22px 44px #2029453a;
-        }
-
-        .ad-card:focus-visible {
-          outline: 3px solid #c19a52;
-          outline-offset: 3px;
-        }
-
-        .ad-card-icon {
-          border: 2px solid #c19a52;
-          color: #7a5a14;
-          background: #fbf0d8;
-        }
-
-        .ad-card-tag {
-          color: #7a5a14;
-          font-weight: 900;
-        }
-
-        .ad-card-number {
-          color: #20294524;
-        }
-
-        .ad-card h3 {
-          color: #141d38;
-          font-weight: 850;
-          line-height: 1.25;
-        }
-
-        .ad-card > p {
-          color: #44506a;
-          font-weight: 600;
-        }
-
-        .ad-card li {
-          color: #44506a;
-          font-weight: 600;
-          line-height: 1.45;
-        }
-
-        .ad-card li::before {
-          background: #a27c37;
-        }
-
-        .ad-card-link {
-          color: #7a5a14;
-          font-weight: 850;
-        }
-
-        .ad-bottom-note {
-          border: 2px solid #d8c397;
-          color: #44506a;
-          background: #ffffff;
-          font-weight: 600;
-          box-shadow: 0 10px 26px #2029451a;
-        }
-
-        .ad-bottom-note strong {
-          color: #141d38;
-          font-weight: 850;
-        }
-
-        .ad-bottom-note svg {
-          color: #7a5a14;
-        }
-
-        /* ---------- 150% SCALE: only above 900px ---------- */
-        @media (min-width: 901px) {
-          .ad-heading { gap: 24px; margin-bottom: 30px; }
-          .ad-kicker { gap: 12px; margin-bottom: 15px; font-size: 16px; letter-spacing: 2.5px; }
-          .ad-kicker svg { width: 21px; height: 21px; }
-          .ad-heading h1 { font-size: clamp(40px, 3.6vw, 56px); letter-spacing: -1.6px; }
-          .ad-heading > div > p:last-child { margin-top: 12px; font-size: 21px; }
-
-          .ad-date { min-width: 285px; padding: 18px 23px; border-radius: 21px; }
-          .ad-date span { margin-bottom: 8px; font-size: 16px; }
-          .ad-date strong { font-size: 18px; }
-
-          .ad-welcome { gap: 27px; padding: 33px 38px; margin-bottom: 35px; border-radius: 26px; }
-          .ad-welcome::after { width: 345px; height: 345px; right: -98px; top: -180px; }
-          .ad-welcome small { font-size: 18px; letter-spacing: 2.5px; }
-          .ad-welcome h2 { margin: 11px 0 8px; font-size: 46px; }
-          .ad-welcome p { font-size: 21px; }
-          .ad-welcome-icon { width: 78px; height: 78px; border-radius: 24px; }
-          .ad-welcome-icon svg { width: 42px; height: 42px; }
-
-          .ad-section-heading { gap: 18px; margin-bottom: 20px; }
-          .ad-section-heading h2 { gap: 15px; font-size: 27px; }
-          .ad-section-heading h2::before { width: 6px; height: 29px; }
-          .ad-section-heading span { font-size: 18px; }
-
-          .ad-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-
-          .ad-card { min-height: 400px; padding: 30px 30px; border-radius: 24px; }
-          .ad-card::after { width: 195px; height: 195px; right: -105px; bottom: -112px; }
-          .ad-card-top { gap: 18px; }
-          .ad-card-icon { width: 65px; height: 65px; border-radius: 20px; }
-          .ad-card-icon svg { width: 35px; height: 35px; }
-          .ad-card-tag { font-size: 17px; letter-spacing: 1.2px; }
-          .ad-card-number { top: 22px; right: 26px; font-size: 96px; }
-          .ad-card h3 { margin: 26px 0 12px; font-size: 30px; }
-          .ad-card > p { font-size: 18px; }
-          .ad-card ul { gap: 14px; margin: 22px 0 26px; }
-          .ad-card li { gap: 11px; font-size: 17px; }
-          .ad-card li::before { width: 8px; height: 8px; margin-top: 8px; }
-          .ad-card-link { gap: 11px; font-size: 17px; }
-          .ad-card-link svg { width: 22px; height: 22px; }
-
-          .ad-bottom-note { gap: 18px; padding: 20px 24px; margin-top: 26px; border-radius: 20px; font-size: 17px; }
-          .ad-bottom-note svg { width: 27px; height: 27px; }
-        }
-
-        /* 4 columns only on very wide screens */
-        @media (min-width: 1800px) {
-          .ad-card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-        }
       `}</style>
 
-      <div className="ad-heading">
+      <div className="ad-hub-top">
         <div>
-          <p className="ad-kicker">
+          <p className="ad-hub-kicker">
             <ShieldCheck size={14} />
             ADMINISTRATION WORKSPACE
           </p>
-
           <h1>Admin Portal Overview</h1>
-
-          <p>
-            Manage your department's academic and administrative operations
+          <p className="ad-hub-sub">
+            Manage your department&apos;s academic and administrative operations
             from one place.
           </p>
         </div>
 
-        <div className="ad-date">
-          <span>TODAY</span>
-          <strong>{dateLabel}</strong>
+        <div className="ad-date-pill">
+          <div className="ad-date-badge">
+            <b>{dayNum}</b>
+            <span>{shortMonth}</span>
+          </div>
+          <div className="ad-date-meta">
+            <small>TODAY</small>
+            <strong>{dateLabel}</strong>
+          </div>
         </div>
       </div>
 
-      <section className="ad-welcome">
+      <section className="ad-command-hero">
         <div>
-          <small>WELCOME TO YOUR WORKSPACE</small>
+          <span className="ad-hero-eyebrow">
+            <Sparkles size={14} />
+            WELCOME TO YOUR WORKSPACE
+          </span>
           <h2>Good to see you, Admin.</h2>
           <p>
             Select a section below to continue managing department operations.
           </p>
         </div>
 
-        <div className="ad-welcome-icon">
-          <ShieldCheck size={28} />
+        <div className="ad-hero-stat">
+          <div className="ad-hero-stat-icon">
+            <ShieldCheck size={28} />
+          </div>
+          <div>
+            <b>05</b>
+            <span>WORKSPACES</span>
+          </div>
         </div>
       </section>
 
-      <div className="ad-section-heading">
+      <div className="ad-sec-head">
         <h2>Administration Sections</h2>
         <span>05 WORKSPACES</span>
       </div>
 
-      <div className="ad-card-grid">
-        {ADMIN_CARDS.map((card) => {
-          const Icon = card.icon;
+      <div className="ad-bento">
+        {[ADMIN_CARDS.slice(0, 2), ADMIN_CARDS.slice(2)].map((rowCards, rowIdx) => (
+          <div
+            key={rowIdx}
+            className={`ad-row ad-row-${rowIdx + 1}`}
+          >
+            {rowCards.map((card, idx) => {
+              const i = rowIdx === 0 ? idx : idx + 2;
+              const Icon = card.icon;
+              const spanClass =
+                i === 0 ? "ad-span-7" : i === 1 ? "ad-span-5" : "ad-span-4";
+              const toneClass =
+                i === 0 ? "is-navy" : i === 1 ? "is-gold" : "";
 
-          return (
-            <Link
-              to={card.path}
-              className="ad-card"
-              key={card.path}
-            >
-              <div className="ad-card-top">
-                <div className="ad-card-icon">
-                  <Icon size={23} />
-                </div>
+              return (
+                <Link
+                  to={card.path}
+                  className={`ad-tile ${spanClass} ${toneClass}`}
+                  key={card.path}
+                >
+                  <div className="ad-tile-head">
+                    <div className="ad-tile-icon">
+                      <Icon size={25} />
+                    </div>
+                    <span className="ad-tile-tag">{card.tag}</span>
+                  </div>
 
-                <span className="ad-card-tag">
-                  {card.tag}
-                </span>
-              </div>
+                  <span className="ad-tile-num" aria-hidden="true">
+                    {card.number}
+                  </span>
 
-              <span className="ad-card-number">
-                {card.number}
-              </span>
+                  <h3>{card.title}</h3>
+                  <p>{card.description}</p>
 
-              <h3>{card.title}</h3>
+                  <ul>
+                    {card.features.map((feature) => (
+                      <li key={feature}>
+                        <Check size={16} />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
 
-              <p>{card.description}</p>
-
-              <ul>
-                {card.features.map((feature) => (
-                  <li key={feature}>{feature}</li>
-                ))}
-              </ul>
-
-              <span className="ad-card-link">
-                Open section
-                <ArrowUpRight size={14} />
-              </span>
-            </Link>
-          );
-        })}
+                  <span className="ad-tile-cta">
+                    <span>Open section</span>
+                    <ArrowUpRight size={18} />
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </div>
 
-      <div className="ad-bottom-note">
-        <CalendarDays size={18} />
+      <div className="ad-note">
+        <CalendarDays size={20} />
         <span>
           <strong>Administration:</strong> Use the navigation menu to move
           between the dashboard and the different management sections.
@@ -851,4 +707,3 @@ export default function AdminDashboard() {
     </div>
   );
 }
-

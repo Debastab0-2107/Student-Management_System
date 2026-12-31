@@ -1,4 +1,4 @@
-﻿import api from "./api";
+import api from "./api";
 
 /* NEWLY CREATED AFTER THE SCRF THING
  *
@@ -62,25 +62,3 @@ export async function resetStudentPassword({ token, newPassword }) {
 
   return response.data;
 }
-/*
- * FACULTY PASSWORD RESET (EMAIL RESET LINK)
- * Same shared Axios instance and CSRF/cookie behavior as Student reset.
- */
-export async function requestFacultyPasswordReset({ teacherId, email }) {
-  const response = await api.post("/faculty/password/forgot", {
-    teacherId,
-    email,
-  });
-
-  return response.data;
-}
-
-export async function resetFacultyPassword({ token, newPassword }) {
-  const response = await api.post("/faculty/password/reset", {
-    token,
-    newPassword,
-  });
-
-  return response.data;
-}
-

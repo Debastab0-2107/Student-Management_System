@@ -55,7 +55,16 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+  const [logoutClosing, setLogoutClosing] = useState(false);
   const [headerNotification, setHeaderNotification] = useState(null);
+
+  function closeLogoutModal() {
+    setLogoutClosing(true);
+    window.setTimeout(() => {
+      setLogoutConfirmOpen(false);
+      setLogoutClosing(false);
+    }, 170);
+  }
   useEffect(() => {
   let notificationTimer;
 
@@ -89,13 +98,15 @@ export default function AdminLayout() {
     function handleKeyDown(event) {
       if (event.key === "Escape") {
         setSidebarOpen(false);
-        setLogoutConfirmOpen(false);
+        if (logoutConfirmOpen) {
+          closeLogoutModal();
+        }
       }
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [logoutConfirmOpen]);
 
   // Intercept browser back navigation so the dashboard doesn't silently return
   // to the landing page; show the existing logout confirmation instead.
@@ -105,6 +116,7 @@ export default function AdminLayout() {
 
     function handlePopState() {
       window.history.pushState(marker, "", window.location.href);
+      setLogoutClosing(false);
       setLogoutConfirmOpen(true);
       setSidebarOpen(false);
     }
@@ -117,6 +129,7 @@ export default function AdminLayout() {
 function handleLogout() {
   clearAuthSession();
 
+  setLogoutClosing(false);
   setLogoutConfirmOpen(false);
   setSidebarOpen(false);
 
@@ -164,8 +177,8 @@ function handleLogout() {
           background-position: center;
           background-repeat: no-repeat;
           filter: none;
-          transform: scale(1.04);
-          animation: campus-drift 28s ease-in-out infinite alternate;
+          transform: translate3d(0, 0, 0) scale(1.02);
+          backface-visibility: hidden;
         }
 
         /* Soft overlay keeps the workspace readable */
@@ -279,33 +292,31 @@ function handleLogout() {
           font-weight: 800;
         }
 
-        /* MAIN WORKSPACE */
+        /* MAIN WORKSPACE — opacity only so position:fixed modals are never trapped */
         .admin-workspace {
           position: relative;
           min-height: calc(100vh - 72px);
           padding: 30px;
-          animation: workspace-enter .32s ease-out both;
+          animation: workspace-enter .22s ease-out both;
         }
 
         @keyframes workspace-enter {
           from {
             opacity: 0;
-            transform: translateY(12px);
           }
           to {
             opacity: 1;
-            transform: translateY(0);
           }
         }
 
-        /* SIDEBAR BACKDROP */
+        /* SIDEBAR BACKDROP — GPU scrim without expensive blur pass */
         .admin-sidebar-backdrop {
           position: fixed;
           inset: 72px 0 0;
           z-index: 59;
-          background: #111a30a6;
-          backdrop-filter: blur(3px);
-          animation: backdrop-enter .2s ease-out both;
+          background: rgba(12, 18, 36, 0.62);
+          will-change: opacity;
+          animation: backdrop-enter .18s ease-out both;
         }
 
         @keyframes backdrop-enter {
@@ -325,21 +336,20 @@ function handleLogout() {
           flex-direction: column;
           padding: 22px 15px;
           color: white;
-          background: rgba(32, 41, 69, 0.96);
-          backdrop-filter: blur(18px);
-          -webkit-backdrop-filter: blur(18px);
+          background: #222d4e;
           border-right: 1px solid rgba(255,255,255,0.10);
           box-shadow: 16px 0 40px #10182b25;
-          transform: translateX(-105%);
+          transform: translate3d(-105%, 0, 0);
+          will-change: transform;
           visibility: hidden;
           transition:
-            transform .32s cubic-bezier(.22,.8,.25,1),
-            visibility .32s ease;
+            transform .26s cubic-bezier(.22, 1, .36, 1),
+            visibility .26s ease;
           overflow-y: auto;
         }
 
         .admin-sidebar.open {
-          transform: translateX(0);
+          transform: translate3d(0, 0, 0);
           visibility: visible;
         }
 
@@ -704,7 +714,7 @@ function handleLogout() {
           color: #ffffff;
         }
 
-        /* Logout confirmation popup */
+        /* Logout confirmation popup — zero blur lag, smooth GPU enter & exit */
         .admin-logout-overlay {
           position: fixed;
           inset: 0;
@@ -712,9 +722,13 @@ function handleLogout() {
           display: grid;
           place-items: center;
           padding: 20px;
-          background: #0f162bb3;
-          backdrop-filter: blur(6px);
-          animation: admin-logout-fade .22s ease both;
+          background: rgba(12, 18, 36, 0.72);
+          will-change: opacity;
+          animation: admin-logout-fade .2s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        .admin-logout-overlay.is-closing {
+          animation: admin-logout-fade-out .16s ease-in both;
         }
 
         .admin-logout-box {
@@ -724,9 +738,15 @@ function handleLogout() {
           border-radius: 20px;
           color: #141d38;
           background: #ffffff;
-          box-shadow: 0 28px 80px #0f162b66;
+          box-shadow: 0 24px 60px rgba(10, 15, 30, 0.42);
           text-align: center;
-          animation: admin-logout-pop .26s cubic-bezier(.22,.8,.25,1) both;
+          transform: translate3d(0, 0, 0);
+          will-change: transform, opacity;
+          animation: admin-logout-pop .24s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        .admin-logout-box.is-closing {
+          animation: admin-logout-pop-out .16s ease-in both;
         }
 
         .admin-logout-icon {
@@ -803,9 +823,19 @@ function handleLogout() {
           to { opacity: 1; }
         }
 
+        @keyframes admin-logout-fade-out {
+          from { opacity: 1; }
+          to { opacity: 0; }
+        }
+
         @keyframes admin-logout-pop {
-          from { opacity: 0; transform: translateY(12px) scale(.94); }
-          to { opacity: 1; transform: translateY(0) scale(1); }
+          from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.95); }
+          to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+
+        @keyframes admin-logout-pop-out {
+          from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+          to { opacity: 0; transform: translate3d(0, 8px, 0) scale(.96); }
         }
 
         @media(max-width: 480px) {
@@ -954,6 +984,7 @@ function handleLogout() {
             type="button"
             onClick={() => {
               setSidebarOpen(false);
+              setLogoutClosing(false);
               setLogoutConfirmOpen(true);
             }}
           >
@@ -969,11 +1000,11 @@ function handleLogout() {
 
       {logoutConfirmOpen && (
         <div
-          className="admin-logout-overlay"
-          onClick={() => setLogoutConfirmOpen(false)}
+          className={`admin-logout-overlay ${logoutClosing ? "is-closing" : ""}`}
+          onClick={closeLogoutModal}
         >
           <div
-            className="admin-logout-box"
+            className={`admin-logout-box ${logoutClosing ? "is-closing" : ""}`}
             role="dialog"
             aria-modal="true"
             aria-labelledby="admin-logout-title"
@@ -994,7 +1025,7 @@ function handleLogout() {
                 type="button"
                 className="admin-logout-cancel"
                 autoFocus
-                onClick={() => setLogoutConfirmOpen(false)}
+                onClick={closeLogoutModal}
               >
                 Cancel
               </button>

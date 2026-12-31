@@ -47,6 +47,16 @@ export default function StudentLayout() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [logoutPrompt, setLogoutPrompt] = useState(false);
+  const [logoutClosing, setLogoutClosing] = useState(false);
+
+  // Smoothly close logout confirmation before unmounting
+  const closeLogoutPrompt = useCallback(() => {
+    setLogoutClosing(true);
+    window.setTimeout(() => {
+      setLogoutPrompt(false);
+      setLogoutClosing(false);
+    }, 170);
+  }, []);
 
   // Open the sidebar.
   const openSidebar = useCallback(() => {
@@ -89,6 +99,7 @@ export default function StudentLayout() {
 
     function handlePopState() {
       window.history.pushState(marker, "", window.location.href);
+      setLogoutClosing(false);
       setLogoutPrompt(true);
       setMobileNavOpen(false);
     }
@@ -97,15 +108,16 @@ export default function StudentLayout() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-// Clear student-side session metadata and return to the student login page.
-function finishLogout() {
-  clearAuthSession();
+  // Clear student-side session metadata and return to the student login page.
+  function finishLogout() {
+    clearAuthSession();
 
-  setLogoutPrompt(false);
-  setMobileNavOpen(false);
+    setLogoutClosing(false);
+    setLogoutPrompt(false);
+    setMobileNavOpen(false);
 
-  navigate("/login/student", { replace: true });
-}
+    navigate("/login/student", { replace: true });
+  }
 
   const value = {
     openSidebar,
@@ -121,7 +133,10 @@ function finishLogout() {
         <Sidebar
           mobileNavOpen={mobileNavOpen}
           setMobileNavOpen={setMobileNavOpen}
-          onSignOut={() => setLogoutPrompt(true)}
+          onSignOut={() => {
+            setLogoutClosing(false);
+            setLogoutPrompt(true);
+          }}
           onNotice={setNotice}
         />
 
@@ -150,12 +165,12 @@ function finishLogout() {
         {/* LOGOUT CONFIRMATION */}
         {logoutPrompt && (
           <div
-            className="student-layout-modal-backdrop"
-            onClick={() => setLogoutPrompt(false)}
+            className={`student-layout-modal-backdrop ${logoutClosing ? "is-closing" : ""}`}
+            onClick={closeLogoutPrompt}
             role="presentation"
           >
             <section
-              className="student-layout-modal"
+              className={`student-layout-modal ${logoutClosing ? "is-closing" : ""}`}
               role="dialog"
               aria-modal="true"
               aria-labelledby="student-layout-logout-title"
@@ -182,7 +197,7 @@ function finishLogout() {
                 <button
                   type="button"
                   className="student-layout-cancel"
-                  onClick={() => setLogoutPrompt(false)}
+                  onClick={closeLogoutPrompt}
                 >
                   Stay on portal
                 </button>
@@ -304,9 +319,13 @@ function finishLogout() {
 
           padding: 20px;
 
-          background: rgba(17, 24, 43, .52);
-          backdrop-filter: blur(3px);
-          -webkit-backdrop-filter: blur(3px);
+          background: rgba(12, 18, 36, .68);
+          will-change: opacity;
+          animation: student-backdrop-in .2s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        .student-layout-modal-backdrop.is-closing {
+          animation: student-backdrop-out .16s ease-in both;
         }
 
         .student-layout-modal {
@@ -317,9 +336,14 @@ function finishLogout() {
           border: 1px solid #e9ebf1;
           border-radius: 20px;
 
-          box-shadow: 0 24px 80px rgba(13, 20, 40, .25);
+          box-shadow: 0 24px 64px rgba(13, 20, 40, .28);
+          transform: translate3d(0, 0, 0);
+          will-change: transform, opacity;
+          animation: student-layout-modal-in .24s cubic-bezier(.22, 1, .36, 1) both;
+        }
 
-          animation: student-layout-modal-in .18s ease-out;
+        .student-layout-modal.is-closing {
+          animation: student-layout-modal-out .16s ease-in both;
         }
 
         .student-layout-modal-icon {
@@ -405,15 +429,37 @@ function finishLogout() {
           background: #303b5d;
         }
 
+        @keyframes student-backdrop-in {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+
+        @keyframes student-backdrop-out {
+          from { opacity: 1; }
+          to { opacity: 0; }
+        }
+
         @keyframes student-layout-modal-in {
           from {
             opacity: 0;
-            transform: translateY(8px) scale(.98);
+            transform: translate3d(0, 14px, 0) scale(.96);
           }
 
           to {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
+          }
+        }
+
+        @keyframes student-layout-modal-out {
+          from {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+          }
+
+          to {
+            opacity: 0;
+            transform: translate3d(0, 8px, 0) scale(.97);
           }
         }
 

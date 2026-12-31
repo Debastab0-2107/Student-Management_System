@@ -295,3 +295,44 @@ app.frontend.student-reset-password-url=${STUDENT_RESET_PASSWORD_URL:http://loca
 - `STUDENT_RESET_PASSWORD_URL` was not set in the local `.env`, so the default `http://localhost:5173/student/reset-password` is used.
 - No OTP endpoint is used in this Student flow.
 - Backend was inspected only; no backend implementation was changed in this task.
+
+### Admin forgot-reset password [Parambrata, 31/12/2026, at 01:54 am]
+
+**Step 1. Initialize CSRF**
+
+	In Postman, send:
+	
+	GET http://localhost:8080/auth/csrf
+	
+	Check that Postman receives the XSRF-TOKEN cookie.
+
+**Step 2. Send Forgot Password request**
+
+	POST
+	
+	http://localhost:8080/auth/admin/forgot-password
+	
+	Body → raw → JSON:
+	
+	{
+	    "username": "admin",
+	    "email": "your-configured-admin-email@gmail.com"
+	}
+
+**Step 3. Add request headers**
+
+Go to Headers and add:
+
+	| Key          | Value |
+	| Content-Type | application/json |
+	| X-XSRF-TOKEN | Paste your XSRF-TOKEN cookie value |
+	
+	Use the same process for the following URL:
+	
+	http://localhost:8080/auth/admin/reset-password
+
+**Step 4. Test new Admin login**
+
+	POST
+	
+	http://localhost:8080/auth/login

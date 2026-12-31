@@ -552,3 +552,17 @@ CREATE TABLE student_password_reset_tokens (
 	
 	DESC faculty_password_reset_tokens;
 	SHOW CREATE TABLE faculty_password_reset_tokens;
+	
+	
+	
+###Admin forgot-reset password [ Parambrata ,31/12/26 at 01:23am]
+	USE mca_student_management;
+
+	CREATE TABLE admin_password_reset_tokens (
+	    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+	    admin_username VARCHAR(100) NOT NULL,
+	    token_hash VARCHAR(255) NOT NULL UNIQUE,
+	    expires_at DATETIME NOT NULL,
+	    used BOOLEAN NOT NULL DEFAULT FALSE,
+	    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+	);

@@ -1,25 +1,17 @@
 
 package com.example.demo.serviceimpl;
 
-import java.nio.charset.StandardCharsets;
-
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.service.FacultyEmailService;
-
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
-import org.springframework.web.util.HtmlUtils;
-
-import jakarta.mail.internet.MimeMessage;
 
 @Service
 public class FacultyEmailServiceImpl implements FacultyEmailService {
 
     private final JavaMailSender mailSender;
-
     private final String fromEmail;
 
     public FacultyEmailServiceImpl(
@@ -30,68 +22,46 @@ public class FacultyEmailServiceImpl implements FacultyEmailService {
         this.fromEmail = fromEmail;
     }
 
+    
     @Override
     public void sendPasswordResetEmail(
             String recipientEmail,
             String resetLink) {
 
-        try {
+        SimpleMailMessage message = new SimpleMailMessage();
 
-            MimeMessage message =
-                    mailSender.createMimeMessage();
+        message.setFrom(fromEmail);
+        message.setTo(recipientEmail);
+        message.setSubject("Faculty Password Reset - Student Management System");
 
-            MimeMessageHelper helper =
-                    new MimeMessageHelper(
-                            message,
-                            true,
-                            StandardCharsets.UTF_8.name());
+        message.setText(
+                "Dear Faculty Member,\n\n"
+                + "We received a request to reset your Student Management "
+                + "System account password.\n\n"
+                + "Click the link below to reset your password:\n\n"
+                + resetLink + "\n\n"
+                + "This link is valid for 15 minutes and can be used only once.\n\n"
+                + "If you did not request this password reset, please ignore "
+                + "this email. Your existing password will remain unchanged.\n\n"
+                + "Regards,\n"
+                + "Student Management System"
+        );
 
-            ClassPathResource templateResource =
-                    new ClassPathResource(
-                            "templates/email/faculty-password-reset.html");
-
-            String html = new String(
-                    templateResource.getInputStream().readAllBytes(),
-                    StandardCharsets.UTF_8);
-
-            String safeResetLink =
-                    HtmlUtils.htmlEscape(resetLink);
-
-            html = html.replace(
-                    "{{RESET_LINK}}",
-                    safeResetLink);
-
-            String plainText =
-                    "DPP INSTITUTE OF TECHNOLOGY\n\n"
-                    + "Dear Faculty Member,\n\n"
-                    + "We received a request to reset the password "
-                    + "associated with your faculty account at "
-                    + "DPP Institute of Technology.\n\n"
-                    + "Reset your password using this link:\n"
-                    + resetLink + "\n\n"
-                    + "This link expires in 15 minutes and can "
-                    + "only be used once.\n\n"
-                    + "If you did not request this change, "
-                    + "you can safely ignore this email. "
-                    + "Your existing password will remain unchanged.\n\n"
-                    + "Your academics. Your progress. Your future.\n\n"
-                    + "DPP Institute of Technology";
-
-            helper.setFrom(fromEmail);
-            helper.setTo(recipientEmail);
-
-            helper.setSubject(
-                    "Reset Your Password | DPP Institute of Technology");
-
-            helper.setText(plainText, html);
-
-            mailSender.send(message);
-
-        } catch (Exception e) {
-
-            throw new IllegalStateException(
-                    "Unable to send faculty password reset email",
-                    e);
-        }
+        mailSender.send(message);
     }
+    
+    
+    /*
+    @Override
+    public void sendPasswordResetEmail(
+            String recipientEmail,
+            String resetLink) {
+
+        System.out.println("====================================");
+        System.out.println("FACULTY PASSWORD RESET EMAIL");
+        System.out.println("Recipient: " + recipientEmail);
+        System.out.println("RESET LINK: " + resetLink);
+        System.out.println("====================================");
+    }
+    */
 }

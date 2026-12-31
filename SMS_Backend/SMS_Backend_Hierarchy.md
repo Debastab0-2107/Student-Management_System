@@ -910,3 +910,48 @@ We moved SQL/JdbcTemplate code from the Service layer into the DAO layer to foll
 	5. Validates the token when the user resets their password.
 	6. Hashes the new password using PasswordEncoder.
 	7. Marks the token as used so it cannot be reused.
+### Contact Us form automatically sends email to dpp202526@gmail.com [Debastab, 25/12/26, 12:27pm]
+
+	1. ADDED - src/main/java/com/example/demo/dto/request/ContactMessageRequest.java -- ContactMessageRequest (name, email, category, subject, message)
+	
+	2. ADDED - src/main/java/com/example/demo/service/ContactEmailService.java -- sendContactMessage()
+	
+	3. ADDED - src/main/java/com/example/demo/serviceimpl/ContactEmailServiceImpl.java -- sendContactMessage(), stripHeaderBreaks()
+	
+	4. ADDED - src/main/java/com/example/demo/Controller/ContactController.java -- submitContactMessage(), allowRequest()
+	
+	5. UPDATED - src/main/java/com/example/demo/config/SecurityConfig.java -- securityFilterChain() (added "/api/contact" to permitAll)
+	
+	6. UPDATED - src/main/resources/application.properties -- app.contact.recipient-email (defaults to dpp202526@gmail.com)
+
+
+### Admin forgot and reset password [Parambrata, 31/12/26 at 01:20 am]
+
+1. New classes to CREATE
+
+	| Package | Class |
+	|---|---|
+	| /model | AdminPasswordReset.java |
+	| /dao | AdminPasswordResetDao.java |
+	| /daoimpl | AdminPasswordResetDaoImpl.java |
+	| /service | AdminPasswordResetService.java |
+	| /serviceimpl | AdminPasswordResetServiceImpl.java |
+	| /dto/request | AdminForgotPasswordRequest.java |
+	| /dto/request | AdminResetPasswordRequest.java |
+	| /Controller | AdminPasswordResetController.java |
+
+2. Existing classes to UPDATE
+
+	| Package | Class |
+	|---|---|
+	| /service | StudentEmailService.java |
+	| /serviceimpl | StudentEmailServiceImpl.java |
+	| /config | SecurityConfig.java |
+	| /service and /serviceimpl | Existing Admin authentication service |
+	| /config | Existing Admin authentication configuration |
+
+Other changes:
+
+	- .env – Add AUTH_ADMIN_EMAIL.
+	- application.properties – Map the Admin email.
+	- MySQL – Create admin_password_reset_tokens table.
